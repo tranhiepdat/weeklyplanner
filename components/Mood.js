@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from "react";
 import { useSkin, illustrated } from "../lib/skin";
 import { Heart, CloudRain, Cloud, CloudSun, Sun, Rainbow } from "lucide-react";
 import { requestJson } from "../lib/planner-store";
+import { advance } from "../lib/catalog";
 import { sound } from "../lib/sound";
 
 export function useMoods(date) {
@@ -65,6 +66,7 @@ const labels = ["Nặng lòng", "Mỏi mệt", "Bình an", "Vui tươi", "Hân h
 const skies = [CloudRain, Cloud, CloudSun, Sun, Rainbow];
 export function Mood({ today, selectedDate, moods, save, error }) {
   const weather = illustrated(useSkin());
+  const week = Array.from({ length: 7 }, (_, i) => advance(selectedDate, i - 6));
   return (
     <div className="mood card">
       <h2>
@@ -88,11 +90,20 @@ export function Mood({ today, selectedDate, moods, save, error }) {
           </button>
         ))}
       </div>
-      <span className="mood-garden" aria-hidden="true">
-        <i />
-        <i />
-        <i />
-      </span>
+      <section className="mood-history" aria-label="Tâm trạng 7 ngày">
+        <p>
+          7 ngày qua <span>{labels[moods[selectedDate] - 1]}</span>
+        </p>
+        <ol>
+          {week.map((date) => (
+            <li key={date} title={labels[moods[date] - 1] || "Chưa ghi nhận"}>
+              <span>{labels[moods[date] - 1] || "Chưa ghi nhận"}</span>
+              <i style={{ transform: "scaleY(" + (moods[date] || 0) / 5 + ")" }} />
+              <time dateTime={date}>{date.slice(-2)}</time>
+            </li>
+          ))}
+        </ol>
+      </section>
       {error && (
         <button className="error" onClick={() => save(error.score, error.day)}>
           Chưa lưu được tâm trạng. Thử lại

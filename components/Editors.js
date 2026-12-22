@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { Check, Trash2, Pin, Plus, ArrowRight, ArrowLeft } from "lucide-react";
 import { TASK_TYPES, PRIORITIES, SESSIONS, TYPES, LABELS, typeIndex, advance, flags } from "../lib/catalog";
 import { requestJson } from "../lib/planner-store";
@@ -26,7 +26,7 @@ const icons = [
   "🏸",
   "💰",
 ];
-export function Editor({ task, date, session, close, projects, refreshProjects, notify, quick }) {
+export function Editor({ task, date, session, close, projects, refreshProjects, quick }) {
   const p = usePlanner();
   const [initial] = useState(
     () =>
@@ -41,14 +41,14 @@ export function Editor({ task, date, session, close, projects, refreshProjects, 
         icon: "",
       },
   );
-  const [draft, set] = useState(initial);
+  const [restored, restore] = useState(() => task && p.errors.find((e) => e.draft?.id === task.id));
+  const [draft, set] = useState(() => ({ ...initial, ...restored?.draft.patch }));
   const [busy, wait] = useState(false);
   const [remove, confirm] = useState(false);
   const [project, input] = useState(null);
   const [error, fail] = useState("");
-  const submission = useRef(null);
   const changed = (k, v) => set((prev) => ({ ...prev, [k]: v }));
-  const missing = task && p.serverLoaded && !p.tasks.some((t) => t.id === task.id);
+  const missing = task && !p.tasks.some((t) => t.id === task.id);
   const { urgent, important, pinned } = flags(draft);
   const projectChoices = [...new Set([...draft.project, ...projects])];
   async function createProject() {
@@ -66,41 +66,23 @@ export function Editor({ task, date, session, close, projects, refreshProjects, 
       wait(false);
     }
   }
-  async function save() {
+  function save() {
     if (!draft.name.trim() || missing || busy) return;
     const values = { ...draft, name: draft.name.trim() };
     const diff = Object.fromEntries(
       Object.entries(values).filter(([key, v]) => JSON.stringify(v) !== JSON.stringify(initial[key])),
     );
+    if (restored) p.discardError(restored.id);
     if (task && !Object.keys(diff).length) return close();
     if (task && ("session" in diff || "date" in diff)) diff.planOrder = null;
-    wait(true);
-    fail("");
-    try {
-      let result;
-      if (task) result = await p.updateTask(task.id, diff);
-      else {
-        // After a lost response, deduplicate the initial draft first. Apply
-        // any fields edited since the failed save to that same task.
-        submission.current ??= { ...values, clientRequestId: crypto.randomUUID() };
-        const id = await p.createTask(submission.current);
-        if (id) {
-          const edits = Object.fromEntries(
-            Object.entries(values).filter(
-              ([key, v]) => key !== "icon" && JSON.stringify(v) !== JSON.stringify(submission.current[key]),
-            ),
-          );
-          result = !Object.keys(edits).length || (await p.updateTask(id, edits));
-        }
-      }
-      if (result) {
-        sound("drop");
-        close();
-        notify(task ? "Đã lưu thay đổi" : "Đã thêm việc");
-      } else fail("Chưa lưu được. Bản nháp vẫn ở đây, bạn có thể thử lại.");
-    } finally {
-      wait(false);
-    }
+
+    // Enqueuing commits the optimistic overlay before closing. The store owns
+    // the draft and idempotent retry, independent of this dialog's lifetime.
+    const saved = task ? p.updateTask(task.id, diff, initial) : p.createTask(values);
+    close();
+    void saved.then((ok) => {
+      if (ok) sound(task ? "save" : "add");
+    });
   }
   const shift = (amount) => changed("date", advance(draft.date || date, amount));
   return (
@@ -113,6 +95,23 @@ export function Editor({ task, date, session, close, projects, refreshProjects, 
     >
       <div className="modal-body">
         <fieldset disabled={busy || missing}>
+          {restored && (
+            <div className="hint" role="alert">
+              Bản nháp chưa lưu.
+              {restored.conflict && " Công việc đã được sửa ở nơi khác. Kiểm tra trước khi lưu lại."}
+              <button
+                type="button"
+                className="soft-btn"
+                onClick={() => {
+                  p.discardError(restored.id);
+                  restore(null);
+                  set(initial);
+                }}
+              >
+                Dùng bản hiện tại
+              </button>
+            </div>
+          )}
           <label>
             Tên công việc
             <input
@@ -124,7 +123,7 @@ export function Editor({ task, date, session, close, projects, refreshProjects, 
               onChange={(e) => changed("name", e.target.value)}
             />
           </label>
-          {!task && !submission.current && (
+          {!task && (
             <details>
               <summary>{draft.icon || "☀️"} Chọn biểu tượng</summary>
               <div className="choices">
@@ -149,6 +148,7 @@ export function Editor({ task, date, session, close, projects, refreshProjects, 
             <input
               id="due"
               type="date"
+              max="9999-12-31"
               value={draft.date || ""}
               onChange={(e) => changed("date", e.target.value || null)}
             />
@@ -320,6 +320,7 @@ export function PlanDay({ items, close, notify }) {
     }
     wait(true);
     if (await planner.planBatch(patches)) {
+      sound("save");
       notify("Đã cập nhật kế hoạch");
       close();
     } else {

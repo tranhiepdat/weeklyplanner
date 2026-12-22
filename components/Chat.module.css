@@ -166,12 +166,11 @@
   .assistant,
   .user,
   .panel {
-    animation: arrive 0.22s cubic-bezier(0.17, 0.8, 0.3, 1.3) both;
+    animation: arrive 0.16s var(--ease) both;
   }
   @keyframes arrive {
     from {
       opacity: 0;
-      transform: translateY(6px) scale(0.98);
     }
   }
 }

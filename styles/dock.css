@@ -35,7 +35,7 @@
   .top nav .dock-tool {
     gap: 2px;
     color: var(--ink);
-    font-weight: 900;
+    font-weight: 730;
   }
   .top nav .ask {
     color: var(--accent);
@@ -49,16 +49,15 @@
     position: relative;
     display: block;
     overflow: visible;
-    width: 31px;
-    height: 31px;
-    filter: drop-shadow(0 1px 0 white) drop-shadow(0 1px 1px #3219403b);
+    width: 27px;
+    height: 27px;
   }
   .assistant-sticker img {
     position: absolute;
-    width: 39px;
-    height: 39px;
+    width: 33px;
+    height: 33px;
     bottom: -2px;
-    left: -4px;
+    left: -3px;
   }
   .assistant-sticker svg {
     position: absolute;
@@ -87,20 +86,5 @@
   }
   .modal {
     padding-bottom: env(safe-area-inset-bottom);
-  }
-}
-@media (max-width: 959px) and (prefers-reduced-motion: no-preference) {
-  .assistant-sticker img {
-    transform-origin: 50% 80%;
-    animation: var(--float) 4.8s ease-in-out infinite;
-  }
-  .assistant-sticker svg {
-    animation: sparkle 3.5s ease-in-out infinite;
-  }
-  .palette-sticker {
-    animation: var(--float) 5.7s -2.2s ease-in-out infinite;
-  }
-  .top nav .dock-tool:active :is(img, .palette-sticker) {
-    scale: 0.84;
   }
 }

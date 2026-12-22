@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   ChevronDown,
   CircleCheck,
@@ -33,17 +33,18 @@ import { SessionBadge } from "./SessionBadge";
 import { TaskCheck } from "./TaskCheck";
 
 const desktopQuery = "(min-width: 1100px)";
-function position(el) {
+function position(el, board) {
   // Layout offsets ignore animations on the card and its parent column.
   let x = 0,
     y = 0;
-  for (let node = el; node; node = node.offsetParent) {
+  for (let node = el; node && node !== board; node = node.offsetParent) {
     x += node.offsetLeft;
     y += node.offsetTop;
   }
   return { x, y };
 }
 
+const empty = [];
 const sections = [
   [0, "Buổi sáng", Sun, "Sáng"],
   [1, "Office", Coffee, "Chiều"],
@@ -60,7 +61,7 @@ export function Board({
   onAdd,
   today,
   planning = false,
-  undated = [],
+  undated = empty,
 }) {
   const root = useRef(null);
   const [wide, setWide] = useState(
@@ -81,52 +82,69 @@ export function Board({
   const [collapsed, setCollapsed] = useState(false);
   const lastPositions = useRef(new Map());
   const { check, finishing } = useFinishing(root, onToggle);
-  const active = items.filter((t) => !t.done || finishing(t));
-  const done = items.filter((t) => t.done && !finishing(t));
-  const groups = sections.map(([key, name, Icon, label]) => ({
-    key,
-    name,
-    Icon,
-    label,
-    finished: done.filter((t) => sessionIndex(t) === key),
-    rows: sortTasks(
-      active.filter((t) => sessionIndex(t) === key),
-      mode,
-    ),
-  }));
-  const pending = active.some((t) => t.id.startsWith("temp-"));
-  const layout = JSON.stringify([
-    ...groups.map((g) => g.rows.map((t) => [t.id, group(t, mode), t.planOrder, t.done])),
-    ...groups.map((g) => g.finished.map((t) => t.id)),
-    undated.map((t) => t.id),
-  ]);
+  // Pointer movement only changes the insertion marker. Reuse the sorted lanes
+  // and their layout signature until the underlying list changes.
+  const { groups, doneCount, pending, layout } = useMemo(() => {
+    const groups = sections.map(([key, name, Icon, label]) => ({
+      key,
+      name,
+      Icon,
+      label,
+      rows: [],
+      finished: [],
+    }));
+    const bySession = new Map(groups.map((section) => [section.key, section]));
+    let doneCount = 0,
+      pending = false;
+    for (const task of items) {
+      const section = bySession.get(sessionIndex(task));
+      if (task.done && !finishing(task)) {
+        section.finished.push(task);
+        doneCount++;
+      } else {
+        section.rows.push(task);
+        if (task.id.startsWith("temp-")) pending = true;
+      }
+    }
+    for (const section of groups) section.rows = sortTasks(section.rows, mode);
+    const layout = JSON.stringify([
+      ...groups.map((g) => g.rows.map((t) => [t.id, group(t, mode), t.planOrder, t.done])),
+      ...groups.map((g) => g.finished.map((t) => t.id)),
+      undated.map((t) => t.id),
+    ]);
+    return { groups, doneCount, pending, layout };
+  }, [items, mode, finishing, undated]);
   const latest = useRef();
   latest.current = { groups, items, mode, onMove, onToggle, pending };
 
   useLayoutEffect(() => {
+    const board = root.current;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      lastPositions.current.clear();
+      return;
+    }
     const positions = new Map();
     const moves = [];
-    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    root.current.querySelectorAll("[data-row]").forEach((el) => {
-      const now = { ...position(el), leaving: el.classList.contains("finishing") };
+    const bounds = board.getBoundingClientRect();
+    // Board-local offsets keep a change in header, toolbar or scroll height from
+    // reanimating the entire day. Do not fly cards across the viewport on undo.
+    for (const el of board.querySelectorAll("[data-row]")) {
+      const now = { ...position(el, board), leaving: el.classList.contains("finishing") };
       const previous = lastPositions.current.get(el.dataset.row);
       positions.set(el.dataset.row, now);
-      if (reduce || drag.current || !previous || previous.leaving) return;
+      if (drag.current || !previous || previous.leaving || now.leaving) continue;
       const dx = previous.x - now.x,
         dy = previous.y - now.y;
-      if (Math.abs(dx) > 1 || Math.abs(dy) > 1) moves.push({ el, dx, dy });
-    });
-    // Read all positions before starting animations, including cards that
-    // React has remounted in a different column after a move or completion.
-    const easing = moves.length ? getComputedStyle(root.current).getPropertyValue("--spring").trim() : "";
+      if (Math.abs(dx) < 2 && Math.abs(dy) < 2) continue;
+      if (!previous.drop && (dx || Math.abs(dy) > 180)) continue;
+      if (now.y + bounds.top > innerHeight || now.y + bounds.top < -200) continue;
+      moves.push({ el, dx, dy });
+    }
     for (const { el, dx, dy } of moves) {
-      el.animate(
-        [
-          { transform: `translate3d(${dx}px,${dy}px,0)`, zIndex: 3 },
-          { transform: "translate3d(0,0,0)", zIndex: 3 },
-        ],
-        { duration: Math.abs(dx) > 120 ? 390 : 290, easing: easing || "ease-out" },
-      );
+      el.animate([{ transform: `translate3d(${dx}px,${dy}px,0)` }, { transform: "none" }], {
+        duration: 185,
+        easing: "cubic-bezier(.2,.65,.28,1)",
+      });
     }
     lastPositions.current = positions;
   }, [layout, mode, collapsed, wide]);
@@ -141,9 +159,11 @@ export function Board({
     if (pointer) {
       // Settle the lifted card from the cursor instead of snapping it back
       // to its old column before the animation starts.
+      const bounds = root.current.getBoundingClientRect();
       lastPositions.current.set(task.id, {
-        x: pointer.box.left + pointer.x - pointer.originX + window.scrollX,
-        y: pointer.box.top + pointer.y - pointer.originY + window.scrollY,
+        drop: true,
+        x: pointer.box.left + pointer.x - pointer.originX - bounds.left,
+        y: pointer.box.top + pointer.y - pointer.originY - bounds.top,
       });
     }
     if (complete) {
@@ -175,7 +195,6 @@ export function Board({
     const row = button.closest("[data-row]");
     const box = row.getBoundingClientRect();
     const scrollParent = button.closest(".modal-body");
-    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const d = {
       x: e.clientX,
       y: e.clientY,
@@ -194,17 +213,20 @@ export function Board({
       const limit = scrollParent?.getBoundingClientRect() || { top: 0, bottom: innerHeight - 48 };
       const edge = 60;
       const speed = d.y < limit.top + edge ? -12 : d.y > limit.bottom - edge ? 12 : 0;
-      if (speed) (scrollParent || window).scrollBy(0, speed);
-      d.ghost.style.transform =
-        "translate3d(" +
-        (d.box.left + d.x - d.originX) +
-        "px," +
-        (d.box.top + d.y - d.originY) +
-        "px,0)" +
-        (reduce ? "" : " rotate(-1.5deg)");
+      const scrollArea = scrollParent || document.scrollingElement;
+      const canScroll =
+        speed < 0
+          ? scrollArea.scrollTop > 0
+          : speed > 0 && scrollArea.scrollTop + scrollArea.clientHeight < scrollArea.scrollHeight - 1;
+      if (canScroll) scrollArea.scrollBy(0, speed);
+      d.ghost.style.transform = `translate3d(${d.box.left + d.x - d.originX}px,${d.box.top + d.y - d.originY}px,0)`;
       d.hitTest();
-      d.frame = requestAnimationFrame(frame);
+      // Keep scrolling at an edge, but don't measure the whole list while stationary.
+      d.frame = canScroll ? requestAnimationFrame(frame) : null;
     }
+    d.schedule = () => {
+      if (d.frame == null) d.frame = requestAnimationFrame(frame);
+    };
     d.hitTest = () => {
       const { groups, mode } = latest.current;
       let nearest = null,
@@ -297,7 +319,8 @@ export function Board({
     if (!d || e.pointerId !== d.pid) return;
     d.x = e.clientX;
     d.y = e.clientY;
-    if (!d.ghost && Math.hypot(d.x - d.originX, d.y - d.originY) > 6) d.start();
+    if (d.ghost) d.schedule();
+    else if (Math.hypot(d.x - d.originX, d.y - d.originY) > 6) d.start();
   }
   function finish(e, commit = false) {
     const d = drag.current;
@@ -389,13 +412,6 @@ export function Board({
         style={{ "--type": "var(--" + (TYPES[kind] || "neutral") + ")" }}
       >
         {(urgent || important) && <span className="priority-stripes" aria-hidden="true" />}
-        {!planning && (!task.done || leaving) && (urgent || important) && (
-          <span className="priority-sticker" aria-hidden="true">
-            <i />
-            <i />
-            <i />
-          </span>
-        )}
         {handle && (
           <button
             className="grip plain"
@@ -507,13 +523,6 @@ export function Board({
           ) : (
             <div className="target">Thả vào đây</div>
           ))}
-        {column && (
-          <span className="column-art" aria-hidden="true">
-            <i />
-            <i />
-            <i />
-          </span>
-        )}
       </section>
     );
   }
@@ -558,20 +567,13 @@ export function Board({
       >
         <SessionBadge slot={3} />
         <strong>Đã xong</strong>
-        <span className="bubble">{done.length}</span>
+        <span className="bubble">{doneCount}</span>
         <i />
         {!!items.length && <ChevronDown size={18} />}
       </button>
       {!collapsed && groups.map(doneSession)}
       {wide && !items.length && <div className="target column-empty">Chưa có việc hoàn thành</div>}
       {wide && dragging && <div className="target complete-drop">Thả để hoàn thành</div>}
-      {wide && (
-        <span className="column-art" aria-hidden="true">
-          <i />
-          <i />
-          <i />
-        </span>
-      )}
     </section>
   );
 
@@ -587,10 +589,10 @@ export function Board({
       </span>
       {wide ? groups.slice(0, 3).map(session) : ordered.map(session)}
       {wide && completed}
-      {!wide && !planning && !active.length && (
+      {!wide && !planning && doneCount === items.length && (
         <div className="empty">
           <CircleCheck size={29} />
-          <strong>{done.length ? "Tuyệt vời, bạn đã xong hết việc!" : "Một ngày còn trống"}</strong>
+          <strong>{doneCount ? "Tuyệt vời, bạn đã xong hết việc!" : "Một ngày còn trống"}</strong>
           <button className="soft-btn" onClick={() => onAdd(-1)}>
             + Thêm việc
           </button>

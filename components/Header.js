@@ -89,9 +89,9 @@ export function ThemePicker({ theme, change }) {
           className="theme-sample"
           data-skin={key}
         >
-          <img alt="" src={scene(key, true)} decoding="async" />
+          <img alt="" src={scene(key)} decoding="async" />
           <span>
-            <img className="swatch-friend" alt="" src={"/buddies/" + key + ".svg"} />
+            <i aria-hidden="true" />
             {title}
             {key === theme && <Check size={16} />}
           </span>
@@ -208,18 +208,14 @@ function Progress({ name, items }) {
         </b>
       </span>
       <div className="track">
-        <i style={{ width: (items.length ? (n / items.length) * 100 : 0) + "%" }} />
+        <i style={{ transform: "scaleX(" + (items.length ? n / items.length : 0) + ")" }} />
       </div>
     </div>
   );
 }
-export function Banner({ verse, open, dayTasks, weekTasks, theme, selected, today, win, reacting }) {
+export function Banner({ verse, open, dayTasks, weekTasks, theme, selected, today }) {
   return (
-    <div
-      className={
-        "banner" + (illustrated(theme) ? " illustrated" : "") + (win ? " win" : reacting ? " reacting" : "")
-      }
-    >
+    <div className={"banner" + (illustrated(theme) ? " illustrated" : "")}>
       <div className="scenery" key={theme}>
         <img alt="" src={scene(theme)} fetchPriority="high" />
       </div>
@@ -240,30 +236,12 @@ export function Banner({ verse, open, dayTasks, weekTasks, theme, selected, toda
           <Progress name="Cả tuần" items={weekTasks} />
         </div>
       </div>
-      <div className="air" aria-hidden="true">
-        <i />
-        <i />
-        <i />
-        <i />
-        <i />
-      </div>
-      <div className="twinkles" aria-hidden="true">
-        <i>✦</i>
-        <i>✦</i>
-        <i>✧</i>
-      </div>
     </div>
   );
 }
 export function Calendar({ date, today, days, weekTasks, onDate }) {
   return (
     <div className="calendar">
-      <div className="page-clips" aria-hidden="true">
-        <i />
-        <i />
-        <i />
-        <i />
-      </div>
       <div className="cal-top">
         <CalendarDays size={19} />
         <h2>
@@ -292,7 +270,6 @@ export function Calendar({ date, today, days, weekTasks, onDate }) {
             >
               <span>{i === 6 ? "CN" : "T" + (i + 2)}</span>
               <b>{Number(key.slice(8))}</b>
-              {key === date && <i aria-hidden="true" className="selected-flair" />}
               <span className="dots">
                 {list.length > 0 &&
                   (list.every((t) => t.done) ? (

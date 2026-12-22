@@ -87,12 +87,17 @@ test("eight original themes load on a narrow phone and keep the list in the firs
     await expect
       .poll(() => page.locator(".scenery img").evaluate((img) => img.naturalWidth))
       .toBeGreaterThan(0);
+    await expect(page.locator(".scenery img")).toHaveAttribute("src", /^\/scenes\/\w+\.svg$/);
     if (["Electric Blue", "Lunar Arcade", "Star Cosmic"].includes(label)) {
-      // The left side of the painting needs a dark wash beneath white text.
-      const wash = await page
-        .locator(".illustrated .scenery")
-        .evaluate((el) => getComputedStyle(el, "::after").backgroundImage);
-      expect(wash).toMatch(/rgb\((7, 37, 116|16, 12, 41|18, 15, 41)\)/);
+      const frame = await page
+        .locator(".banner")
+        .evaluate((el) => [
+          getComputedStyle(el).backgroundColor,
+          getComputedStyle(el.querySelector(".quote")).color,
+        ]);
+      // Text stays on a solid color, separate from the vector illustration.
+      expect(frame[0]).toMatch(/rgb\((16, 63, 181|22, 21, 44|30, 25, 62)\)/);
+      expect(frame[1]).toBe("rgb(255, 255, 255)");
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
     await expect(active(page).first()).toBeInViewport();
@@ -103,7 +108,7 @@ test("eight original themes load on a narrow phone and keep the list in the firs
     ).toBe(true);
   }
   await page.emulateMedia({ reducedMotion: "reduce" });
-  expect(await page.locator(".twinkles").evaluate((el) => getComputedStyle(el).display)).toBe("none");
+  await expect(page.locator(".twinkles,.air,.column-art")).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 
@@ -279,11 +284,6 @@ test("desktop keeps four columns on an empty day and adds a task in the chosen s
   await expect(columns).toHaveCount(4);
   await expect(columns.locator(".column-empty")).toHaveCount(4);
   await expect(columns.locator(".done-summary")).toHaveCount(0);
-  // The four lanes enter in sequence. Measure the resting layout without
-  // waiting on the infinite character animations inside each lane.
-  await columns.evaluateAll((cols) =>
-    Promise.allSettled(cols.flatMap((col) => col.getAnimations().map((animation) => animation.finished))),
-  );
   const boxes = await columns.evaluateAll((cols) =>
     cols.map((col) => {
       const { left, top, right } = col.getBoundingClientRect();

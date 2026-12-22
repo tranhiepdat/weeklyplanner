@@ -1,7 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 620 200">
 <style>
-@media(prefers-reduced-motion:no-preference){.bunny{animation:bob 3s ease-in-out infinite;transform-origin:375px 171px}.sticker{animation:twirl 4s ease-in-out infinite;transform-origin:215px 65px}}
-@keyframes bob{50%{transform:translateY(-5px) rotate(3deg)}}@keyframes twirl{50%{transform:rotate(-14deg)}}
+@media (prefers-reduced-motion: no-preference) {
+ .eyes{animation:blink 1.7s ease;transform-origin:371px 84px}
+ .sticker{animation:reveal .75s ease}
+}
+@keyframes blink{0%,68%,78%,100%{transform:scaleY(1)}73%{transform:scaleY(.08)}}
+@keyframes reveal{from{opacity:.4}to{opacity:1}}
 </style>
 <defs>
  <pattern id="dots" width="17" height="17" patternUnits="userSpaceOnUse"><circle cx="8" cy="8" r="2" fill="#fff7ed" opacity=".85"/></pattern>

@@ -44,7 +44,12 @@ function fixture() {
         if (server.failWrite) return send({ error: "Chưa thể lưu" }, 503);
         const existing = server.byId(body.id);
         if (!existing) return send({ error: "Đã xóa" }, 410);
-        return send({ ok: true, task: Object.assign(existing, body) });
+        const { expected = {}, ...patch } = body;
+        if (Object.entries(expected).some(([key, value]) =>
+          JSON.stringify(existing[key]) !== JSON.stringify(value) &&
+          JSON.stringify(existing[key]) !== JSON.stringify(patch[key])
+        )) return send({ error: "Công việc đã thay đổi ở nơi khác.", current: existing }, 409);
+        return send({ ok: true, task: Object.assign(existing, patch) });
       }
       case "/api/plan": {
         const patches = new Map();
@@ -61,6 +66,8 @@ function fixture() {
         return send({ ok, results }, ok ? 200 : 207);
       }
       case "/api/create": {
+        if (server.delay) await server.delay;
+        if (server.failWrite) return send({ error: "Chưa thể thêm" }, 503);
         const id = "new-" + body.clientRequestId;
         if (!server.byId(id)) server.tasks.push(task(id, body.name, body));
         return send({ id, task: server.byId(id) });
@@ -120,7 +127,10 @@ test("two devices sync completion and remote edits without replacing an open dra
     await expect(titleField(dialog)).toHaveValue("Dựng TVC cuối");
     await button(dialog, "Lưu thay đổi").click();
     await expect(dialog).toHaveCount(0);
-    expect(server.calls("/api/update").at(-1).body).toEqual({ id: "a", name: "Dựng TVC cuối" });
+    await expect.poll(() => server.byId("a").name).toBe("Dựng TVC cuối");
+    expect(server.calls("/api/update").at(-1).body).toEqual({
+      id: "a", name: "Dựng TVC cuối", expected: { name: "Dựng TVC" },
+    });
     await page.bringToFront();
     await page.clock.fastForward(16000);
     await expect(button(page, "Sửa Dựng TVC cuối")).toBeVisible();
@@ -377,7 +387,7 @@ test.describe("phone", () => {
     }
     await button(dialog, "Thêm việc").click();
     await expect(dialog).toHaveCount(0);
-    await expect(button(page, "Sửa Kiểm tra màu")).toBeVisible();
+    await expect(button(page, "Sửa Kiểm tra màu")).toBeEnabled();
     expect(server.calls("/api/create")[0].body).toMatchObject({
       date: today, session: evening, planTier: "must", project: ["KUN"],
       taskType: "💻 Part-time", priority: [urgent, important], clientRequestId: expect.any(String),
@@ -386,7 +396,9 @@ test.describe("phone", () => {
     await button(dialog, "Dời sang hôm sau").click();
     await button(dialog, "Lưu thay đổi").click();
     await expect(dialog).toHaveCount(0);
-    expect(server.calls("/api/update").at(-1).body).toMatchObject({ date: "2026-09-08", planOrder: null });
+    await expect.poll(() => server.calls("/api/update").at(-1)?.body).toMatchObject({
+      date: "2026-09-08", planOrder: null, expected: { date: today, planOrder: null },
+    });
     await button(page.locator(".calendar"), "Thứ Ba 2026-09-08").click();
     await button(page, "Sửa Kiểm tra màu").click();
     const remove = button(dialog, "Xóa công việc");
@@ -410,6 +422,10 @@ test.describe("phone", () => {
     await titleField(dialog).fill("Gửi bản cuối");
     server.failWrite = true;
     await button(dialog, "Lưu thay đổi").click();
+    await expect(dialog).toHaveCount(0);
+    await expect(page.locator(".sync-notice [role=alert]")).toContainText("Gửi bản cuối");
+    await expect(button(page, "Sửa Gửi bản nháp")).toBeVisible();
+    await button(page, "Mở bản nháp").click();
     await expect(dialog.getByRole("alert")).toContainText("Bản nháp");
     await expect(titleField(dialog)).toHaveValue("Gửi bản cuối");
     server.failWrite = false;
@@ -417,7 +433,10 @@ test.describe("phone", () => {
     await expect(dialog).toHaveCount(0);
     await expect(button(page, "Sửa Gửi bản cuối")).toBeVisible();
     expect(server.byId("b").taskType).toBe("🧍 Personal");
-    expect(server.calls("/api/update").at(-1).body).toEqual({ id: "b", name: "Gửi bản cuối" });
+    await expect.poll(() => server.byId("b").name).toBe("Gửi bản cuối");
+    expect(server.calls("/api/update").at(-1).body).toEqual({
+      id: "b", name: "Gửi bản cuối", expected: { name: "Gửi bản nháp" },
+    });
     await expect(button(page, "Thử lưu lại")).toHaveCount(0);
     healthy(server);
   });
@@ -436,5 +455,73 @@ test("Vietnam midnight advances the selected day and rolls only open, dated work
   expect(server.byId("d").date).toBe(today);
   expect(server.byId("undated").date).toBeNull();
   expect(server.calls("/api/update")).toHaveLength(3);
+  healthy(server);
+});
+
+test("save closes before the server responds and a later response leaves the next draft alone", async ({ page }) => {
+  const server = fixture();
+  await open(page, server);
+  const dialog = page.getByRole("dialog");
+  let release;
+  server.delay = new Promise(resolve => { release = resolve; });
+  try {
+    await button(page, "Sửa Dựng TVC").click();
+    await titleField(dialog).fill("Dựng bản chốt");
+    await button(dialog, "Lưu thay đổi").click();
+    await expect(dialog).toHaveCount(0);
+    await expect(button(page, "Sửa Dựng bản chốt")).toBeVisible();
+    await expect(page.locator(".sync-notice")).toContainText("Đang lưu");
+    expect(server.byId("a").name).toBe("Dựng TVC");
+    await button(page, "Sửa Đi bộ").click();
+    await titleField(dialog).fill("Đi bộ buổi sáng");
+  } finally { release(); }
+  await expect.poll(() => server.byId("a").name).toBe("Dựng bản chốt");
+  await expect(page.locator(".sync-notice")).toHaveCount(0);
+  await expect(titleField(dialog)).toHaveValue("Đi bộ buổi sáng");
+  healthy(server);
+});
+
+test("remote edits to the same field require review before resubmission", async ({ page }) => {
+  const server = fixture();
+  await open(page, server);
+  const dialog = page.getByRole("dialog");
+  await button(page, "Sửa Dựng TVC").click();
+  await titleField(dialog).fill("Dựng bản chốt");
+  server.byId("a").name = "Bản từ thiết bị khác";
+  await button(dialog, "Lưu thay đổi").click();
+  await expect(button(page, "Sửa Bản từ thiết bị khác")).toBeVisible();
+  await expect(button(page, "Thử lưu lại")).toHaveCount(0);
+  await button(page, "Mở bản nháp").click();
+  await expect(titleField(dialog)).toHaveValue("Dựng bản chốt");
+  await button(dialog, "Dùng bản hiện tại").click();
+  await expect(titleField(dialog)).toHaveValue("Bản từ thiết bị khác");
+  await button(dialog, "Lưu thay đổi").click();
+  await expect(dialog).toHaveCount(0);
+  expect(server.calls("/api/update")).toHaveLength(1);
+  healthy(server);
+});
+
+test("a pending creation is visible immediately and retries with the same request ID", async ({ page }) => {
+  const server = fixture();
+  await open(page, server);
+  const dialog = page.getByRole("dialog");
+  let release;
+  server.delay = new Promise(resolve => { release = resolve; });
+  server.failWrite = true;
+  try {
+    await button(page, "Thêm việc").click();
+    await titleField(dialog).fill("Gửi file");
+    await button(dialog, "Thêm việc").click();
+    await expect(dialog).toHaveCount(0);
+    await expect(button(page, "Sửa Gửi file")).toBeDisabled();
+  } finally { release(); }
+  await expect(page.locator(".sync-notice [role=alert]")).toContainText("Gửi file");
+  server.failWrite = false;
+  await button(page, "Thử lưu lại").click();
+  await expect(button(page, "Sửa Gửi file")).toBeEnabled();
+  const ids = server.calls("/api/create").map(r => r.body.clientRequestId);
+  expect(ids).toHaveLength(2);
+  expect(ids[1]).toBe(ids[0]);
+  expect(server.tasks.filter(t => t.name === "Gửi file")).toHaveLength(1);
   healthy(server);
 });

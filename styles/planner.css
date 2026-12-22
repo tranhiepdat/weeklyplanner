@@ -1,132 +1,3 @@
-/* Theme colors are also used by statistics, the task editor and native dialogs. */
-:root,
-[data-skin="cozy"] {
-  --bg: #fff8e9;
-  --paper: #fffefa;
-  --ink: #492c23;
-  --muted: #866858;
-  --accent: #d44334;
-  --on-accent: white;
-  --leaf: #687f37;
-  --line: #e9d9bd;
-  --soft: #faf1de;
-  --banner: #fff0be;
-  --radius: 24px;
-  --shadow: 0 4px 0 #865c2020, 0 12px 25px #80582e08;
-  --pattern: #ecbb5915;
-  --heading: "Baloo 2 Variable", "Nunito Variable", sans-serif;
-  --work: #4292ed;
-  --parttime: #9370ed;
-  --health: #e45b86;
-  --chore: #c78c29;
-  --family: #f78e3f;
-  --entertainment: #13aab6;
-  --vacation: #69a648;
-  --care: #54a274;
-  --neutral: #8b9088;
-  --green: #8aaa3b;
-  --second: #f6a339;
-  --tint: 10%;
-}
-[data-skin="cutie"] {
-  --bg: #ffedfa;
-  --paper: #fff8fe;
-  --ink: #542951;
-  --muted: #80506c;
-  --accent: #c52a78;
-  --leaf: #9155bc;
-  --soft: #ffdfef;
-  --line: #f4a7c9;
-  --banner: #ffd6ee;
-  --pattern: #ff9ec92e;
-  --radius: 29px;
-  --shadow: 0 5px 0 #ffa6cb;
-  --tint: 27%;
-  --green: #a97dea;
-  --second: #f366a6;
-}
-[data-skin="dark"] {
-  --bg: #bde6ff;
-  --paper: #f9fcff;
-  --ink: #102c79;
-  --muted: #405994;
-  --accent: #184be1;
-  --leaf: #1747bc;
-  --soft: #dcecff;
-  --line: #8bb4ff;
-  --banner: #c4e4ff;
-  --pattern: #7a9fff25;
-  --radius: 16px;
-  --shadow: 0 4px 0 #487cec;
-  --tint: 18%;
-  --green: #2755f0;
-  --second: #ff46ac;
-}
-[data-skin="koi"] {
-  --bg: #def9f2;
-  --paper: #f9fffd;
-  --ink: #114c4d;
-  --muted: #447376;
-  --accent: #14766d;
-  --leaf: #226c5e;
-  --soft: #d9f4eb;
-  --line: #9cd9cb;
-  --banner: #b5f1df;
-  --pattern: #62bfaf12;
-  --shadow: 0 4px 0 #97cdc2;
-  --green: #2ba99c;
-  --second: #fc8056;
-}
-[data-skin="nature"] {
-  --bg: #edf6dc;
-  --paper: #fbfff6;
-  --ink: #273d2a;
-  --muted: #5c7558;
-  --accent: #457440;
-  --leaf: #486640;
-  --soft: #e6f0d6;
-  --line: #c3d6aa;
-  --banner: #d5edcb;
-  --pattern: #7fa44714;
-  --green: #70ad68;
-  --second: #e7a52b;
-  --shadow: 0 4px 0 #a4ba8366;
-}
-[data-skin="light"] {
-  --bg: #f8f1e9;
-  --paper: #fffefa;
-  --ink: #552734;
-  --muted: #805b58;
-  --accent: #874356;
-  --leaf: #84582d;
-  --soft: #f6ebdf;
-  --line: #e9d7ba;
-  --banner: #f5e1bf;
-  --pattern: transparent;
-  --radius: 14px;
-  --green: #90485b;
-  --second: #ba893d;
-  --heading: Georgia, serif;
-}
-[data-skin="lunar"] {
-  color-scheme: dark;
-  --bg: #171332;
-  --paper: #282040;
-  --ink: #f9edff;
-  --muted: #c6b8dc;
-  --accent: #c6fa68;
-  --on-accent: #292045;
-  --leaf: #d3f98c;
-  --soft: #3e335f;
-  --line: #5d4a84;
-  --banner: #2e225a;
-  --pattern: #8b65fc12;
-  --radius: 19px;
-  --shadow: 0 4px 0 #0b0823;
-  --tint: 18%;
-  --green: #bbef67;
-  --second: #fd84eb;
-}
 * {
   box-sizing: border-box;
 }
@@ -135,27 +6,9 @@ body {
   color: var(--ink);
   background: var(--bg);
   font:
-    650 16px/1.4 "Nunito Variable",
+    550 16px/1.45 "Manrope Variable",
     sans-serif;
   min-height: 100dvh;
-}
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  background:
-    linear-gradient(90deg, var(--pattern) 50%, transparent 50%),
-    linear-gradient(0deg, var(--pattern) 50%, transparent 50%);
-  background-size: 46px 46px;
-  pointer-events: none;
-  z-index: -1;
-}
-[data-skin="dark"] body::before,
-[data-skin="lunar"] body::before {
-  background:
-    linear-gradient(90deg, var(--pattern) 1px, transparent 1px),
-    linear-gradient(0deg, var(--pattern) 1px, transparent 1px);
-  background-size: 24px 24px;
 }
 .opening .card i {
   display: block;
@@ -167,9 +20,20 @@ body::before {
 .agenda > .loading {
   min-height: min(70vh, 540px);
 }
+.sync-notice:has([role="alert"]) {
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 201;
+  margin: 8px auto;
+  width: min(570px, 95%);
+  max-height: 30dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
 .sync-notice:not(:has([role="alert"])) {
   position: fixed;
-  top: 10px;
+  top: calc(10px + env(safe-area-inset-top));
   right: 12px;
   z-index: 201;
   pointer-events: none;
@@ -191,7 +55,6 @@ button {
   background: none;
   border: 0;
   padding: 0;
-  transition: transform 0.18s;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
 }
@@ -202,9 +65,6 @@ button:disabled {
 :focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 3px;
-}
-button:enabled:active {
-  transform: scale(0.94);
 }
 button svg {
   flex: none;
@@ -271,14 +131,14 @@ nav button,
 }
 .brand {
   gap: 8px;
-  font-size: 1.72rem;
-  letter-spacing: -0.045em;
+  font-size: 1.46rem;
+  letter-spacing: -0.035em;
   white-space: nowrap;
 }
 .brand small {
   background: var(--soft);
   font:
-    800 10px "Nunito Variable",
+    800 10px "Manrope Variable",
     sans-serif;
   letter-spacing: 0;
   padding: 4px 6px;
@@ -312,7 +172,7 @@ nav button:hover {
   border-radius: 13px;
   min-height: 40px;
   font-size: 0.9rem;
-  font-weight: 850;
+  font-weight: 730;
   line-height: 1.1;
   white-space: nowrap;
 }
@@ -320,7 +180,6 @@ nav button:hover {
   padding: 0 17px;
   background: var(--accent);
   color: var(--on-accent);
-  box-shadow: 0 3px 0 color-mix(in srgb, var(--accent) 74%, #000);
 }
 .soft-btn,
 .sort {
@@ -357,19 +216,6 @@ main.wrap {
   height: 178px;
   width: 55%;
   position: relative;
-}
-.banner-inner:before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(90deg, #fff3 50%, transparent 50%), linear-gradient(#fff3 50%, transparent 50%);
-  background-size: 38px 38px;
-  mask-image: linear-gradient(90deg, #0009, transparent);
-  z-index: -1;
-}
-[data-skin="lunar"] .banner-inner:before {
-  display: none;
 }
 .verse-line {
   font-size: 0.93rem;
@@ -409,7 +255,7 @@ main.wrap {
   margin-bottom: 5px;
 }
 .progress b {
-  font-weight: 900;
+  font-weight: 730;
 }
 .track {
   height: 12px;
@@ -420,10 +266,11 @@ main.wrap {
 }
 .track i {
   display: block;
-  background: repeating-linear-gradient(-55deg, transparent 0 6px, #ffffff35 6px 10px), var(--green);
+  background: var(--green);
   height: 100%;
   border-radius: 9px;
-  transition: width 0.58s cubic-bezier(0.2, 0.87, 0.3, 1.3);
+  transform-origin: left;
+  transition: transform 0.28s var(--ease);
 }
 .progress + .progress i {
   background-color: var(--second);
@@ -434,7 +281,6 @@ main.wrap {
   inset: 0 0 0 auto;
   width: 56%;
   mask-image: linear-gradient(90deg, transparent, #000 28%);
-  animation: enter 0.42s ease-out;
 }
 .scenery img {
   width: 100%;
@@ -445,31 +291,6 @@ main.wrap {
 }
 [data-skin="cozy"] .scenery {
   max-width: 580px;
-}
-.twinkles {
-  position: absolute;
-  right: 8%;
-  top: 28%;
-  color: #fffcdd;
-  width: 24%;
-  height: 65%;
-  pointer-events: none;
-}
-.twinkles i {
-  font-style: normal;
-  position: absolute;
-  font-size: 22px;
-  animation: twinkle 2.7s ease-in-out infinite;
-}
-.twinkles i:nth-child(2) {
-  right: 1%;
-  top: 68%;
-  animation-delay: -0.7s;
-}
-.twinkles i:nth-child(3) {
-  right: 9%;
-  top: 12%;
-  animation-delay: -1.3s;
 }
 .workspace {
   display: grid;
@@ -541,12 +362,12 @@ aside {
   background: color-mix(in srgb, var(--soft) 65%, var(--paper));
   line-height: 1.15;
   font-size: 0.77rem;
-  font-weight: 850;
+  font-weight: 730;
 }
 .days b {
   font-size: 1.24rem;
   color: var(--ink);
-  font-weight: 900;
+  font-weight: 730;
 }
 .days button[aria-current] {
   box-shadow: inset 0 0 0 1.5px var(--accent);
@@ -554,7 +375,6 @@ aside {
 .days button[aria-pressed="true"] {
   background: var(--accent);
   color: var(--on-accent);
-  box-shadow: 0 3px 0 color-mix(in srgb, var(--accent) 78%, black);
 }
 .days [aria-pressed="true"] b,
 .days [aria-pressed="true"] .dots {
@@ -612,7 +432,7 @@ aside {
 .session-title h3,
 .done-toggle strong {
   font:
-    900 1rem "Nunito Variable",
+    720 1rem "Manrope Variable",
     sans-serif;
   letter-spacing: -0.01em;
 }
@@ -643,20 +463,20 @@ aside {
   padding: 2px 7px;
   border-radius: 11px;
   background: color-mix(in srgb, currentColor 12%, transparent);
-  font-weight: 900;
+  font-weight: 730;
 }
 .task {
   position: relative;
-  border-radius: 15px;
+  border-radius: var(--tile);
   margin-bottom: 8px;
-  border: 1px solid color-mix(in srgb, var(--type) 33%, var(--paper));
+  border: 1px solid var(--line);
   background: color-mix(in srgb, var(--type) var(--tint), var(--paper));
   padding: 8px 6px 8px 2px;
   min-height: 72px;
   transition: opacity 0.14s;
 }
 .task.pinned {
-  box-shadow: inset 4px 0 0 var(--type);
+  border-color: color-mix(in srgb, var(--type) 58%, var(--line));
 }
 .task .plain {
   min-width: 34px;
@@ -678,12 +498,11 @@ aside {
 .checkbox span {
   display: grid;
   place-items: center;
-  border-radius: 7px;
-  border: 2px solid var(--type);
+  border-radius: var(--check-shape);
+  border: 1.5px solid var(--type);
   width: 22px;
   height: 22px;
   background: var(--paper);
-  transition: transform 0.18s;
 }
 .task-content {
   flex: 1;
@@ -696,7 +515,7 @@ aside {
   line-height: 1.3;
   display: block;
   font-size: 1rem;
-  font-weight: 840;
+  font-weight: 730;
   letter-spacing: -0.012em;
 }
 .tags {
@@ -708,13 +527,13 @@ aside {
 .tags > span {
   max-width: 100%;
   font-size: 0.71rem;
-  font-weight: 850;
+  font-weight: 730;
   padding: 3px 8px;
   border-radius: 8px;
   gap: 3px;
 }
 .type-tag {
-  background: color-mix(in srgb, var(--type) 21%, var(--paper));
+  background: color-mix(in srgb, var(--type) 14%, var(--paper));
   color: color-mix(in srgb, var(--type) 64%, #161625);
 }
 .project-tag {
@@ -722,11 +541,11 @@ aside {
   background: color-mix(in srgb, var(--paper) 80%, transparent);
 }
 .urgent {
-  background: #ffd7d3;
+  background: #ffe3df;
   color: #ad2923;
 }
 .important {
-  background: #ffe69c;
+  background: #fff0be;
   color: #814706;
 }
 .pin.hot {
@@ -735,9 +554,8 @@ aside {
   min-height: 32px;
 }
 .completed {
-  background: color-mix(in srgb, var(--type) 41%, var(--paper));
-  border-color: var(--type);
-  animation: stamp 0.42s ease-out;
+  background: color-mix(in srgb, var(--type) 23%, var(--paper));
+  border-color: color-mix(in srgb, var(--type) 36%, var(--line));
   padding-left: 10px;
 }
 .completed .checkbox span {
@@ -750,45 +568,11 @@ aside {
 }
 .completed .points {
   font-size: 0.87rem;
-  font-weight: 950;
+  font-weight: 730;
   padding: 0 9px;
 }
 .done-toggle[aria-expanded="false"] > svg:last-child {
   transform: rotate(-90deg);
-}
-[data-skin="lunar"] .type-tag {
-  color: #fff;
-}
-[data-skin="lunar"] .completed {
-  background: color-mix(in srgb, var(--type) 38%, var(--paper));
-}
-[data-skin="cutie"] .task {
-  border: 2px solid color-mix(in srgb, var(--type) 62%, var(--paper));
-  border-radius: 19px;
-  box-shadow: 0 3px 0 color-mix(in srgb, var(--type) 28%, var(--paper));
-}
-[data-skin="cutie"] .completed {
-  background: color-mix(in srgb, var(--type) 55%, var(--paper));
-}
-[data-skin="cutie"] .days button:not([aria-pressed="true"]):nth-child(3n) {
-  background: #ddedff;
-}
-[data-skin="cutie"] .days button:not([aria-pressed="true"]):nth-child(3n + 1) {
-  background: #f6e4ff;
-}
-[data-skin="dark"] .task {
-  border-width: 0 0 2px 5px;
-  border-radius: 6px 17px 6px 17px;
-  border-color: var(--type);
-}
-[data-skin="dark"] .primary {
-  box-shadow: 0 4px 0 #102c79;
-}
-[data-skin="dark"] .days button {
-  border-radius: 6px 14px;
-}
-[data-skin="lunar"] .pin.hot {
-  filter: drop-shadow(0 0 8px #b8ff50bb);
 }
 .task.flying {
   position: fixed;
@@ -879,7 +663,6 @@ aside {
 }
 .mood button[aria-pressed="true"] {
   box-shadow: 0 0 0 2px var(--accent);
-  transform: translateY(-3px);
 }
 .scripture {
   overflow: hidden;
@@ -933,7 +716,7 @@ body:has(dialog[open]) {
   min-height: 0;
 }
 .modal[open] {
-  animation: enter 0.25s cubic-bezier(0.3, 0.75, 0.45, 1.3);
+  animation: enter 0.16s ease-out;
 }
 .modal::backdrop {
   background: #20172477;
@@ -953,7 +736,7 @@ body:has(dialog[open]) {
 }
 .modal footer small {
   color: var(--leaf);
-  font-weight: 900;
+  font-weight: 730;
 }
 .modal-body {
   padding: 16px 22px 22px;
@@ -969,7 +752,7 @@ body:has(dialog[open]) {
   gap: 14px;
 }
 .theme-sample {
-  background: var(--banner);
+  background: var(--paper);
   color: var(--ink);
   border-radius: 14px;
   overflow: hidden;
@@ -988,7 +771,7 @@ body:has(dialog[open]) {
   justify-content: space-between;
   gap: 4px;
   padding: 8px 10px;
-  font-weight: 900;
+  font-weight: 730;
   font-size: 0.87rem;
 }
 .editor fieldset {
@@ -1003,7 +786,7 @@ body:has(dialog[open]) {
 .hint {
   display: block;
   font:
-    800 0.92rem/1.5 "Nunito Variable",
+    670 0.86rem/1.5 "Manrope Variable",
     sans-serif;
   margin: 13px 0 5px;
 }
@@ -1080,15 +863,13 @@ body:has(dialog[open]) {
 }
 .sync-notice button {
   text-decoration: underline;
-  font-weight: 900;
+  font-weight: 730;
   padding: 4px;
 }
 .board {
   position: relative;
-  animation: enter 0.3s both;
 }
-.toast,
-.score-pop {
+.toast {
   position: fixed;
   z-index: 500;
   pointer-events: none;
@@ -1114,106 +895,9 @@ body:has(dialog[open]) {
   pointer-events: auto;
   padding: 3px;
 }
-.score-pop {
-  font: 800 1.65rem var(--heading);
-  color: var(--accent);
-  text-shadow: 0 1px 4px var(--paper);
-  animation: score 1s ease-out both;
-}
-.score-pop i {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 9px;
-  height: 9px;
-  border-radius: 2px;
-  background: var(--accent);
-  animation: burst 0.73s ease-out both;
-}
-.score-pop i:nth-child(even) {
-  background: var(--second);
-  border-radius: 50%;
-}
-.score-pop i:nth-child(3n) {
-  background: var(--green);
-}
-.win .scenery img {
-  animation: hop 0.5s ease-in-out 2;
-}
 @keyframes enter {
   from {
     opacity: 0;
-    transform: translateY(7px);
-  }
-}
-@keyframes stamp {
-  0% {
-    transform: scale(0.96);
-  }
-  55% {
-    transform: scale(1.01);
-  }
-}
-@keyframes twinkle {
-  0%,
-  100% {
-    opacity: 0.25;
-    transform: scale(0.75);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.2) rotate(15deg);
-  }
-}
-@keyframes score {
-  0% {
-    transform: translateY(0) scale(0.8);
-  }
-  30% {
-    transform: translateY(-30px) scale(1.2);
-  }
-  100% {
-    transform: translateY(-66px);
-    opacity: 0;
-  }
-}
-@keyframes burst {
-  from {
-    transform: rotate(var(--angle)) translateY(0);
-  }
-  to {
-    transform: rotate(var(--angle)) translateY(var(--jump)) scale(0.2);
-    opacity: 0;
-  }
-}
-@keyframes hop {
-  50% {
-    transform: translateY(-5px) scale(1.07);
-  }
-}
-@media (hover: hover) {
-  .primary:hover,
-  .days button:hover,
-  .theme-sample:hover,
-  .mood button:hover {
-    transform: translateY(-2px);
-  }
-  .plain:enabled:hover,
-  .soft-btn:hover,
-  .sort:hover {
-    background: color-mix(in srgb, var(--accent) 10%, var(--paper));
-    color: var(--accent);
-  }
-  .task:not(.flying, .lifted):hover {
-    box-shadow:
-      inset 4px 0 0 var(--type),
-      0 3px 8px #3120120a;
-  }
-  .checkbox:hover span {
-    transform: scale(1.12) rotate(-6deg);
-  }
-  .task-content:enabled:active {
-    transform: scale(0.99);
   }
 }
 @media (max-width: 1080px) {
@@ -1300,13 +984,6 @@ body:has(dialog[open]) {
   }
 }
 @media (max-width: 599px) {
-  :root,
-  [data-skin] {
-    --radius: 19px;
-  }
-  body::before {
-    background-size: 26px 26px;
-  }
   .top-inner {
     height: 57px;
   }
@@ -1383,10 +1060,6 @@ body:has(dialog[open]) {
   .scenery img {
     object-position: 60% 50%;
     object-fit: cover;
-  }
-  .twinkles {
-    right: 7%;
-    top: 19%;
   }
   .card:not(.scripture) {
     padding: 13px 12px;
@@ -1540,40 +1213,5 @@ body:has(dialog[open]) {
     animation: none !important;
     transition: none !important;
     scroll-behavior: auto !important;
-  }
-  .score-pop,
-  .twinkles {
-    display: none;
-  }
-}
-.reacting .scenery img {
-  animation: hop 0.4s ease;
-}
-[data-skin="cutie"] .completed {
-  animation: jelly 0.52s ease;
-}
-[data-skin="dark"] .completed,
-[data-skin="lunar"] .completed {
-  animation: level 0.4s ease-out;
-}
-@keyframes jelly {
-  20% {
-    transform: scale(0.97, 1.1);
-  }
-  50% {
-    transform: scale(1.01, 0.96);
-  }
-  75% {
-    transform: scale(0.99, 1.01);
-  }
-}
-@keyframes level {
-  from {
-    transform: translateX(-10px);
-    box-shadow: inset 50vw 0 var(--type);
-  }
-  to {
-    transform: translateX(0);
-    box-shadow: inset 0 0 var(--type);
   }
 }
