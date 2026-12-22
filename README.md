@@ -1,64 +1,82 @@
-# WeeklyPlanner
+# Weekly Planner 2.0
 
-Personal weekly planner built with Next.js and Notion. Tasks, daily priorities/order, goals, milestones, and task–goal links are shared across devices.
+Lịch tuần cá nhân bằng tiếng Việt, dùng Next.js và Notion. Mốc ngày theo giờ Việt Nam, tuần bắt đầu từ thứ Hai.
 
-## Run locally
+## Chạy bản mẫu
 
-Use Node.js 22 or newer and npm:
+Cần Node.js 22.12 trở lên và npm.
 
 ```sh
 npm ci
-cp .env.example .env.local
-# Fill in the server-side credentials for your Notion integration.
-npm run dev
+npm run build
+npm run demo
 ```
 
-The task integration must have read, insert, and update access to the planner databases. AI features additionally use `ANTHROPIC_API_KEY`. Credentials never belong in client-side `NEXT_PUBLIC_` variables.
+Mở [localhost:3000](http://localhost:3000). Bản **Demo** có lịch mẫu, lịch sử 28 ngày, tâm trạng và dự án. Máy chủ giữ dữ liệu trong bộ nhớ, dùng chung giữa các trình duyệt truy cập cùng máy chủ. Khởi động lại sẽ đặt lại dữ liệu. Demo không gọi Notion hay Claude. Vào **Hỏi AI** để chạy lệnh mẫu hoặc **Hỏi AI → Dự án** để quản lý nhãn. Demo chỉ nhận các mẫu câu này và dùng chung phần kiểm tra, lưu thay đổi với bản kết nối Claude.
 
-## Configure shared goals
+- `Thêm việc Làm poster cho cậu Tuân, dự án Sao Mai` tạo việc Parttime kèm nhãn dự án vào ngày đang xem.
+- `Gắn Gửi storyboard cho khách vào dự án Sao Mai` giữ nhãn Mây đã có và gắn thêm nhãn Sao Mai.
+- `Tạo dự án Sao Mai` thêm một lựa chọn cho các việc sau.
 
-Use the **same Notion integration** as the deployed planner. The setup command creates or reuses a `WeeklyPlanner Goals` database beside the tasks database, adds the task `Goal` relation and missing planning properties, and prints the goals database ID. Existing task values are preserved. Re-running setup reuses the database.
+## Xếp lịch
+
+- Chọn ngày, bấm **+** để thêm việc, bấm tên để chỉnh sửa. Việc chưa có ngày nằm trong mục riêng khi xem hôm nay.
+- Chế độ **Ưu tiên** xếp trong từng buổi. Việc đã ghim lên trước. Trong từng nhóm, thứ tự là Khẩn và Quan trọng → Khẩn → Quan trọng → còn lại. Khi ngang nhau, thứ tự kéo tay được giữ lại.
+- Kéo tay nắm bên trái để đổi thứ tự hoặc chuyển buổi. Dùng phím lên/xuống để xếp trong nhóm, trái/phải để chuyển buổi. **Thủ công** cho phép kéo tự do. **Loại việc** và **Ưu tiên** giữ nguyên nhóm của việc khi kéo.
+- Nút bảng kẹp mở **Lập kế hoạch ngày**. Bạn có thể thử nhiều thay đổi rồi lưu cùng lúc hoặc đóng để hủy.
+- Đánh dấu xong sẽ chuyển việc xuống nhóm **Đã xong**, có thể thu gọn. Màu nền thể hiện loại việc. Bấm **Hoàn tác** hoặc bỏ dấu kiểm để mở lại.
+- Nút bảng màu cho phép đổi giữa Cozy, Cutie, Electric Blue, Koi Pond, Lunar Arcade, Sacred và Nature. Nút loa chuyển các mức âm lượng và tắt tiếng. Ứng dụng tôn trọng tùy chọn giảm chuyển động của hệ điều hành.
+
+## Điểm và thống kê
+
+Chỉ tính việc đã xong theo **ngày lên lịch**. Việc thiếu ngày hoặc có ngày trong tương lai chưa được tính. Việc được mở lại sẽ trừ điểm tương ứng. Biểu đồ **Đã xong** để trống khi chưa có việc hoàn thành.
+
+| Loại việc | Điểm cơ bản |
+| --- | ---: |
+| Công việc, Parttime, Gia đình | 8 |
+| Sức khỏe | 7 |
+| Việc nhà, chưa phân loại | 6 |
+| Giải trí, Du lịch | 5 |
+
+Khẩn cộng 8 điểm, Quan trọng cộng 5 điểm. Nếu có cả hai, chỉ cộng 8. Ghim không thêm điểm. Sức khỏe có dòng riêng. Gia đình, Giải trí, Du lịch và việc chưa phân loại gộp trong Chăm sóc. Nhãn Personal cũ hiển thị và tính điểm như Parttime. Tên nhãn trong Notion chỉ thay đổi khi bạn sửa loại việc.
+
+- Chọn **Tuần**, **Tháng** hoặc **Năm**. Rê chuột, chạm, vuốt ngang hoặc dùng phím mũi tên để đọc từng cột. Chọn một tháng trong biểu đồ năm để xem chi tiết.
+- Trung bình kỳ tính từ ngày có việc đầu tiên, bao gồm ngày nghỉ, đến hết hôm nay trong phạm vi kỳ. Cột theo năm dùng điểm trung bình mỗi ngày của từng tháng. Dấu sao đánh dấu cột cao hơn trung bình kỳ.
+- Nhận xét cho ngày đang xem so với tối đa 28 ngày trước đó, không tính chính ngày đang xem. Tâm trạng chỉ lấy trung bình những ngày đã ghi.
+
+## Kết nối Notion và AI
+
+Đây là ứng dụng cá nhân, chưa có đăng nhập tích hợp. Bảo vệ cả giao diện và các đường dẫn `/api/*` bằng kiểm soát truy cập của máy chủ trước khi dùng dữ liệu thật. Ví dụ, bật Vercel Authentication cho cả bản thử và bản chính. Dữ liệu lịch được lưu đệm trên thiết bị.
+
+1. Sao chép `.env.example` thành `.env.local`. Đặt `NOTION_API_KEY`, `NOTION_TASKS_DB_ID` và `NOTION_MOOD_DB_ID`. Nếu bỏ trống ID, ứng dụng dùng ID cũ của planner. Dùng các cơ sở dữ liệu riêng cho môi trường thử nghiệm.
+2. Chia sẻ hai cơ sở dữ liệu với Notion integration có quyền đọc, thêm và cập nhật. Việc bổ sung cột và quản lý nhãn Project cần quyền sửa cấu trúc. API dùng phiên bản `2022-06-28`.
+3. Nếu cần trợ lý, đặt `ANTHROPIC_API_KEY` và tùy chọn `AI_MODEL` (mặc định `claude-sonnet-4-6`). Giữ khóa trên máy chủ, không đặt tiền tố `NEXT_PUBLIC_`.
+4. Kiểm tra ID trước khi chạy lệnh thiết lập. Lệnh chỉ thêm cột lập kế hoạch còn thiếu, dừng nếu kiểu cột sai. Khi biến môi trường đã được cấp trực tiếp, dùng `npm run setup:notion`.
 
 ```sh
 node --env-file=.env.local scripts/setup-notion.mjs
-# If the tasks database has no page parent:
-node --env-file=.env.local scripts/setup-notion.mjs --parent-page=YOUR_SHARED_PAGE_ID
+npm run dev
 ```
 
-Set the returned `NOTION_GOALS_DB_ID` in `.env.local` and in the relevant Vercel Preview/Production environments. If a goals database already exists, configure its ID before running setup. Its title column is renamed to `Goal`; property type/relationship mismatches are reported rather than silently replaced. `NOTION_TASKS_DB_ID` is optional and defaults to the existing database.
+| Cơ sở dữ liệu | Cột cần có |
+| --- | --- |
+| Công việc | Task (title), Done (checkbox), Due Date (date), Buổi và Task Type (select), Priority và Project (multi-select) |
+| Cột được thiết lập tự động | Plan (select), Plan Order (number), Client Request ID (rich text) |
+| Tâm trạng | Day (title, YYYY-MM-DD), Date (date), Mood Score (number), Mood (select) |
 
-Without goals configuration, the UI reports the missing setting and retains legacy backups; it does not pretend goals were saved. Keep `Notion-Version: 2022-06-28` for this release.
+**Hỏi AI** gửi nội dung trò chuyện, các việc liên quan, tên dự án và thống kê tóm tắt cho Anthropic. Lệnh đơn rõ ràng có thể áp dụng ngay và hoàn tác. Thay đổi hàng loạt có bản xem trước để chọn từng việc. Trợ lý không có lệnh xóa việc. Khi thiếu khóa AI, bạn vẫn có thể quản lý dự án thủ công.
 
-## Device synchronization
+Trợ lý mặc định xếp việc làm cho cậu Tuân vào Parttime trừ khi bạn chỉ định loại khác. Với một việc đã phân loại, trợ lý giữ loại hiện tại khi bạn chỉ sửa thông tin khác. Khi bạn ghi rõ tên một dự án mới, trợ lý tạo nhãn trước khi lưu công việc. Bấm **Xem chi tiết** để kiểm tra các nhãn đã chọn. Hoàn tác một việc không xóa nhãn dùng chung.
 
-- The app reads a full task snapshot initially, then polls changes every 15 seconds while visible and online. Notion latency is additional.
-- Delta reads overlap by two minutes to account for rounded Notion timestamps. All pages are read; incomplete responses are errors, not successful truncated snapshots.
-- Focus, reconnect, manual refresh, and every five minutes trigger a complete reconciliation, including tasks trashed in Notion. Direct Notion edits are included.
-- Local writes are optimistic and ordered. A stale response cannot revert a newer write, pending edits survive polling, and open editor drafts are not replaced.
-- Failed operations show a retry action. Plan batches contain at most 25 tasks, return per-task results, and retry only failed items. Notion requests are paced within each worker; `429` responses respect `Retry-After` across workers.
-- Automatic overdue rollover runs on initial successful hydration or a new local day, separately from periodic reads. Failed rollover writes use the same visible retry flow.
+Đổi tên dự án tác động đến nhãn `Project` trên toàn bộ cơ sở dữ liệu, kể cả việc đã xong. Xác nhận sau khi xem số việc bị ảnh hưởng. Ứng dụng chuyển từng nhóm tối đa 10 việc, giữ các nhãn khác và kiểm tra lại trước khi bỏ lựa chọn cũ. Nếu gián đoạn, vào lại **Hỏi AI** trên cùng trình duyệt để tiếp tục. Tránh sửa cấu trúc Project đồng thời từ nhiều nơi.
 
-Click/tap a task name to open its details. Use the checkbox for done/undo. Use the separate **＋ Liên kết goal** / goal-name button to save a link immediately, or choose inside the task editor and save with **Lưu thay đổi**. The themed picker becomes a bottom sheet on mobile. Only active goals allow new links; archived/achieved links remain visible as History and can be changed or removed. Milestone progress and completed-task counts are independent.
+## Đồng bộ và nâng cấp
 
-Click a goal to see its milestones and linked tasks grouped into **Chưa xong / Đã xong**. The default filter follows the planner’s selected Monday–Sunday week, including when navigating backward. **Tất cả** includes undated tasks. Counts use the scheduled task date and its current done state, not historical completion events. Milestone percentage is independent of this filter. Each group initially shows 20 tasks, ordered by date, session, planning order, and title. Task editing returns to the originating goal detail without losing the selected filter.
+Ứng dụng tải danh sách khi mở, đọc thay đổi mỗi 15 giây khi đang xem và có mạng. Lấy lại toàn bộ khi quay lại cửa sổ, có mạng trở lại, làm mới hoặc sau 5 phút. Các thay đổi được hiển thị ngay trong lúc chờ lưu. Nếu lưu lỗi, dùng **Thử lưu lại** để gửi lại phần thất bại. Kế hoạch được ghi theo nhóm tối đa 25 việc. Khi mở lịch hoặc qua nửa đêm, việc quá hạn chưa xong tự chuyển sang hôm nay.
 
-### API additions
+Bản 2.0 đọc bộ nhớ đệm `dat-planner-v2` và lưu ở `dat-planner-v3`. Mục Goal, hít đất và các API liên quan đã được gỡ. Dữ liệu và quan hệ cũ trong Notion vẫn được giữ nguyên. Không cần dọn dữ liệu để nâng cấp hoặc quay về phiên bản trước.
 
-`GET /api/tasks?since=<ISO timestamp>` returns `{ tasks, mode: "snapshot" | "delta", syncedAt }`. Omit `since` for a full snapshot. Only snapshots remove missing tasks. Each task includes `goalId` (stable goal UID or `null`), `goalPageId`, and `lastEditedTime`.
-
-Task create/update accept `goalId`; explicit `null` clears the Notion relation. Create uses a client-generated `clientRequestId` for retry deduplication. Update additionally accepts `planTier`/`planOrder`; `null` clears them. Successful writes return the saved task. `POST /api/plan` retains `tiers`/`orders`, combines fields per task, and returns `{ ok, results: [{ id, ok, patch?, error? }] }`; partial success uses HTTP 207.
-
-Goals use `GET/POST/PATCH /api/goals`. New goals have a stable client-generated `uid`; repeated creates reuse it. Goal PATCH sends only changed fields; `{ milestone: { id, done } }` updates one milestone checkbox. Milestones occupy five independent text/ID/checkbox property groups in Notion.
-
-## Import existing devices
-
-Each device must open the new version once. Before importing, it saves an immutable snapshot of `dat-goals-cache`, `dat-goal-links`, cached task links, and the legacy HTTP-only goals cookies to `dat-goals-import-v1`. The same payload is backed up on a `Kind=import` row in the goals database, with resumable progress stored there. The UI's new cache uses `dat-planner-v2`; original legacy keys are retained.
-
-Imports merge goals by UID (never title), keep the newest `updatedAt`, and archive overflow beyond the three newest active goals. Links only fill empty server relations. Conflicts keep the server relation and appear in the import report; unavailable goals/tasks are recorded as skipped. Imports proceed in small verified batches and can be retried after a failure. Cookies are cleared and the local completion marker written only after confirmation. A corrupt cookie is preserved verbatim in the backup; intact local goal data can still be imported.
-
-For recovery, inspect the Notion import row's paragraph blocks (concatenate them to recover the original JSON), or export the local `dat-goals-import-v1` value. Backups contain personal planner data and should stay in the same private Notion workspace. Do not clear browser storage before that device has imported.
-
-## Verification and release
+## Kiểm thử
 
 ```sh
 npm test
@@ -67,8 +85,4 @@ npx playwright install chrome
 npm run test:e2e
 ```
 
-Unit/API tests use a memory Notion fixture. Browser tests run a production build with intercepted fixture APIs in independent mobile/desktop contexts; they never mutate production data. `PLAYWRIGHT_BASE_URL` can point the same browser tests at a deployed preview. The fixture routes still intercept data calls.
-
-Configure separate test task/goal databases in Vercel Preview, run setup with that test integration, and validate real Notion writes there before production release. Then configure production goals, deploy, and open both existing devices to import. Check for sync/import errors, test done/undo and link/unlink from both devices, and verify a direct Notion edit appears after polling.
-
-If rollout needs to be reversed, retain the new Notion databases and device backups. The previous release uses device cookies and cannot provide shared goal synchronization; restore any needed device data from its backup rather than deleting the shared data.
+Có thể dùng Chromium đã cài với `PLAYWRIGHT_CHROMIUM=/usr/bin/chromium npm run test:e2e`. Kiểm thử API mô phỏng Notion và Claude. Playwright kiểm tra bản build bằng dữ liệu giả trên máy tính và điện thoại. Trước khi phát hành, kiểm tra thêm với cơ sở dữ liệu thử được cấp quyền thật, đặc biệt là đổi tên Project, đồng bộ hai thiết bị và hoàn tác thao tác AI.

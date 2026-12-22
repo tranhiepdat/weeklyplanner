@@ -40,7 +40,7 @@ export default async function handler(req, res) {
   const books = Object.keys(BOOK_MAP).join(",");
   try {
     // 1) Random English verse from an inspirational book
-    const enRes = await fetch(`https://bible-api.com/data/web/random/${books}`);
+    const enRes = await fetch(`https://bible-api.com/data/web/random/${books}`, { signal: AbortSignal.timeout(4500) });
     if (!enRes.ok) throw new Error("english fetch failed");
     const enData = await enRes.json();
     const rv = enData.random_verse || (enData.verses && enData.verses[0]);
@@ -58,7 +58,7 @@ export default async function handler(req, res) {
     if (slug) {
       try {
         const viUrl = `https://cdn.jsdelivr.net/gh/wldeh/bible-api/bibles/vi-vie/books/${encodeURIComponent(slug)}/chapters/${chapter}/verses/${verse}.json`;
-        const viRes = await fetch(viUrl);
+        const viRes = await fetch(viUrl, { signal: AbortSignal.timeout(4500) });
         if (viRes.ok) {
           const viData = await viRes.json();
           if (viData && viData.text) viText = viData.text.trim();

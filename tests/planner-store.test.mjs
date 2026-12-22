@@ -1,9 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createPlannerStore, applyEntityPatch } from "../lib/planner-store.js";
+import { createPlannerStore, vietnamDay } from "../lib/planner-store.js";
 const deferred = () => { let resolve, reject; const promise = new Promise((a,b) => { resolve=a; reject=b; }); return { promise, resolve, reject }; };
 const turn = () => new Promise(r => setImmediate(r));
-const task = (patch = {}) => ({ id: "a", name: "One", done: false, date: "2026-09-07", planTier: "must", planOrder: 2, goalId: "g", ...patch });
+const task = (patch = {}) => ({ id: "a", name: "One", done: false, date: "2026-09-07", planTier: "must", planOrder: 2, session: "🌙 Tối", ...patch });
 const snapshot = tasks => ({ tasks, mode: "snapshot", syncedAt: "2026-09-07T01:00:00Z" });
 
 function fixture(overrides = {}) {
@@ -12,7 +12,6 @@ function fixture(overrides = {}) {
     requests.push({ url, ...options });
     const result = overrides.handle?.(url, options);
     if (result !== undefined) return result;
-    if (url === "/api/goals") return { goals: [] };
     return snapshot([task()]);
   };
   return { store: createPlannerStore({ request, ...overrides }), requests };
@@ -22,10 +21,10 @@ test("snapshot/delta reconcile clears null fields, preserves absent rows only fo
   let response = snapshot([task(), task({ id: "b" })]);
   const { store } = fixture({ handle: url => url.startsWith("/api/tasks") ? response : undefined });
   await store.sync();
-  response = { ...snapshot([task({ planTier: null, planOrder: null, goalId: null })]), mode: "delta" };
+  response = { ...snapshot([task({ planTier: null, planOrder: null, session: null })]), mode: "delta" };
   await store.sync();
   assert.equal(store.getSnapshot().tasks.length, 2);
-  assert.equal(store.getSnapshot().tasks[0].goalId, null);
+  assert.equal(store.getSnapshot().tasks[0].session, null);
   assert.equal(store.getSnapshot().tasks[0].planTier, null);
   response = snapshot([task({ id: "b" })]); await store.sync({ full: true });
   assert.deepEqual(store.getSnapshot().tasks.map(t => t.id), ["b"]);
@@ -35,9 +34,9 @@ test("sync sends incremental cursor and does a full reconciliation after five mi
   let now = 1;
   const { store, requests } = fixture({ now: () => now });
   await store.sync(); await store.sync();
-  assert.match(requests[2].url, /since=/);
+  assert.match(requests[1].url, /since=/);
   now += 300001; await store.sync();
-  assert.equal(requests[4].url, "/api/tasks");
+  assert.equal(requests[2].url, "/api/tasks");
 });
 
 test("concurrent refreshes share one request; a full refresh queues exactly one follow-up", async () => {
@@ -76,12 +75,12 @@ test("optimistic edits survive polling and a failed older toggle does not undo t
 test("failed writes roll back only their fields and expose a retry", async () => {
   let fail = true;
   const { store } = fixture({ handle: (url, options) => {
-    if (options.method === "PATCH") return fail ? Promise.reject(new Error("offline")) : { task: task({ goalId: null }) };
+    if (options.method === "PATCH") return fail ? Promise.reject(new Error("offline")) : { task: task({ session: null }) };
   } });
-  await store.sync(); assert.equal(await store.updateTask("a", { goalId: null }), false);
-  assert.equal(store.getSnapshot().tasks[0].goalId, "g");
+  await store.sync(); assert.equal(await store.updateTask("a", { session: null }), false);
+  assert.equal(store.getSnapshot().tasks[0].session, "🌙 Tối");
   fail = false; await store.retryError(store.getSnapshot().errors[0].id);
-  assert.equal(store.getSnapshot().tasks[0].goalId, null); assert.equal(store.getSnapshot().errors.length, 0);
+  assert.equal(store.getSnapshot().tasks[0].session, null); assert.equal(store.getSnapshot().errors.length, 0);
 });
 
 test("a partial plan batch commits successes; retry submits only failed task IDs", async () => {
@@ -106,11 +105,16 @@ test("batch writes are chunked to 25 and a stale refresh cannot resurrect a dele
   const { store } = fixture({ handle: (url, options) => {
     if (url === "/api/tasks") return ++reads === 1 ? snapshot([task()]) : gate.promise;
     if (url === "/api/delete") return { ok: true };
-    if (url === "/api/plan") { sizes.push(options.body.orders.length); return { results: options.body.orders.map(o => ({ id: o.id, ok: true, patch: { planOrder: o.order } })) }; }
   } });
   await store.sync(); const read = store.sync({ full: true }); await store.deleteTask("a");
   gate.resolve(snapshot([task()])); await read; assert.equal(store.getSnapshot().tasks.length, 0);
-  await store.planBatch(Array.from({ length: 61 }, (_, i) => ({ id: String(i), planOrder: i })));
+  const tasks = Array.from({ length: 61 }, (_, i) => task({ id: String(i), planOrder: null }));
+  const other = fixture({ cache: { tasks }, handle: (url, options) => {
+    if (url !== "/api/plan") return;
+    sizes.push(options.body.orders.length);
+    return { results: options.body.orders.map(o => ({ id: o.id, ok: true, patch: { planOrder: o.order } })) };
+  } });
+  await other.store.planBatch(tasks.map(({ id }, planOrder) => ({ id, planOrder })));
   assert.deepEqual(sizes, [25,25,11]);
 });
 
@@ -128,28 +132,18 @@ test("create retries reuse the client request ID and temporary tasks reconcile w
   assert.ok(!store.getSnapshot().tasks.some(t => t.id.startsWith("temp-")));
 });
 
-test("goal milestones patch by ID and optimistic link changes update the shared goal counts", async () => {
-  const g = { id: "goal-page", uid: "g", milestones: [{ id: "m1", done: false }, { id: "m2", done: true }] };
-  assert.deepEqual(applyEntityPatch(g, { milestone: { id: "m1", done: true } }).milestones.map(m => m.done), [true,true]);
-  const write = deferred();
-  const { store } = fixture({ handle: (url, options) => options.method === "PATCH" ? write.promise : undefined });
-  await store.sync(); const update = store.updateTask("a", { goalId: null });
-  assert.equal(store.getSnapshot().tasks.filter(t => t.goalId === "g").length, 0);
-  write.resolve({ task: task({ goalId: null }) }); await update;
-});
-
 test("read failure preserves cached tasks and does not advance the cursor", async () => {
   let fail = false;
   const { store, requests } = fixture({ handle: url => fail && url.startsWith("/api/tasks") ? Promise.reject(new Error("offline")) : undefined });
   await store.sync(); fail = true; await store.sync();
   assert.equal(store.getSnapshot().tasks.length, 1); assert.equal(store.getSnapshot().syncError, "offline");
-  fail = false; await store.sync(); assert.equal(requests[2].url, requests[4].url);
+  fail = false; await store.sync(); assert.equal(requests[1].url, requests[2].url);
 });
 
 
 test("cached tasks remain available offline but are not treated as fresh server hydration",async()=>{
   const {store}=fixture({handle:()=>Promise.reject(new Error("offline"))});
-  store.restoreCache({tasks:[task(),task({id:"temp-unsaved"})],goals:[]});
+  store.restoreCache({tasks:[task(),task({id:"temp-unsaved"})]});
   await store.sync();
   assert.equal(store.getSnapshot().tasks.length,1);
   assert.equal(store.getSnapshot().serverLoaded,false);
@@ -166,7 +160,77 @@ test('updating a task removed by a full reconciliation never recreates an optimi
  let removed=false;
  const {store,requests}=fixture({handle:url=>url.startsWith('/api/tasks')?snapshot(removed?[]:[task()]):undefined});
  await store.sync();removed=true;await store.sync({full:true});
- assert.equal(await store.updateTask('a',{goalId:'new'}),false);
+ assert.equal(await store.updateTask('a',{session:'new'}),false);
  assert.deepEqual(store.getSnapshot().tasks,[]);
  assert.ok(requests.every(r=>!r.method));
+});
+
+test("Vietnam calendar changes at midnight in Ho Chi Minh City regardless of device zone", () => {
+  assert.equal(vietnamDay(Date.parse("2026-12-31T16:59:59.999Z")), "2026-12-31");
+  assert.equal(vietnamDay(Date.parse("2026-12-31T17:00:00.000Z")), "2027-01-01");
+});
+
+test("identical delta polls keep object identity, equal-time remote edits still update", async () => {
+  let done = false;
+  const { store } = fixture({ handle: url => ({
+    ...snapshot([task({ project: ["FX"], priority: ["🔴 Urgent"], done })]),
+    mode: url.includes("since") ? "delta" : "snapshot", demo: true,
+  }) });
+  await store.sync();
+  const original = store.getSnapshot();
+  let events = 0;
+  const unsubscribe = store.subscribe(() => events++);
+  await store.sync();
+  assert.equal(events, 0);
+  assert.equal(store.getSnapshot(), original);
+  assert.equal(original.isDemo, true);
+  done = true;
+  await store.sync();
+  assert.equal(events, 1);
+  assert.equal(store.getSnapshot().tasks[0].done, true);
+  unsubscribe();
+});
+
+test("a combined reorder immediately moves a task, rolls back all failed fields and retries only outstanding edits", async () => {
+  const batches = [];
+  const { store } = fixture({ handle: (url, options) => {
+    if (url === "/api/tasks") return snapshot([task(), task({ id: "b" })]);
+    if (url === "/api/plan") {
+      batches.push(options.body);
+      const ids = [...new Set([...options.body.orders, ...options.body.sessions].map(row => row.id))];
+      return { results: ids.map(id => ({ id, ok: batches.length > 1, error: "rate limited" })) };
+    }
+  } });
+  await store.sync();
+  const move = store.planBatch([{ id: "a", session: "🌅 Sáng" }, { id: "a", planOrder: 4 }, { id: "b", planOrder: 3 }]);
+  assert.equal(store.getSnapshot().tasks[0].session, "🌅 Sáng");
+  assert.equal(store.getSnapshot().tasks[0].planOrder, 4);
+  assert.equal(store.getSnapshot().pendingCount, 2);
+  assert.equal(await move, false);
+  assert.equal(store.getSnapshot().tasks[0].session, "🌙 Tối");
+  assert.equal(store.getSnapshot().tasks[0].planOrder, 2);
+  assert.equal(await store.planBatch([{ id: "a", planOrder: 8 }]), true);
+  await store.retryError(store.getSnapshot().errors[0].id);
+  assert.deepEqual(batches[2].orders, [{ id: "b", order: 3 }]);
+  assert.deepEqual(batches[2].sessions, [{ id: "a", session: "🌅 Sáng" }]);
+  assert.equal(store.getSnapshot().tasks[0].planOrder, 8);
+  assert.equal(store.getSnapshot().tasks[0].session, "🌅 Sáng");
+  assert.equal(store.getSnapshot().errors.length, 0);
+});
+
+test("retrying a failed batch after a remote deletion still saves the remaining rows", async () => {
+  const batches = [];
+  const { store } = fixture({ handle: (url, options) => {
+    if (url === "/api/tasks") return snapshot(batches.length ? [task()] : [task(), task({ id: "b" })]);
+    if (url === "/api/plan") {
+      batches.push(options.body.orders);
+      return { results: options.body.orders.map(({ id }) => ({ id, ok: batches.length > 1 })) };
+    }
+  } });
+  await store.sync();
+  await store.planBatch([{ id: "a", planOrder: 1 }, { id: "b", planOrder: 2 }]);
+  await store.sync({ full: true });
+  await store.retryError(store.getSnapshot().errors[0].id);
+  assert.deepEqual(batches[1], [{ id: "a", order: 1 }]);
+  assert.deepEqual(store.getSnapshot().tasks, [task({ planOrder: 1 })]);
 });

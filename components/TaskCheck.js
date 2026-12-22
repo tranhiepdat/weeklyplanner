@@ -1,10 +1,17 @@
-// One checkbox surface for planner tasks, linked tasks and milestone drafts.
-// The shared .check/.on rules provide each theme's shape, outline and feedback.
-export default function TaskCheck({checked,label,onChange,disabled=false,style}) {
-  return <div role="checkbox" aria-checked={!!checked} aria-label={label} aria-disabled={disabled||undefined}
-    tabIndex={disabled?-1:0} className={`check ${checked?'on':''}`} style={style}
-    onClick={()=>{if(!disabled)onChange(!checked);}}
-    onKeyDown={e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();if(!disabled)onChange(!checked);}}}>
-    {checked?'✓':''}
-  </div>;
+import { Check } from "lucide-react";
+
+export function TaskCheck({ checked, label, onChange, disabled = false }) {
+  return (
+    <button
+      type="button"
+      role="checkbox"
+      aria-checked={checked}
+      aria-label={label}
+      className="plain checkbox"
+      disabled={disabled}
+      onClick={onChange}
+    >
+      <span>{checked && <Check size={15} strokeWidth={3.5} />}</span>
+    </button>
+  );
 }

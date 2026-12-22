@@ -2,28 +2,24 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { TASKS_DB_ID, plainText } from "../lib/notion.js";
-import { goalSchema, goalProperties } from "../lib/goals.js";
 import { taskSchema } from "../lib/tasks.js";
 import tasksHandler from "../pages/api/tasks.js";
 import updateHandler from "../pages/api/update.js";
 import createHandler from "../pages/api/create.js";
 import planHandler from "../pages/api/plan.js";
-import goalsHandler from "../pages/api/goals.js";
-import importHandler from "../pages/api/goals/import.js";
+import deleteHandler from "../pages/api/delete.js";
+
 process.env.NOTION_API_KEY = "fixture-key";
-process.env.NOTION_GOALS_DB_ID = "99999999-9999-4999-8999-999999999999";
-const GOALS_DB = process.env.NOTION_GOALS_DB_ID;
 
 function memoryNotion() {
   const pages = new Map(), requests = [], failures = [];
   const schema = definition => Object.fromEntries(Object.entries(definition).map(([name, body]) => [name, { ...body, type: Object.keys(body)[0] }]));
-  const databases = new Map([[GOALS_DB, { properties: schema(goalSchema()) }], [TASKS_DB_ID, { properties: schema({ Task: { title: {} }, Done: { checkbox: {} }, ...taskSchema() }) }]]);
+  const databases = new Map([[TASKS_DB_ID, { properties: schema({ Task: { title: {} }, Done: { checkbox: {} }, ...taskSchema() }) }]]);
   const add = (db, properties, id = randomUUID()) => {
     const page = { id, parent: { database_id: db }, properties, created_time: new Date().toISOString(), last_edited_time: new Date().toISOString() };
     pages.set(id, page); return page;
   };
-  const goal = (uid, updatedAt="2026-08-01T00:00:00Z") => add(GOALS_DB, goalProperties({uid,title:`Goal ${uid}`,emoji:"🎯",status:"active",createdAt:updatedAt,updatedAt,milestones:[{id:`${uid}-m`,text:"First",done:false}]}));
-  const task = () => add(TASKS_DB_ID, { Task:{title:[{text:{content:"Task"}}]}, Done:{checkbox:false}, Goal:{relation:[]}, Plan:{select:null}, "Plan Order":{number:null} });
+  const task = () => add(TASKS_DB_ID, { Task:{title:[{text:{content:"Task"}}]}, Done:{checkbox:false}, Plan:{select:null}, "Plan Order":{number:null} });
   const respond = (data,status=200) => new Response(JSON.stringify(data),{status,headers:{"Content-Type":"application/json","Retry-After":"0"}});
   function matches(page,filter) {
     if(!filter) return true;
@@ -60,7 +56,7 @@ function memoryNotion() {
     }
     return respond({message:`Unexpected path ${path}`},500);
   };
-  return {pages,requests,failures,goal,task,fetcher};
+  return {pages,requests,failures,add,task,fetcher};
 }
 async function call(handler,body={},method="POST",query={}) {
   let status=200,data,headers={};
@@ -68,111 +64,85 @@ async function call(handler,body={},method="POST",query={}) {
   await handler({method,body,query,cookies:{}},res);return {status,data,headers};
 }
 
-test("API round-trip: create task with goal, clear link, validate archived goal, idempotent create",async()=>{
-  const n=memoryNotion();global.fetch=n.fetcher;
-  const g=n.goal('stable');
-  const created=await call(createHandler,{name:"Created",goalId:"stable",clientRequestId:"request-one"});
-  assert.equal(created.status,200);assert.equal(created.data.task.goalId,"stable");
-  assert.deepEqual(n.pages.get(created.data.id).properties.Goal.relation,[{id:g.id}]);
-  const repeated=await call(createHandler,{name:"Created",goalId:"stable",clientRequestId:"request-one"});
-  assert.equal(repeated.data.id,created.data.id);
-  const cleared=await call(updateHandler,{id:created.data.id,goalId:null,done:true},"PATCH");
-  assert.equal(cleared.data.task.goalId,null);assert.equal(cleared.data.task.done,true);
-  g.properties.Status.select.name="archived";
-  const archived=await call(updateHandler,{id:created.data.id,goalId:"stable"},"PATCH");assert.equal(archived.status,409);
-  const read=await call(tasksHandler,{},"GET");assert.equal(read.data.mode,"snapshot");assert.equal(read.data.tasks.length,1);
-  const delta=await call(tasksHandler,{},"GET",{since:read.data.syncedAt});assert.equal(delta.data.mode,"delta");
+test("task creation is idempotent and sync reads only tasks, preserving historical relations", async () => {
+  const n = memoryNotion();
+  global.fetch = n.fetcher;
+  const draft = {
+    name: "Created", clientRequestId: "request-one", project: ["Design", "Motion"],
+    planOrder: 0, priority: ["🔴 Urgent", "🟡 Important"], taskType: "💻 Parttime",
+  };
+  const created = await call(createHandler, draft);
+  assert.equal(created.status, 200);
+  const { task } = created.data;
+  assert.deepEqual(task.project, draft.project);
+  assert.deepEqual(task.priority, draft.priority);
+  assert.equal(task.taskType, draft.taskType);
+  assert.equal(task.planOrder, 0);
+  const repeated = await call(createHandler, draft);
+  assert.equal(repeated.data.id, task.id);
+  assert.equal(n.pages.size, 1);
+  const props = n.pages.get(task.id).properties;
+  props.Goal = { relation: [{ id: "legacy" }] };
+  const start = n.requests.length;
+  const updated = await call(updateHandler, { id: task.id, done: true }, "PATCH");
+  assert.equal(updated.data.task.done, true);
+  assert.equal("goalId" in updated.data.task, false);
+  assert.deepEqual(props.Goal.relation, [{ id: "legacy" }]);
+  assert.deepEqual(n.requests.slice(start).map(r => r.path), [`/pages/${task.id}`, `/pages/${task.id}`]);
+  const read = await call(tasksHandler, {}, "GET");
+  assert.equal(read.data.mode, "snapshot");
+  assert.equal(read.data.tasks.length, 1);
+  assert.equal(read.headers["Cache-Control"], "no-store");
+  const delta = await call(tasksHandler, {}, "GET", { since: read.data.syncedAt });
+  assert.equal(delta.data.mode, "delta");
+  assert.equal(delta.data.tasks[0].done, true);
+  assert.deepEqual(n.requests.slice(start + 2).map(r => r.path), Array(2).fill(`/databases/${TASKS_DB_ID}/query`));
 });
 
-test("plan API reports partial failures and preserves successful per-item writes",async()=>{
-  const n=memoryNotion();global.fetch=n.fetcher;const a=n.task(),b=n.task();
-  n.failures.push({match:r=>r.path===`/pages/${b.id}`&&r.method==='PATCH'});
-  const response=await call(planHandler,{tiers:[{id:a.id,tier:"must"},{id:b.id,tier:"optional"}],orders:[{id:a.id,order:0}]});
-  assert.equal(response.status,207);assert.deepEqual(response.data.results.map(r=>r.ok),[true,false]);
-  assert.equal(n.pages.get(a.id).properties.Plan.select.name,"🔥 Bắt buộc");assert.equal(n.pages.get(a.id).properties['Plan Order'].number,0);
-  assert.equal(n.pages.get(b.id).properties.Plan.select,null);
+test("plan API combines session and order in one PATCH and reports partial failures", async () => {
+  const n = memoryNotion();
+  global.fetch = n.fetcher;
+  const a = n.task(), b = n.task();
+  n.failures.push({ match: r => r.path === `/pages/${b.id}` && r.method === "PATCH" });
+  const response = await call(planHandler, {
+    tiers: [{ id: a.id, tier: "must" }, { id: b.id, tier: "optional" }],
+    orders: [{ id: a.id, order: 0 }], sessions: [{ id: a.id, session: "🌙 Tối" }],
+  });
+  assert.equal(response.status, 207);
+  assert.deepEqual(response.data.results.map(r => r.ok), [true, false]);
+  assert.equal(n.requests.filter(r => r.method === "PATCH" && r.path === `/pages/${a.id}`).length, 1);
+  assert.equal(a.properties.Plan.select.name, "🔥 Bắt buộc");
+  assert.equal(a.properties["Plan Order"].number, 0);
+  assert.equal(a.properties["Buổi"].select.name, "🌙 Tối");
+  assert.equal(b.properties.Plan.select, null);
 });
 
-test("goal API patches milestones by ID and enforces three active goals",async()=>{
-  const n=memoryNotion();global.fetch=n.fetcher;const a=n.goal("a");n.goal("b");n.goal("c");
-  const patch=await call(goalsHandler,{id:a.id,goal:{milestone:{id:"a-m",done:true}}},"PATCH");
-  assert.equal(patch.status,200);assert.equal(patch.data.goal.milestones[0].done,true);
-  const written=n.requests.filter(r=>r.method==='PATCH'&&r.path===`/pages/${a.id}`).at(-1).body.properties;
-  assert.ok(!written.Goal);assert.deepEqual(written['Milestone 1 Done'],{checkbox:true});
-  const overflow=await call(goalsHandler,{uid:"d",title:"D",milestones:[{id:"m",text:"M",done:false}]});
-  assert.equal(overflow.status,409);
+test("an invalid session in a batch blocks all writes", async () => {
+  const n = memoryNotion();
+  global.fetch = n.fetcher;
+  const response = await call(planHandler, {
+    orders: [{ id: n.task().id, order: 1 }], sessions: [{ id: n.task().id, session: 2 }],
+  });
+  assert.equal(response.status, 400);
+  assert.equal(n.requests.length, 0);
 });
 
-const legacyGoal=(uid,date)=>({id:`old-${uid}`,uid,title:`Old ${uid}`,status:"active",updatedAt:date,createdAt:date,milestones:[{id:`${uid}-m`,text:"Milestone",done:false}]});
-async function finishImport(body) {
-  let response;
-  for(let i=0;i<20;i++) {response=await call(importHandler,body);assert.equal(response.status,200,JSON.stringify(response.data));if(response.data.complete)return response;}
-  throw new Error("Import did not terminate");
-}
-
-test("two-device import keeps newest three active, preserves backups/conflicts and is replay-safe",async()=>{
-  const n=memoryNotion();global.fetch=n.fetcher;const task=n.task();
-  const first={importId:"device-first",goals:[legacyGoal("a","2026-08-01"),legacyGoal("b","2026-08-02"),legacyGoal("c","2026-08-03")],links:{[task.id]:"a"},legacy:{goals:[],raw:""}};
-  await finishImport(first);
-  const second={importId:"device-second",goals:[legacyGoal("a","2026-08-05"),legacyGoal("d","2026-08-04")],links:{[task.id]:"d"},legacy:{goals:[],raw:""}};
-  const imported=await finishImport(second);
-  assert.equal(imported.data.report.conflicts.length,1);
-  assert.equal(n.pages.get(task.id).properties.Goal.relation[0].id,[...n.pages.values()].find(p=>plainText(p.properties.UID)==="a").id);
-  const all=[...n.pages.values()].filter(p=>p.parent.database_id===GOALS_DB&&p.properties.Kind.select.name==='goal');
-  assert.equal(all.length,4);
-  assert.deepEqual(all.filter(p=>p.properties.Status.select.name==='active').map(p=>plainText(p.properties.UID)).sort(),['a','c','d']);
-  const backup=[...n.pages.values()].find(p=>plainText(p.properties.UID)==='import:device-second');
-  assert.deepEqual(JSON.parse(backup.children.map(b=>plainText(b.paragraph)).join('')).goals,second.goals);
-  const count=n.pages.size;await finishImport(second);assert.equal(n.pages.size,count);
-});
-
-test("import resumes after a failed link write, verifies storage before completing",async()=>{
-  const n=memoryNotion();global.fetch=n.fetcher;const tasks=Array.from({length:12},()=>n.task());
-  const body={importId:"device-resume",goals:[legacyGoal("g","2026-08-01")],links:Object.fromEntries(tasks.map(t=>[t.id,"g"])),legacy:{goals:[],raw:""}};
-  n.failures.push({match:r=>r.path===`/pages/${tasks[2].id}`&&r.method==='PATCH'});
-  const failed=await call(importHandler,body);assert.equal(failed.status,500);
-  const record=[...n.pages.values()].find(p=>p.properties.Kind?.select?.name==='import');assert.equal(record.properties['Import Complete'].checkbox,false);
-  const completed=await finishImport(body);assert.equal(completed.data.complete,true);
-  assert.ok(tasks.every(t=>t.properties.Goal.relation.length===1));
-  assert.equal([...n.pages.values()].filter(p=>p.properties.Kind?.select?.name==='goal').length,1);
-});
-
-test("missing goals configuration returns an actionable error without overwriting legacy cookies",async()=>{
-  const original=process.env.NOTION_GOALS_DB_ID;delete process.env.NOTION_GOALS_DB_ID;
-  try {const result=await call(goalsHandler,{},"GET");assert.equal(result.status,503);assert.match(result.data.error,/NOTION_GOALS_DB_ID/);assert.equal(result.headers['Set-Cookie'],undefined);}
-  finally {process.env.NOTION_GOALS_DB_ID=original;}
-});
-
-test('a stale editor cannot modify trashed or unrelated Notion pages',async()=>{
- const n=memoryNotion(),original=globalThis.fetch;globalThis.fetch=n.fetcher;
- try {
-  const t=n.task();t.archived=true;
-  assert.equal((await call(updateHandler,{id:t.id,name:'Stale draft'},'PATCH')).status,410);
-  const g=n.goal('unrelated');
-  assert.equal((await call(updateHandler,{id:g.id,name:'Wrong database'},'PATCH')).status,404);
-  assert.equal(n.requests.filter(r=>r.method==='PATCH'&&r.path.startsWith('/pages/')).length,0);
- } finally {globalThis.fetch=original;}
-});
-
-
-test("task saves avoid full Goals scans and reuse newly validated links", async () => {
-  const n = memoryNotion(); global.fetch = n.fetcher;
-  const task = n.task(), goal = n.goal("stable-fast");
-  let start = n.requests.length;
-  let result = await call(updateHandler, { id: task.id, session: "Morning" }, "PATCH");
-  assert.equal(result.status, 200);
-  assert.equal(n.requests.slice(start).filter(r => r.path.endsWith("/query")).length, 0);
-  start = n.requests.length;
-  result = await call(updateHandler, { id: task.id, goalId: "stable-fast" }, "PATCH");
-  assert.equal(result.data.task.goalId, "stable-fast");
-  assert.equal(n.requests.slice(start).filter(r => r.path.endsWith("/query")).length, 1);
-  start = n.requests.length;
-  result = await call(updateHandler, { id: task.id, done: true }, "PATCH");
-  assert.equal(result.data.task.goalId, "stable-fast");
-  assert.equal(n.requests.slice(start).filter(r => r.path.endsWith("/query")).length, 0);
-  assert.equal(n.requests.slice(start).filter(r => r.path === `/pages/${goal.id}`).length, 1);
-  start = n.requests.length;
-  result = await call(updateHandler, { id: task.id, goalId: null }, "PATCH");
-  assert.equal(result.data.task.goalId, null);
-  assert.equal(n.requests.slice(start).filter(r => r.path.endsWith("/query")).length, 0);
+test("edit, archive and plan reject trashed and unrelated pages, but still save valid jobs", async () => {
+  const n = memoryNotion();
+  global.fetch = n.fetcher;
+  const deleted = n.task(), unrelated = n.add("different-database", {}), valid = n.task();
+  deleted.archived = true;
+  for (const [page, status] of [[deleted, 410], [unrelated, 404]]) {
+    assert.equal((await call(updateHandler, { id: page.id, name: "stale draft" }, "PATCH")).status, status);
+    assert.equal((await call(deleteHandler, { id: page.id })).status, status);
+  }
+  const batch = await call(planHandler, {
+    orders: [deleted, unrelated, valid].map(({ id }, order) => ({ id, order })),
+  });
+  assert.equal(batch.status, 207);
+  assert.deepEqual(batch.data.results.map(r => r.ok), [false, false, true]);
+  assert.equal(valid.properties["Plan Order"].number, 2);
+  assert.deepEqual(n.requests.filter(r => r.method === "PATCH").map(r => r.path), [`/pages/${valid.id}`]);
+  assert.equal((await call(deleteHandler, { id: valid.id })).status, 200);
+  assert.equal(valid.archived, true);
 });
