@@ -15,6 +15,7 @@ import {
   RefreshCw,
   BookHeart,
 } from "lucide-react";
+import { scene, illustrated } from "../lib/skin";
 import { sound, tune } from "../lib/sound";
 import { VERSES } from "../lib/verses";
 import { advance, dayIndex, dayNames } from "../lib/catalog";
@@ -24,6 +25,7 @@ export const themes = {
   cozy: "Cozy",
   cutie: "Cutie",
   dark: "Electric Blue",
+  cosmic: "Star Cosmic",
   koi: "Koi Pond",
   lunar: "Lunar Arcade",
   light: "Sacred",
@@ -87,7 +89,7 @@ export function ThemePicker({ theme, change }) {
           className="theme-sample"
           data-skin={key}
         >
-          <img alt="" src={key === "light" ? "/img/jesus-water.jpg" : "/scenes/" + key + ".svg"} />
+          <img alt="" src={scene(key, true)} decoding="async" />
           <span>
             <img className="swatch-friend" alt="" src={"/buddies/" + key + ".svg"} />
             {title}
@@ -98,7 +100,25 @@ export function ThemePicker({ theme, change }) {
     </div>
   );
 }
-export function Header({ tab, selectTab, theme, onTheme, chat, demo }) {
+function PaletteSticker() {
+  return (
+    <svg className="palette-sticker" viewBox="0 0 40 40" aria-hidden="true" width="32" height="32">
+      <path
+        d="M22 3C-1 2-4 34 16 37q8 1 6-6c-2-5 3-6 7-5 13 2 11-21-7-23Z"
+        fill="#ffdf93"
+        stroke="#523047"
+        strokeWidth="2.3"
+      />
+      <circle cx="11" cy="15" r="3.5" fill="#ed6978" />
+      <circle cx="19.5" cy="10" r="3.5" fill="#8561ed" />
+      <circle cx="29" cy="13" r="3.5" fill="#3485e1" />
+      <circle cx="10" cy="25" r="3.5" fill="#37b491" />
+      <path d="M22 24Q36 2 38 4T25 27Z" fill="#fe9559" stroke="#482e43" strokeWidth="1.8" />
+      <path d="M25 27q1 7-9 5 3-1 2-5t7 0" fill="#bd63db" stroke="#482e43" strokeWidth="1.8" />
+    </svg>
+  );
+}
+export function Header({ wide, tab, selectTab, theme, onTheme, chat, demo }) {
   const [volume, setVolume] = useState(() => Number(stored("volume", 0.55)));
   const Speaker = volume === 0 ? VolumeX : volume <= 0.55 ? Volume1 : Volume2;
   useEffect(() => {
@@ -111,6 +131,35 @@ export function Header({ tab, selectTab, theme, onTheme, chat, demo }) {
     tune(theme, next);
     sound("lift");
   }
+  const palette = (
+    <button
+      className={wide ? "soft-btn palette" : "dock-tool palette"}
+      onClick={onTheme}
+      aria-haspopup="dialog"
+      aria-label="Đổi giao diện"
+    >
+      {wide ? <Palette size={18} /> : <PaletteSticker />}
+      <span>{wide ? themes[theme] : "Giao diện"}</span>
+    </button>
+  );
+  const assistant = (
+    <button
+      className={wide ? "primary ask" : "dock-tool ask"}
+      onClick={chat}
+      aria-haspopup="dialog"
+      aria-label="Hỏi AI"
+    >
+      {wide ? (
+        <Sparkles size={17} fill="currentColor" />
+      ) : (
+        <span className="assistant-sticker" aria-hidden="true">
+          <img alt="" src={"/buddies/" + theme + ".svg"} />
+          <Sparkles size={14} fill="currentColor" />
+        </span>
+      )}
+      <span>Hỏi AI</span>
+    </button>
+  );
   return (
     <header className="top">
       <div className="wrap top-inner">
@@ -129,6 +178,8 @@ export function Header({ tab, selectTab, theme, onTheme, chat, demo }) {
               {label}
             </button>
           ))}
+          {!wide && palette}
+          {!wide && assistant}
         </nav>
         <div className="tools">
           <button
@@ -139,14 +190,8 @@ export function Header({ tab, selectTab, theme, onTheme, chat, demo }) {
           >
             <Speaker size={20} />
           </button>
-          <button className="soft-btn palette" onClick={onTheme} aria-label="Đổi giao diện">
-            <Palette size={18} />
-            <span>{themes[theme]}</span>
-          </button>
-          <button className="primary ask" onClick={chat} aria-label="Hỏi AI">
-            <Sparkles size={17} fill="currentColor" />
-            <span>Hỏi AI</span>
-          </button>
+          {wide && palette}
+          {wide && assistant}
         </div>
       </div>
     </header>
@@ -170,9 +215,13 @@ function Progress({ name, items }) {
 }
 export function Banner({ verse, open, dayTasks, weekTasks, theme, selected, today, win, reacting }) {
   return (
-    <div className={"banner" + (win ? " win" : reacting ? " reacting" : "")}>
+    <div
+      className={
+        "banner" + (illustrated(theme) ? " illustrated" : "") + (win ? " win" : reacting ? " reacting" : "")
+      }
+    >
       <div className="scenery" key={theme}>
-        <img alt="" src={theme === "light" ? "/img/jesus-water.jpg" : "/scenes/" + theme + ".svg"} />
+        <img alt="" src={scene(theme)} fetchPriority="high" />
       </div>
       <div className="banner-inner">
         <h1>

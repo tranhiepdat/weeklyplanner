@@ -3,14 +3,25 @@ import assert from "node:assert/strict";
 import { analyzeDay, compareDay, periodStats, shiftPeriod, taskBaseScore } from "../lib/analytics.js";
 import moodHandler from "../pages/api/mood.js";
 
-const task = (date, taskType = "💼 Works", done = true, priority = []) =>
-  ({ date, taskType, done, priority });
+const task = (date, taskType = "💼 Works", done = true, priority = []) => ({
+  date,
+  taskType,
+  done,
+  priority,
+});
 
 test("Health scores on its own and Part-time keeps legacy Personal points", () => {
   const day = analyzeDay([
-    task(null, "🏥 Health"), task(null, "🏥 Health", false), task(null, "🧍 Personal"),
-    task(null, "Parttime"), task(null, "Part-time"), task(null, "Family"),
-    task(null, "Entertainment"), task(null, "Vacation"), task(null, "Chore"), task(null),
+    task(null, "🏥 Health"),
+    task(null, "🏥 Health", false),
+    task(null, "🧍 Personal"),
+    task(null, "Parttime"),
+    task(null, "Part-time"),
+    task(null, "Family"),
+    task(null, "Entertainment"),
+    task(null, "Vacation"),
+    task(null, "Chore"),
+    task(null),
   ]);
   assert.deepEqual(day.cats, { health: 7, parttime: 24, care: 18, chore: 6, work: 8 });
   assert.equal(day.done, 9);
@@ -19,7 +30,8 @@ test("Health scores on its own and Part-time keeps legacy Personal points", () =
 });
 
 test("Important earns 8, Urgent earns 5 and bonuses never stack", () => {
-  const important = "🟡 Important", urgent = "🔴 Urgent";
+  const important = "🟡 Important",
+    urgent = "🔴 Urgent";
   const score = (...priority) => taskBaseScore(task(null, "Health", true, priority));
   assert.equal(score(important), 15);
   assert.equal(score(urgent), 12);
@@ -45,22 +57,39 @@ test("priority bonuses agree across the daily comparison and period totals", () 
 });
 
 test("compare with the previous 28 full days including rest days, excluding prehistory", () => {
-  const tasks = [task("2024-02-01"), task("2024-02-02"), task("2024-02-29", "Health", false),
-    task("2024-03-01", "Chore"), task("2024-03-02"), task("2024-02-30"), task(null)];
+  const tasks = [
+    task("2024-02-01"),
+    task("2024-02-02"),
+    task("2024-02-29", "Health", false),
+    task("2024-03-01", "Chore"),
+    task("2024-03-02"),
+    task("2024-02-30"),
+    task(null),
+  ];
   assert.deepEqual(compareDay(tasks, "2024-02-01"), { average: null, earned: 8, days: 0 });
   assert.deepEqual(compareDay(tasks, "2024-02-03"), { average: 8, earned: 0, days: 2 });
   assert.deepEqual(compareDay(tasks, "2024-03-01"), { average: 8 / 28, earned: 6, days: 28 });
 });
 
 test("week starts on Monday, counts only completed dated tasks up through today", () => {
-  const tasks = [task("2024-12-31"), task("2025-01-02", "Health", false),
-    task("2025-01-03", "Health"), task("2025-01-05"), task(null)];
+  const tasks = [
+    task("2024-12-31"),
+    task("2025-01-02", "Health", false),
+    task("2025-01-03", "Health"),
+    task("2025-01-05"),
+    task(null),
+  ];
   const week = periodStats(tasks, "2025-01-05", "week", "2025-01-03", {
-    "2024-12-30": 5, "2025-01-02": 3, "2025-01-05": 2,
+    "2024-12-30": 5,
+    "2025-01-02": 3,
+    "2025-01-05": 2,
   });
   assert.equal(week.start, "2024-12-30");
   assert.equal(week.end, "2025-01-05");
-  assert.deepEqual(week.buckets.map(d => d.done), [0, 1, 0, 0, 1, 0, 0]);
+  assert.deepEqual(
+    week.buckets.map((d) => d.done),
+    [0, 1, 0, 0, 1, 0, 0],
+  );
   assert.equal(week.days, 4);
   assert.equal(week.total, 3);
   assert.equal(week.earned, 15);
@@ -83,13 +112,15 @@ test("year uses monthly daily means, weighted across tracked days", () => {
   assert.equal(periodStats([], "2025-02-01", "month", "2025-03-02").average, null);
 });
 
-const points = (date, amount) => Array.from({ length: amount / 5 }, () => task(date, "Vacation"));
+const points = (date, amount) =>
+  Array.from({ length: Math.floor(amount / 5) }, (_, i) => task(date, i < amount % 5 ? "Chore" : "Vacation"));
 
-test("a star requires both 150% of the period average and 20 points above it", () => {
-  const day = "2026-09-07", next = "2026-09-08";
+test("the first tracked day's fallback is independent of the week or month being viewed", () => {
+  const day = "2026-09-07",
+    next = "2026-09-08";
   for (const range of ["week", "month"]) {
     for (const [first, second, starred] of [
-      [60, 20, true],  // exactly 150% of 40 and exactly 20 points higher
+      [60, 20, true], // exactly 150% of 40 and exactly 20 points higher
       [30, 10, false], // 150% of 20, only 10 points higher
       [70, 30, false], // 20 points higher, only 140% of 50
       [65, 15, true],
@@ -97,18 +128,68 @@ test("a star requires both 150% of the period average and 20 points above it", (
     ]) {
       const tasks = [...points(day, first), ...points(next, second)];
       const { buckets } = periodStats(tasks, day, range, next);
-      assert.equal(buckets.find(b => b.date === day).starred, starred);
-      assert.equal(buckets.find(b => b.date === next).starred, false);
+      assert.equal(buckets.find((b) => b.date === day).starred, starred);
+      assert.equal(buckets.find((b) => b.date === next).starred, false);
       assert.equal(buckets.at(-1).starred, false);
     }
   }
 });
 
+test("Monday stars use prior days across calendar boundaries, with no self-inflation", () => {
+  // A Monday that is also the first of a month and year.
+  const today = "2024-01-01";
+  for (const [score, previous, starred] of [
+    [308, 250, true],
+    [308, 280, true],
+    [308, 288, true],
+    [308, 289, false],
+    [308, 305, false],
+    [308, 307, false],
+    [300, 280, true],
+    [299, 279, false],
+    [220, 170, true],
+    [219, 170, false],
+    [60, 40, true],
+    [59, 40, false],
+    [30, 20, false],
+  ]) {
+    const tasks = [...points("2023-12-31", previous), ...points(today, score)];
+    for (const range of ["week", "month", "year"]) {
+      const stats = periodStats(tasks, today, range, today);
+      assert.equal(stats.comparison.average, previous);
+      assert.equal(stats.average, score);
+      assert.equal(stats.todayAward, starred ? score : null, range + ": " + score + " vs " + previous);
+      // A monthly average equal to its yearly average gets no separate monthly star.
+      assert.equal(stats.buckets[0].starred, range !== "year" && starred);
+    }
+  }
+});
+
+test("a lone 308 never earns a star without another tracked date", () => {
+  const today = "2026-09-11";
+  const tasks = [...points(today, 308), ...points("2026-09-12", 100), ...points(null, 100)];
+  for (const range of ["week", "month", "year"]) {
+    const stats = periodStats(tasks, today, range, today);
+    assert.equal(stats.todayAward, null);
+    assert.equal(stats.comparison.average, null);
+    assert.ok(stats.buckets.every((b) => !b.starred));
+  }
+});
+
+test("daily stars keep the same rolling baseline when browsing history", () => {
+  const tasks = [...points("2026-09-30", 280), ...points("2026-10-01", 308), ...points("2026-10-02", 450)];
+  for (const range of ["week", "month"]) {
+    const stats = periodStats(tasks, "2026-10-01", range, "2026-10-02");
+    assert.equal(stats.buckets.find((b) => b.date === "2026-10-01").starred, true);
+    assert.equal(stats.todayAward, 450);
+  }
+  assert.equal(periodStats(tasks, "2026-09-30", "month", "2026-10-02").todayAward, null);
+});
+
 test("annual stars compare monthly and annual daily means, never the monthly point total", () => {
   const today = "2026-02-01";
-  const year = amount => periodStats(
-    [...points("2026-01-30", amount), ...points("2026-01-31", amount)], today, "year", today,
-  );
+  const year = (amount) =>
+    periodStats([...points("2026-01-30", amount), ...points("2026-01-31", amount)], today, "year", today);
   assert.equal(year(60).buckets[0].starred, true);
   // 70 total points over 2 days is 35/day, only 11.67 above the annual mean.
   assert.equal(year(35).buckets[0].starred, false);
@@ -122,30 +203,48 @@ test("month/year navigation clamps end-of-month dates", () => {
 });
 
 async function moodResponse(req) {
-  const res = { setHeader() {}, status(status) { this.code = status; return this; }, json(data) { this.data = data; } };
+  const res = {
+    setHeader() {},
+    status(status) {
+      this.code = status;
+      return this;
+    },
+    json(data) {
+      this.data = data;
+    },
+  };
   await moodHandler(req, res);
   return res;
 }
-const row = (date, score) => ({ properties: {
-  Day: { title: [{ plain_text: date }] }, "Mood Score": { number: score },
-} });
+const row = (date, score) => ({
+  properties: {
+    Day: { title: [{ plain_text: date }] },
+    "Mood Score": { number: score },
+  },
+});
 
-test("mood history loads all pages and keeps the newest entry across page boundaries", async t => {
+test("mood history loads all pages and keeps the newest entry across page boundaries", async (t) => {
   process.env.NOTION_API_KEY = "fixture";
   const fetcher = t.mock.method(global, "fetch", async (_, options) => {
     const { start_cursor } = JSON.parse(options.body);
-    return Response.json(start_cursor === "next" ? {
-      results: [row("2025-01-01", 2), row("2024-03-03", 4)],
-    } : { results: [row("2025-01-01", 5)], has_more: true, next_cursor: "next" });
+    return Response.json(
+      start_cursor === "next"
+        ? {
+            results: [row("2025-01-01", 2), row("2024-03-03", 4)],
+          }
+        : { results: [row("2025-01-01", 5)], has_more: true, next_cursor: "next" },
+    );
   });
   const res = await moodResponse({ method: "GET" });
   assert.equal(fetcher.mock.callCount(), 2);
   assert.deepEqual(res.data.moods, { "2025-01-01": 5, "2024-03-03": 4 });
 });
 
-test("invalid moods and failed lookups do not create a duplicate row", async t => {
+test("invalid moods and failed lookups do not create a duplicate row", async (t) => {
   process.env.NOTION_API_KEY = "fixture";
-  const fetcher = t.mock.method(global, "fetch", async () => Response.json({ message: "Unavailable" }, { status: 503 }));
+  const fetcher = t.mock.method(global, "fetch", async () =>
+    Response.json({ message: "Unavailable" }, { status: 503 }),
+  );
   const post = (date, score) => moodResponse({ method: "POST", body: { date, score } });
   assert.equal((await post("2024-02-30", 5)).code, 400);
   assert.equal((await post("2024-02-29", 6)).code, 400);

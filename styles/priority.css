@@ -1,0 +1,133 @@
+/* Leave the actual card free to move between lanes. Clip the moving pattern
+   alone, below the label, its controls and the completion animation. */
+.task[data-urgent] {
+  --priority-color: #ff3449;
+}
+.task[data-important] {
+  --priority-color: #ffd000;
+}
+.task[data-urgent][data-important] {
+  --priority-color: #ff7714;
+}
+.task:is([data-urgent], [data-important]) {
+  isolation: isolate;
+}
+html[data-skin] .task:is([data-urgent], [data-important]):not(.completed) {
+  background-color: color-mix(in srgb, var(--priority-color) 13%, var(--paper));
+  border-color: color-mix(in srgb, var(--priority-color) 88%, var(--ink));
+}
+html[data-skin] .task:is([data-urgent], [data-important]):not(.completed, .flying) {
+  box-shadow:
+    inset 3px 0 var(--priority-color),
+    0 3px color-mix(in srgb, var(--priority-color) 20%, transparent);
+}
+.priority-stripes {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+  --period: 36px;
+}
+.priority-stripes::before {
+  content: "";
+  position: absolute;
+  inset: 0 calc(-1 * var(--period)) 0 0;
+  /* Each tile contains two parallel bands with matching edge colors. */
+  background: repeating-linear-gradient(
+      135deg,
+      transparent 0 12%,
+      var(--priority-color) 13% 33%,
+      transparent 34% 50%
+    )
+    0 0 / var(--period) var(--period);
+  opacity: 0.19;
+}
+.task.completed .priority-stripes::before {
+  opacity: 0.1;
+}
+:is([data-skin="lunar"], [data-skin="cosmic"]) .priority-stripes {
+  --glint: #fff2;
+}
+:is([data-skin="lunar"], [data-skin="cosmic"]) .task:not(.completed) .priority-stripes::before {
+  opacity: 0.14;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .priority-stripes::before {
+    animation: priority-flow 3.8s linear infinite;
+  }
+  .task.completed .priority-stripes::before {
+    animation-duration: 6s;
+  }
+  .task.lifted .priority-stripes::before,
+  body:has(dialog[open]) main .priority-stripes::before {
+    animation-play-state: paused;
+  }
+}
+@keyframes priority-flow {
+  to {
+    transform: translate3d(calc(-1 * var(--period)), 0, 0);
+  }
+}
+
+/* Hover follows the pointer. Keyboard focus gets its own higher-contrast
+   contour on the control and a second one around its whole card. */
+.task {
+  --card-accent: color-mix(in srgb, var(--priority-color, var(--type)) 62%, var(--ink));
+}
+@media (hover: hover) {
+  :is(button:enabled, summary, .sort):hover {
+    outline: 2px solid color-mix(in srgb, var(--accent) 70%, var(--ink));
+    outline-offset: 1px;
+  }
+  .board:not(.dragging) .task:not(.finishing):hover {
+    outline: 2px solid var(--card-accent);
+    outline-offset: 1px;
+  }
+  .task button:enabled:hover,
+  .task .checkbox:enabled:has(+ label:hover) {
+    outline: 2px solid var(--card-accent);
+    outline-offset: -2px;
+    background-color: color-mix(in srgb, var(--card-accent) 13%, var(--paper));
+    color: var(--ink);
+  }
+  .task > .plain:enabled:hover:not(:active) {
+    transform: none;
+  }
+}
+:is(button:enabled, summary):focus-visible,
+.sort:focus-within {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+.board:not(.dragging) .task:has(:focus-visible) {
+  outline: 3px solid var(--card-accent);
+  outline-offset: 1px;
+}
+.task button:enabled:focus-visible,
+.done-toggle:enabled:is(:hover, :focus-visible) {
+  outline-offset: -2px;
+}
+.task button:enabled:focus-visible {
+  outline: 2px solid var(--ink);
+  background-color: var(--paper);
+  color: var(--ink);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .board:not(.dragging) .task:not(.finishing):hover .priority-stripes::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(112deg, transparent 41%, var(--glint, #fff5) 50%, transparent 59%);
+    animation: priority-glint 0.46s ease-out both;
+  }
+}
+@keyframes priority-glint {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}

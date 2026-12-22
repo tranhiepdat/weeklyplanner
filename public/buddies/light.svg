@@ -1,52 +1,34 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 120 120" stroke="#754848" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round">
-<style>
-@media (prefers-reduced-motion:no-preference) {
- .bob{animation:sway 3.9s ease-in-out infinite;transform-origin:58px 83px}
- .eyes{animation:blink 5.3s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
- .gold{animation:twinkle 2.15s ease-in-out infinite}
- .wing{transform-origin:48px 78px;animation:flutter 2s ease-in-out infinite}
- @keyframes flutter{50%{transform:rotate(9deg)}}
- .halo{animation:shine 3s ease-in-out infinite}
- @keyframes shine{50%{transform:translateY(3px)}}
-}
-@keyframes sway{50%{transform:translateY(-2px) rotate(-3deg)}}
-@keyframes blink{0%,45%,52%,100%{transform:scaleY(1)}48%{transform:scaleY(.12)}}
-@keyframes twinkle{0%,100%{transform:rotate(-7deg) scale(.94)}50%{transform:rotate(8deg) scale(1.05)}}
-</style>
-<defs>
- <path id="dove" d="M37 52C32 17 90 13 88 48L104 56L85 64C87 97 61 106 41 95L22 105Q16 107 17 99L20 88L11 80Q7 75 12 73L30 69Z"/>
- <path id="wing" d="M45 87C12 84 3 35 13 33Q22 31 31 49Q36 43 43 53L53 68Q66 90 45 87Z"/>
- <path id="spark" d="M-2-15Q0-19 2-15L6-8L15-6Q18-5 15-2L10 4L11 12Q11 16 7 14L0 10L-8 14Q-12 16-11 12L-10 4L-16-3Q-18-6-14-6L-6-8Z"/>
-</defs>
-<g class="bob">
- <g class="halo">
-  <ellipse cx="60" cy="17" rx="26" ry="8" fill="none" stroke="#fff" stroke-width="12"/>
-  <ellipse cx="60" cy="17" rx="26" ry="8" fill="none" stroke="#a76824" stroke-width="8"/>
-  <ellipse cx="60" cy="17" rx="26" ry="8" fill="none" stroke="#ffde79" stroke-width="4.5"/>
- </g>
- <use xlink:href="#dove" stroke="#fff" stroke-width="12"/>
- <use xlink:href="#dove" fill="#fffdf0"/>
- <path d="M86 48L104 56L85 64Q81 57 86 48Z" fill="#f9ab34" stroke-width="3"/>
- <path d="M30 80Q63 98 81 71Q75 103 43 94L25 100L31 89Z" fill="#cedfef" stroke="none"/>
- <g class="wing">
-  <use xlink:href="#wing" stroke="#fff" stroke-width="10"/>
-  <use xlink:href="#wing" fill="#fff"/>
-  <path d="M15 48Q24 75 43 81Q26 81 15 48M25 48Q35 60 35 69Q25 59 25 48" fill="#bfd6e8" stroke="none"/>
- </g>
- <g class="eyes">
-  <ellipse cx="66" cy="48" rx="6.7" ry="9" fill="#493344" stroke="none"/>
-  <circle cx="68" cy="45" r="2.6" fill="#fff" stroke="none"/>
- </g>
- <path d="M49 59Q54 63 60 61" stroke="#ffab9a" stroke-width="6" fill="none"/>
- <path d="M94 56Q102 48 102 35" stroke="#687936" stroke-width="2.8" fill="none"/>
- <path d="M100 46Q88 41 92 32Q102 34 100 46ZM101 40Q97 29 108 25Q110 35 101 40Z" stroke="#5f7539" stroke-width="2.3" fill="#a7c66f"/>
-</g>
-<g transform="translate(82 79) rotate(9)">
- <g class="gold">
-  <use xlink:href="#spark" fill="#fff" stroke="#fff" stroke-width="8"/>
-  <use xlink:href="#spark" fill="#ffca35" stroke="#ad5b17" stroke-width="2.7"/>
-  <path fill="#ffeb71" stroke="none" d="M0-13L5-5L13-4L-8 6L-8 3L-13-4L-5-5Z"/>
-  <path d="M-7-2h4" fill="none" stroke="#fff" stroke-width="3"/>
- </g>
-</g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <defs>
+    <linearGradient id="gold" x1=".18" x2=".8" y2="1">
+      <stop stop-color="#b87c24"/><stop offset=".3" stop-color="#ffe799"/>
+      <stop offset=".52" stop-color="#d2973b"/><stop offset=".75" stop-color="#fff0b3"/><stop offset="1" stop-color="#a86a21"/>
+    </linearGradient>
+    <path id="cross" d="M60 4 73 14 67 21V36H84L91 30 102 43 91 56 84 50H67V89L73 97 60 114 47 97 53 89V50H36L29 56 18 43 29 30 36 36H53V21L47 14Z"/>
+    <g id="olive">
+      <path d="M14 59Q13 97 54 104M25 88Q28 78 24 71M40 99Q42 89 38 83" fill="none" stroke="#956128" stroke-width="1.8"/>
+      <path d="M16 72C10 69 6 61 8 54Q16 56 16 72M21 83Q8 82 5 70Q14 70 21 83M31 94Q19 96 11 87Q23 85 31 94M44 102Q32 110 22 101Q33 97 44 102M26 83Q15 71 20 63Q29 68 26 83M27 88Q27 76 35 71Q37 83 27 88M41 94Q31 87 36 80Q43 83 41 94M41 100Q41 89 49 83Q50 94 41 100" fill="url(#gold)" stroke="#99632d" stroke-width=".7"/>
+      <circle cx="34" cy="65" r="2.7" fill="#833b35"/>
+      <circle cx="44" cy="76" r="2.2" fill="#b07630"/>
+    </g>
+  </defs>
+  <g fill="none">
+    <circle cx="60" cy="43" r="34" fill="#fff6db" stroke="#b1833e" stroke-width="1.6"/>
+    <circle cx="60" cy="43" r="30" stroke="#a67533" stroke-width="2.3" stroke-dasharray=".9 3.81"/>
+    <circle cx="60" cy="43" r="26" stroke="#c78830"/>
+    <circle cx="60" cy="43" r="19" stroke="#d39e47" stroke-width="12" stroke-dasharray="1 3.975"/>
+  </g>
+  <path d="M50 33 30 13 44 37ZM70 33 90 13 76 37ZM48 51 31 70 51 55ZM72 51 89 70 69 55Z" fill="#ae7325"/>
+  <use href="#olive"/><use href="#olive" transform="translate(120) scale(-1 1)"/>
+  <use href="#cross" fill="#fff9df" stroke="#fffcef" stroke-width="6"/>
+  <use href="#cross" fill="url(#gold)" stroke="#784319" stroke-width="2.5"/>
+  <path d="M60 12V102M29 43H91" stroke="#79491e" stroke-width="6"/>
+  <path d="M60 12V102M29 43H91" stroke="#ffefa2" stroke-width="1.3"/>
+  <path d="M60 31 72 43 60 55 48 43Z" fill="#fff3ba" stroke="#885423" stroke-width="1.6"/>
+  <path d="M60 35 68 43 60 51 52 43Z" fill="#883124"/>
+  <path d="M60 35V43H52Z" fill="#e36c3b"/>
+  <g fill="#fff6c5" stroke="#92611f" stroke-width="1.3">
+    <circle cx="60" cy="14" r="3.2"/><circle cx="29" cy="43" r="3.2"/>
+    <circle cx="91" cy="43" r="3.2"/><circle cx="60" cy="98" r="3.2"/>
+  </g>
 </svg>

@@ -1326,7 +1326,6 @@ body:has(dialog[open]) {
     gap: 4px;
   }
   .tools .palette span,
-  .ask span,
   .add span {
     display: none;
   }

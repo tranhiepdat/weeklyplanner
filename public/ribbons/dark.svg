@@ -1,28 +1,36 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 320 50" preserveAspectRatio="none">
-<style>
-@media(prefers-reduced-motion:no-preference){
- .shine{animation:pulse 2.5s ease-in-out infinite alternate}
- .bud{animation:nod 3.8s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center bottom}
- .dash{animation:zoom 2.6s linear infinite}
- @keyframes zoom{to{stroke-dashoffset:-102}}
-}
-@keyframes pulse{from{opacity:.33}to{opacity:1}}
-@keyframes nod{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
-</style>
-<defs>
- <pattern id="dots" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.4" fill="#63cafc"/></pattern>
- <path id="bolt" class="bud" d="M2-17L-11 2H-2L-6 17L12-5H4L10-17Z" fill="#ffe74d" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>
-</defs>
-<path d="M0 12H82L44 50H0ZM243 50L282 12H320V50Z" fill="url(#dots)"/>
-<path d="M0 32H81L61 50H0ZM241 50L265 27H320V50Z" fill="#2255ed"/>
-<path d="M0 23H66L59 30H0ZM41 50L76 15H85L50 50ZM303 15L269 50H250L285 15Z" fill="#55d7ff"/>
-<path d="M80 37L65 50H77L93 37ZM18 15L3 31H12L27 15ZM230 50L245 35H255L240 50ZM320 22L291 50H310L320 41Z" fill="#ff6abb"/>
-<path d="M0 40H96L101 45H214L221 38H320" stroke="#6292ff" stroke-width="1.8" fill="none"/>
-<g fill="#386aed"><circle cx="101" cy="45" r="3"/><circle cx="215" cy="45" r="3"/></g>
-<g stroke-linecap="round" fill="none">
- <path class="dash" d="M0 35H87M239 34H320M272 45H320" stroke="#fff" stroke-width="2.5" stroke-dasharray="19 32"/>
- <path class="shine" d="M63 13h12m-6-6v12m175 1h10m-5-5v10" stroke="#3452ef" stroke-width="3"/>
-</g>
-<use xlink:href="#bolt" transform="translate(32 25) rotate(9)"/>
-<use xlink:href="#bolt" transform="translate(286 28) rotate(6) scale(.88)"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 50" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#208bff" stop-opacity="0"/><stop offset="1" stop-color="#32ceff"/>
+    </linearGradient>
+    <linearGradient id="track" x2="0" y2="1">
+      <stop stop-color="#376aff"/><stop offset="1" stop-color="#0b1e66"/>
+    </linearGradient>
+    <pattern id="grid" patternUnits="userSpaceOnUse" width="13" height="13" patternTransform="skewX(-36)">
+      <path d="M0 0H6.5V13H13V6.5H0Z" fill="#fff"/>
+    </pattern>
+    <g id="edge">
+      <path d="M0 18H24L47 33H88L98 37H132L88 50H0Z" fill="#122981"/>
+      <path d="M0 15 35 19 50 34H82L33 30Z" fill="#0760fd"/>
+      <path d="M0 12H30L47 16H6ZM0 23 87 37 0 30Z" fill="#35ecff"/>
+      <path d="M0 24 47 32 0 26Z" fill="#fff"/>
+      <path d="M0 30 80 40 62 50H0Z" fill="url(#grid)"/>
+      <path d="M39 50 51 38 78 41 67 50Z" fill="#1478ff"/>
+      <path d="M31 50 49 33H55L39 50ZM46 50 60 37H63L51 50ZM65 40 74 41 63 50H54Z" fill="#fff235"/>
+      <path d="M68 50 148 32 101 50Z" fill="#31e5ff"/>
+      <path d="M78 50 146 33 90 50Z" fill="#fff"/>
+      <path d="M109 50 149 34 120 50Z" fill="#173bdb"/>
+      <path d="M126 50 152 36 134 50Z" fill="#79eeff"/>
+    </g>
+  </defs>
+  <path d="M0 1H320V36H0Z" fill="url(#sky)"/>
+  <path d="M30 32V22H41V27H70V15H75V10H80V26H84V20H93V30H97V24H112V15L120 22V29H128V24H141V32H170V28H177V22H180V18H182V29H190V17H197V27H202V20H210V31H224V11H231V20H239V29H246V18H255V22H259V30H279V26H282V17H290V31H320V39H0V30Z" fill="#2578fa"/>
+  <path d="M87 24H91M87 27H91M116 23V28M194 19V24M227 14V19M234 22V27M249 21H252" stroke="#aeffff" stroke-width="1.6"/>
+  <path d="M0 31H320V50H0Z" fill="url(#track)"/>
+  <path d="M68 34H244M73 38H252M48 45H290" stroke="#54adff" stroke-width=".8"/>
+  <path d="M0 30H320V32H0ZM147 32 33 38 103 32ZM180 32 288 38 234 32Z" fill="#fff"/>
+  <use href="#edge"/><use href="#edge" transform="translate(320) scale(-1 1)"/>
+  <path d="M11 5H58L50 8H17ZM207 10H309L299 13Z" fill="#2682ff"/>
+  <path d="M151 29 158 21H164L157 29ZM159 29 166 21H172L165 29Z" fill="#fff"/>
+  <path d="M149 49 160 42 171 49H165L160 46 155 49ZM154 40 160 36 166 40H163L160 38 157 40Z" fill="#d7fcff"/>
 </svg>

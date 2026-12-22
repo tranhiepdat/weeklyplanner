@@ -27,6 +27,7 @@ import { Mood, useMoods } from "../components/Mood";
 import { Board } from "../components/Board";
 import { weekOf } from "../lib/catalog";
 import { taskBaseScore } from "../lib/analytics";
+import { SkinContext } from "../lib/skin";
 import { useFeedback } from "../lib/feedback";
 import { sound, tune } from "../lib/sound";
 
@@ -247,8 +248,9 @@ export default function Home() {
     />
   );
   return (
-    <>
+    <SkinContext.Provider value={theme}>
       <Header
+        wide={wide}
         demo={isDemo}
         tab={tab}
         selectTab={selectTab}
@@ -410,6 +412,6 @@ export default function Home() {
           )}
         </div>
       )}
-    </>
+    </SkinContext.Provider>
   );
 }
