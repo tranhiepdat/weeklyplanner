@@ -251,3 +251,84 @@ test("invalid moods and failed lookups do not create a duplicate row", async (t)
   assert.equal((await post("2024-02-29", 2)).code, 503);
   assert.equal(fetcher.mock.callCount(), 1);
 });
+
+const repeated = (month, firstDay, count, score) =>
+  Array.from({ length: count }, (_, i) =>
+    points(month + "-" + String(firstDay + i).padStart(2, "0"), score),
+  ).flat();
+
+test("the personal range needs seven scored days in the previous 28, never today's own score", () => {
+  const today = "2026-03-01";
+  const sample = [
+    ...points("2026-01-31", 500), // just outside the window
+    ...repeated("2026-02", 19, 6, 40),
+    task("2026-02-28", "Health", false),
+    ...points(today, 65),
+    ...points("2026-03-02", 700),
+  ];
+  for (const period of ["week", "month"]) {
+    const bucket = (tasks) => periodStats(tasks, today, period, today).buckets.find((b) => b.date === today);
+    assert.deepEqual(bucket(sample).reference, { days: 6, average: 40, range: null });
+    assert.equal(bucket(sample).level, null);
+    const ready = bucket([...sample, ...points("2026-02-01", 40)]);
+    assert.deepEqual(ready.reference, { days: 7, average: 40, range: { low: 35, high: 45 } });
+    assert.equal(ready.level, "above");
+    assert.equal(ready.starred, true);
+    assert.equal(periodStats(sample, today, "month", today).buckets[1].reference, null);
+  }
+});
+
+test("the normal band includes both edges, and a high day must still be exceptional to earn a star", () => {
+  const today = "2026-04-09";
+  const history = repeated("2026-04", 1, 8, 40);
+  for (const [score, level, star] of [
+    [0, null, false],
+    [34, "below", false],
+    [35, "normal", false],
+    [40, "normal", false],
+    [45, "normal", false],
+    [46, "above", false],
+    [60, "above", true],
+  ]) {
+    const stats = periodStats([...history, ...points(today, score)], today, "month", today);
+    const bucket = stats.buckets[8];
+    assert.equal(bucket.level, level);
+    assert.equal(bucket.starred, star);
+    assert.equal(stats.todayAward, star ? score : null);
+    assert.equal(bucket.score, score || null);
+  }
+});
+
+test("the band reflects actual variation and normal days never get exceptional stars", () => {
+  const today = "2026-05-09";
+  const tasks = [...repeated("2026-05", 1, 4, 10), ...repeated("2026-05", 5, 4, 70), ...points(today, 65)];
+  const stats = periodStats(tasks, today, "month", today);
+  assert.deepEqual(stats.buckets[8].reference.range, { low: 10, high: 70 });
+  assert.equal(stats.buckets[8].level, "normal");
+  assert.equal(stats.buckets[8].starred, false);
+  assert.equal(stats.todayAward, null);
+});
+
+test("gaps and incomplete tasks do not create fake lows or a zero baseline for stars", () => {
+  const today = "2026-09-11";
+  const tasks = [...points("2026-08-01", 300), task("2026-09-09", "Works", false), ...points(today, 100)];
+  const stats = periodStats(tasks, today, "week", today);
+  assert.equal(stats.buckets[2].score, null);
+  assert.equal(stats.buckets[2].level, null);
+  assert.equal(stats.buckets[4].reference.average, null);
+  assert.equal(stats.todayAward, null);
+});
+
+test("a month compares active-day means with the four weeks before its start and needs enough days", () => {
+  const history = repeated("2025-12", 21, 7, 40);
+  const jan = (n) =>
+    periodStats([...history, ...repeated("2026-01", 1, n, 48)], "2026-01-15", "year", "2026-01-15")
+      .buckets[0];
+  assert.equal(jan(6).level, null);
+  assert.equal(jan(6).starred, false);
+  assert.equal(jan(7).score, 48);
+  assert.equal(jan(7).average, (48 * 7) / 15);
+  assert.equal(jan(7).level, "above");
+  assert.deepEqual(jan(7).reference.range, { low: 35, high: 45 });
+  assert.equal(jan(7).starred, false);
+});

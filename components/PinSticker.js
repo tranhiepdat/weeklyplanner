@@ -1,25 +1,4 @@
-import { useSkin, illustrated } from "../lib/skin";
-import {
-  BriefcaseBusiness,
-  Laptop,
-  HeartPulse,
-  BrushCleaning,
-  House,
-  Gamepad2,
-  TreePalm,
-  Pin,
-} from "lucide-react";
-
-const stamps = {
-  work: BriefcaseBusiness,
-  parttime: Laptop,
-  health: HeartPulse,
-  chore: BrushCleaning,
-  family: House,
-  entertainment: Gamepad2,
-  vacation: TreePalm,
-};
-
+import { useSkin } from "../lib/skin";
 // The pin head stays recognizable while the charm changes with the task.
 // All geometry is in the same 40×40 viewBox for crisp rendering at toolbar size.
 const decals = {
@@ -85,16 +64,8 @@ const decals = {
 
 export function PinSticker({ type }) {
   const theme = useSkin();
-  if (illustrated(theme)) {
-    const Icon = stamps[type] || Pin;
-    return (
-      <span aria-hidden="true" className="pin-sticker stamp" data-type={type}>
-        <Icon strokeWidth={theme === "lunar" || theme === "dark" ? 2.5 : 1.7} />
-      </span>
-    );
-  }
   return (
-    <span aria-hidden="true" className="pin-sticker" data-type={type}>
+    <span aria-hidden="true" className="pin-sticker" data-theme={theme} data-type={type}>
       <svg
         width="35"
         height="35"
@@ -106,10 +77,16 @@ export function PinSticker({ type }) {
         strokeWidth="2.25"
       >
         {decals[type] || decals.neutral}
-        <g className="tack" transform="translate(32 8) rotate(34)">
-          <path d="M0 4V14" stroke="#442635" strokeWidth="3" />
-          <path d="M-6-6H6V-3L4-2V3L7 6V7H-7V6L-4 3V-2L-6-3Z" fill="var(--tack,#ed5141)" strokeWidth="1.8" />
-          <path d="M-3-4h4" stroke="white" strokeWidth="1.7" />
+        <g transform="translate(32 8) rotate(34)">
+          <g className="tack">
+            <path d="M0 4V14" stroke="#442635" strokeWidth="3" />
+            <path
+              d="M-6-6H6V-3L4-2V3L7 6V7H-7V6L-4 3V-2L-6-3Z"
+              fill="var(--tack,#ed5141)"
+              strokeWidth="1.8"
+            />
+            <path d="M-3-4h4" stroke="white" strokeWidth="1.7" />
+          </g>
         </g>
       </svg>
     </span>

@@ -79,24 +79,55 @@ export function Modal({ title, onClose, children, kind }) {
   );
 }
 export function ThemePicker({ theme, change }) {
+  const [hover, setHover] = useState(() => stored("hover", "on") !== "off");
+  const muted = Number(stored("volume", 0.55)) === 0;
   return (
-    <div className="theme-list modal-body">
-      {Object.entries(themes).map(([key, title]) => (
-        <button
-          key={key}
-          aria-pressed={key === theme}
-          onClick={() => change(key)}
-          className="theme-sample"
-          data-skin={key}
-        >
-          <img alt="" src={scene(key)} decoding="async" />
-          <span>
-            <i aria-hidden="true" />
-            {title}
-            {key === theme && <Check size={16} />}
-          </span>
-        </button>
-      ))}
+    <div className="modal-body theme-studio">
+      <div className="sound-tools">
+        <label>
+          <input
+            type="checkbox"
+            checked={hover}
+            onChange={(e) => {
+              const enabled = e.target.checked;
+              setHover(enabled);
+              store("hover", enabled ? "on" : "off");
+              document.documentElement.dataset.hoverSound = enabled ? "on" : "off";
+            }}
+          />
+          Âm khi rê chuột
+        </label>
+        <small>{muted ? "Bật loa ở đầu trang để nghe thử" : "Bấm loa để nghe thử âm hoàn thành"}</small>
+      </div>
+      <div className="theme-list">
+        {Object.entries(themes).map(([key, title]) => (
+          <div key={key} className="theme-option" data-skin={key}>
+            <button
+              aria-pressed={key === theme}
+              onClick={() => change(key)}
+              className="theme-sample"
+              data-skin={key}
+              aria-label={title}
+            >
+              <img alt="" src={scene(key)} decoding="async" />
+              <span>
+                {title}
+                {key === theme && <Check size={16} />}
+              </span>
+            </button>
+            <button
+              type="button"
+              className="listen"
+              aria-label={"Nghe thử " + title}
+              title={"Nghe thử " + title}
+              disabled={muted}
+              onClick={() => sound("done", key)}
+            >
+              {muted ? <VolumeX size={17} /> : <Volume2 size={17} />}
+            </button>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
@@ -122,6 +153,7 @@ export function Header({ wide, tab, selectTab, theme, onTheme, chat, demo }) {
   const [volume, setVolume] = useState(() => Number(stored("volume", 0.55)));
   const Speaker = volume === 0 ? VolumeX : volume <= 0.55 ? Volume1 : Volume2;
   useEffect(() => {
+    document.documentElement.dataset.hoverSound = stored("hover", "on");
     tune(theme, volume);
   }, [theme, volume]);
   function cycle() {

@@ -29,6 +29,7 @@ const WeekStrip = memo(Calendar);
 const Chat = dynamic(() => import("../components/Chat"));
 const Editor = dynamic(() => import("../components/Editors").then((m) => m.Editor));
 const PlanDay = dynamic(() => import("../components/Editors").then((m) => m.PlanDay));
+const actionNames = { toggle: "trạng thái", pin: "ghim", move: "vị trí" };
 const modes = { priority: "Ưu tiên", session: "Thủ công", type: "Loại việc" };
 const pref = (key, list, def) => (Object.hasOwn(list, stored(key, "")) ? stored(key) : def);
 
@@ -46,7 +47,7 @@ function useWide() {
 export default function Home() {
   const planner = usePlanner();
   useFeedback();
-  const { today, tasks, planBatch, sync, isDemo, getSnapshot, toggleTask } = planner;
+  const { today, tasks, sync, isDemo, getSnapshot, changeBoard, undoBoard } = planner;
   const [theme, setTheme] = useState(() => pref("theme", themes, "cozy"));
   const [tab, setTab] = useState(() => pref("tab", { plan: 1, stats: 1, word: 1 }, "plan"));
   const [mode, setMode] = useState(() => pref("sortmode", modes, "priority"));
@@ -54,7 +55,6 @@ export default function Home() {
   const lastToday = useRef(today);
   const [modal, show] = useState(null);
   const [toast, tell] = useState(null);
-  const [history, setHistory] = useState([]);
   const [remoteProjects, setProjects] = useState([]);
   const projectRequest = useRef(0);
   const wide = useWide();
@@ -121,56 +121,96 @@ export default function Home() {
     [refreshProjects],
   );
   const add = useCallback((session) => editor(null, false, session), [editor]);
-  const pin = useCallback(
-    (task) => {
-      sound(task.planTier === "must" ? "undo" : "pin");
-      planBatch([{ id: task.id, planTier: task.planTier === "must" ? "optional" : "must" }]);
-    },
-    [planBatch],
-  );
   function chat() {
     void refreshProjects();
     show({ kind: "chat", title: "Trợ lý AI" });
   }
-  const move = useCallback(
-    (patches) => {
-      const reverse = patches.map((patch) => {
-        const item = dayTasks.find((t) => t.id === patch.id);
-        return Object.fromEntries(Object.keys(patch).map((k) => [k, item[k] ?? null]));
-      });
-      const result = planBatch(patches);
-      notify("Đã đổi vị trí", async () => {
-        if (!(await result)) return;
-        const current = new Map(getSnapshot().tasks.map((t) => [t.id, t]));
-        if (patches.some((p) => Object.keys(p).some((k) => p[k] !== current.get(p.id)?.[k]))) {
-          notify("Thứ tự đã thay đổi trên thiết bị khác.");
-          return;
-        }
-        await planBatch(reverse);
+
+  const inView = useCallback(
+    (entry) => (entry.date ? entry.date === selected : selected === today),
+    [selected, today],
+  );
+  const available = planner.history.filter(inView);
+  const recent = available[0];
+  const describe = (entry) => actionNames[entry.kind] + " của " + entry.name;
+
+  const report = useCallback(
+    (action, message, reversing = false) => {
+      if (!action) return;
+      const next = getSnapshot().history.find(inView);
+      const notice = { message, undo: next?.key, day: selected };
+      tell(notice);
+      action.saved.then((ok) => {
+        if (ok) return;
+        // A slow failure must not replace a newer toast or its undo target.
+        const retry = getSnapshot().history.find(inView);
+        tell((current) =>
+          current !== notice
+            ? current
+            : {
+                message: reversing
+                  ? "Chưa hoàn tác được. Thử lại nhé."
+                  : "Chưa lưu được thay đổi. Hãy thử lại.",
+                undo: retry?.key === action.entry.key ? retry.key : undefined,
+                day: selected,
+              },
+        );
       });
     },
-    [dayTasks, planBatch, notify, getSnapshot],
+    [getSnapshot, inView, selected],
   );
-  // Undo changes only the completion flag, leaving later edits intact.
-  const undoToggle = useCallback(
-    async (entry) => {
-      const current = getSnapshot().tasks.find((t) => t.id === entry.id);
-      setHistory((list) => list.filter((item) => item !== entry));
-      if (!current || current.done !== entry.value || current.date !== entry.date) {
-        notify("Việc này đã thay đổi. Hãy kiểm tra lại.");
-        return;
-      }
+  const undoRecent = useCallback(
+    (key) => {
+      const latest = getSnapshot().history.find(inView);
+      if (!latest || (key != null && latest.key !== key)) return;
+      const action = undoBoard(latest.key);
+      if (!action) return;
       sound("undo");
-      const saved = toggleTask(entry.id, !entry.value);
-      notify("Đã hoàn tác · " + current.name);
-      if (!(await saved)) notify("Chưa hoàn tác được. Hãy thử lưu lại.");
+      const next = getSnapshot().history.find(inView);
+      report(action, next ? "Tiếp theo · " + next.name : "Đã hoàn tác · " + latest.name, true);
     },
-    [getSnapshot, notify, toggleTask],
+    [getSnapshot, inView, report, undoBoard],
   );
-  const recent = history.find((entry) => {
-    const task = (entry.date ? dayTasks : undated).find((t) => t.id === entry.id);
-    return task && task.done === entry.value && task.date === entry.date;
-  });
+  useEffect(() => {
+    if (modal || tab !== "plan" || !recent) return;
+    const keydown = (e) => {
+      if (
+        e.defaultPrevented ||
+        e.isComposing ||
+        e.altKey ||
+        e.shiftKey ||
+        !(e.metaKey || e.ctrlKey) ||
+        e.key.toLowerCase() !== "z"
+      )
+        return;
+      if (
+        e.target.isContentEditable ||
+        e.target.closest?.('input,textarea,select,[role="textbox"],dialog') ||
+        document.querySelector(".board.dragging")
+      )
+        return;
+      e.preventDefault();
+      if (!e.repeat) undoRecent();
+    };
+    document.addEventListener("keydown", keydown);
+    return () => document.removeEventListener("keydown", keydown);
+  }, [modal, tab, recent, undoRecent]);
+
+  const pin = useCallback(
+    (task) => {
+      const pinned = task.planTier === "must";
+      sound(pinned ? "undo" : "pin");
+      report(
+        changeBoard("pin", [{ id: task.id, planTier: pinned ? "optional" : "must" }]),
+        (pinned ? "Đã bỏ ghim · " : "Đã ghim · ") + task.name,
+      );
+    },
+    [changeBoard, report],
+  );
+  const move = useCallback(
+    (patches) => report(changeBoard("move", patches), "Đã đổi vị trí"),
+    [changeBoard, report],
+  );
   const toggle = useCallback(
     (task) => {
       const value = !task.done;
@@ -179,10 +219,8 @@ export default function Home() {
       const focused =
         document.activeElement?.closest(".checkbox")?.closest("[data-row]")?.dataset.row === task.id;
       sound(win ? "win" : value ? "done" : "undo");
-      const entry = { id: task.id, name: task.name, date: task.date, value };
-      setHistory((list) => [entry, ...list.filter((item) => item.id !== task.id)].slice(0, 5));
-      const saved = toggleTask(task.id, value);
-      notify(
+      report(
+        changeBoard("toggle", [{ id: task.id, done: value }]),
         win
           ? "Tuyệt vời! Đã hoàn thành cả ngày."
           : value
@@ -190,15 +228,7 @@ export default function Home() {
               ? "Đã xong · +" + taskBaseScore(task) + " điểm"
               : "Đã xong"
             : "Đã mở lại công việc",
-        () => undoToggle(entry),
       );
-      saved.then((ok) => {
-        if (!ok) {
-          setHistory((list) => list.filter((item) => item !== entry));
-          if (getSnapshot().tasks.find((t) => t.id === task.id)?.done !== value)
-            notify("Chưa lưu được thay đổi. Hãy thử lại.");
-        }
-      });
       if (focused)
         requestAnimationFrame(() =>
           document
@@ -206,8 +236,15 @@ export default function Home() {
             ?.focus({ preventScroll: true }),
         );
     },
-    [dayTasks, today, toggleTask, notify, undoToggle, getSnapshot],
+    [dayTasks, today, changeBoard, report],
   );
+  const showToast = toast && !modal && (!toast.day || (tab === "plan" && selected === toast.day));
+  const undoToast =
+    typeof toast?.undo === "function"
+      ? toast.undo
+      : recent && toast?.undo === recent.key
+        ? () => undoRecent(recent.key)
+        : null;
   const refresh = (
     <button className="refresh" onClick={() => sync({ full: true })} disabled={planner.syncing}>
       <RefreshCw size={15} />
@@ -250,12 +287,13 @@ export default function Home() {
                 {recent && (
                   <button
                     className="plain recent-undo"
-                    title={"Hoàn tác · " + recent.name}
-                    aria-label={"Hoàn tác trạng thái của " + recent.name}
-                    onClick={() => undoToggle(recent)}
+                    title={"Hoàn tác " + describe(recent) + " (Ctrl/⌘ + Z)"}
+                    aria-label={"Hoàn tác " + describe(recent)}
+                    aria-keyshortcuts="Control+Z Meta+Z"
+                    onClick={() => undoRecent(recent.key)}
                   >
                     <Undo2 size={17} />
-                    <span>Hoàn tác</span>
+                    <span>Hoàn tác · {available.length}</span>
                   </button>
                 )}
                 {refresh}
@@ -358,15 +396,16 @@ export default function Home() {
           {modal.kind === "planning" && <PlanDay items={dayTasks} close={close} notify={notify} />}
         </Modal>
       )}
-      {toast && !modal && (
+      {showToast && (
         <div className="toast" role="status">
           <Check size={17} />
           <span>{toast.message}</span>
-          {toast.undo && (
+          {undoToast && (
             <button
+              title={toast.day && recent ? "Hoàn tác " + describe(recent) : undefined}
               onClick={() => {
                 tell(null);
-                toast.undo();
+                undoToast();
               }}
             >
               <Undo2 size={16} />

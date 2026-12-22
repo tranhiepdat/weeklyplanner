@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 320 50" preserveAspectRatio="none">
 <style>
 @media(prefers-reduced-motion:no-preference){
- .shine{animation:pulse 2.5s ease-in-out infinite alternate}
- .bud{animation:nod 3.8s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center bottom}
+ .shine{animation:pulse 1.25s ease-in-out}
+ .bud{animation:nod 1.4s ease-in-out;transform-box:fill-box;transform-origin:center bottom}
 
 }
 @keyframes pulse{from{opacity:.33}to{opacity:1}}

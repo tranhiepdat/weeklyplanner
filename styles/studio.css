@@ -1,0 +1,563 @@
+/* Paper, silhouettes, lettering and controls belong to the theme together.
+   Keep the same hit areas, button positions and task geometry across skins. */
+html[data-skin] body {
+  background-image: var(--surface, none);
+  background-size: var(--repeat, auto);
+}
+html[data-skin] .actions h2,
+.cal-top h2 {
+  font-family: var(--heading);
+}
+html[data-skin] :is(.days [aria-pressed="true"], .primary):enabled {
+  box-shadow: var(--key-shadow, none);
+}
+html[data-skin] .board-column > .session-title {
+  background-image: var(--lane-mark, none);
+}
+html[data-skin] .board .task .tags :is(.urgent, .important) {
+  gap: 4px;
+  padding: 2px 6px 2px 3px;
+  border-radius: var(--tag, 7px);
+  font-weight: 800;
+}
+.charm {
+  display: block;
+  overflow: visible;
+  flex: none;
+}
+.tags .charm {
+  margin: -1px 0;
+  width: 18px;
+  height: 18px;
+}
+.task.completed .tags .charm {
+  width: 16px;
+  height: 16px;
+}
+.pin-sticker svg {
+  overflow: visible;
+}
+.task .pin-sticker {
+  border-radius: var(--tile);
+  background: color-mix(in srgb, var(--type) 10%, transparent);
+}
+/* One small illustrated divider, visible on phones as well. */
+.agenda .calendar {
+  position: relative;
+  padding-bottom: 31px;
+}
+.calendar::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  translate: -50% 0;
+  width: min(95%, 285px);
+  height: 30px;
+  pointer-events: none;
+  background: var(--landscape) center bottom/100% 100% no-repeat;
+  mask-image: linear-gradient(90deg, transparent, black 12%, black 88%, transparent);
+}
+@media (min-width: 1100px) {
+  .agenda .calendar {
+    padding-bottom: 34px;
+  }
+}
+@media (max-width: 1099px) {
+  .agenda .calendar {
+    border-bottom-style: solid;
+  }
+}
+/* Cozy – picnic cloth, notebook stitching and a hand-pressed tomato key. */
+[data-skin="cozy"] {
+  --landscape: url(/ribbons/cozy.svg);
+  --bg: #fff9ea;
+  --ink: #482d29;
+  --accent: #bb4029;
+  --line: #e7ceaf;
+  --soft: #f9ecda;
+  --paper: #fffef8;
+  --tint: 4%;
+  --surface:
+    linear-gradient(90deg, #edb05d10 50%, transparent 50%), linear-gradient(#edb05d10 50%, transparent 50%);
+  --repeat: 38px 38px;
+  --shadow: 0 3px #d49b5430;
+  --key-shadow: inset 0 1px 0 #fffbdb85, 0 3px #873324;
+  --heading: var(--serif);
+  --tag: 10px;
+  --press-radius: 19px 13px;
+  --lane-mark: repeating-linear-gradient(90deg, transparent 0 20px, #ffffff40 20px 40px);
+}
+[data-skin="cozy"] .board-column > .session-title {
+  border-bottom: 1px dashed #c7a68d;
+  background-color: color-mix(in srgb, var(--tone) 12%, var(--paper));
+}
+[data-skin="cozy"] .board-column .session-title .plain {
+  border: 1px solid #d8bb93;
+}
+[data-skin="cozy"] .top nav [aria-current] {
+  background: #ffead4;
+  color: #a73421;
+}
+[data-skin="cozy"] .board .task {
+  box-shadow: 0 2px 0 #b7926817;
+}
+[data-skin="cozy"] .banner {
+  border-color: #e9b44c;
+}
+[data-skin="cozy"] .banner::after {
+  position: absolute;
+  content: "";
+  inset: 4px;
+  border: 1px dashed #ca7a2a66;
+  border-radius: calc(var(--radius) - 4px);
+  pointer-events: none;
+}
+/* Cutie – candy enamel and a scalloped, candy-striped header. */
+[data-skin="cutie"] {
+  --landscape: url(/ribbons/cutie.svg);
+  --bg: #ffe8f2;
+  --paper: #fffbfe;
+  --line: #eaa9cc;
+  --ink: #562347;
+  --accent: #ad246a;
+  --surface: radial-gradient(#fff 1.6px, transparent 1.7px);
+  --repeat: 19px 19px;
+  --am: #ffab61;
+  --pm: #38bacf;
+  --eve: #9a74f6;
+  --finish: #5acf92;
+  --press-radius: 28px;
+  --tag: 16px;
+  --control: 23px;
+  --tile: 19px;
+  --tint: 15%;
+  --key-shadow: 0 3px 0 #782354, inset 0 3px #ffffff50;
+  --shadow: 0 4px 0 #e592ba49, 0 6px 13px #92326909;
+  --lane-mark: radial-gradient(circle at 9px 100%, var(--paper) 5px, transparent 6px);
+}
+[data-skin="cutie"] .top {
+  background: linear-gradient(108deg, #ffeff5, #fff4d8, #f1e2ff);
+  border-color: #e99dc6;
+}
+[data-skin="cutie"] .brand {
+  color: #ae256a;
+  font-weight: 850;
+}
+[data-skin="cutie"] .banner {
+  background-image: repeating-linear-gradient(-45deg, #fff3 0 11px, transparent 11px 24px);
+}
+[data-skin="cutie"] .calendar .days button:not([aria-pressed="true"]) {
+  background: #fbe8f6;
+  border-radius: 24px;
+}
+[data-skin="cutie"] .board-column > .session-title {
+  background-size: 18px 100%;
+  border: 0;
+  background-color: color-mix(in srgb, var(--tone) 29%, var(--paper));
+}
+[data-skin="cutie"] .task {
+  box-shadow:
+    inset 0 3px #fff9,
+    0 2px #edadc940;
+}
+[data-skin="cutie"] .task .tags .type-tag {
+  border-radius: 11px;
+  background: #fffc;
+}
+[data-skin="cutie"] .task .checkbox span {
+  border-width: 2px;
+  box-shadow: inset 0 -2px #eadff9;
+}
+[data-skin="cutie"] .task.completed .checkbox span {
+  box-shadow: none;
+}
+/* Electric Blue – drafting grid, racing stripes and offset key caps. */
+[data-skin="dark"] {
+  --landscape: url(/ribbons/dark.svg);
+  --surface:
+    linear-gradient(90deg, #2172fb10 1px, transparent 1px), linear-gradient(#2172fb10 1px, transparent 1px);
+  --repeat: 21px 21px;
+  --bg: #ecf3ff;
+  --line: #a8c4f1;
+  --ink: #122a56;
+  --accent: #114dcc;
+  --heading: "Oxanium Variable", var(--body);
+  --control: 6px;
+  --press-radius: 2px 13px;
+  --key-shadow: 3px 3px 0 #8ae9ff, inset 0 0 0 1px #1249c2;
+  --shadow: 3px 3px 0 #2654bb21;
+  --tag: 4px;
+  --lane-mark: repeating-linear-gradient(-56deg, #1c4ede12 0 3px, transparent 3px 7px);
+}
+[data-skin="dark"] .top {
+  border-bottom: 3px solid var(--accent);
+}
+[data-skin="dark"] .board .session-title {
+  background-repeat: no-repeat;
+  background-size: 49px 100%;
+  background-position: right;
+}
+[data-skin="dark"] .board-column > .session-title {
+  background-color: #e2edff;
+  border-bottom: 2px solid #2758cd;
+}
+[data-skin="dark"] .session-title .bubble {
+  background: #1946b4;
+  color: white;
+  border-radius: 4px;
+}
+[data-skin="dark"] .top nav [aria-current] {
+  background: var(--accent);
+  color: #fff;
+}
+[data-skin="dark"] .banner {
+  background-image: linear-gradient(115deg, #032b98 20%, transparent 70%);
+}
+[data-skin="dark"] .days button:not([aria-pressed="true"]) {
+  border: 1px solid var(--line);
+}
+[data-skin="dark"] .days button[aria-pressed="true"] {
+  background: #194bcc;
+  color: #fff;
+}
+[data-skin="dark"] .board .task .task-title {
+  font-weight: 780;
+}
+/* Star Cosmic – little constellations on an indigo, gold-edged sky. */
+[data-skin="cosmic"] {
+  --landscape: url(/ribbons/cosmic.svg);
+  --press-radius: 25px;
+  --bg: #131125;
+  --paper: #231f3d;
+  --line: #50416e;
+  --ink: #fff9ed;
+  --surface:
+    radial-gradient(ellipse at 80% 0, #44367088, transparent 49%),
+    radial-gradient(#fbe7bc77 0.7px, transparent 1.2px), radial-gradient(#c8c5ff57 1px, transparent 1.4px);
+  --repeat: 100% 900px, 89px 93px, 59px 71px;
+  --heading: var(--serif);
+  --control: 20px;
+  --radius: 24px;
+  --tile: 15px;
+  --lane-head: 23px 23px 0 0;
+  --tag: 12px;
+  --shadow: 0 7px 23px #08031837;
+  --key-shadow: 0 0 16px #ffda982f, inset 0 -2px #dbac64;
+  --lane-mark: linear-gradient(120deg, #cfa8ff18, transparent 88%);
+}
+[data-skin="cosmic"] .top {
+  background: #19162d;
+  border-color: #e1c2824a;
+}
+[data-skin="cosmic"] .board-column > .session-title {
+  color: #ffe6b8;
+  border-color: #e1c28238;
+}
+[data-skin="cosmic"] .banner {
+  border-color: #b78f535e;
+  background-image: radial-gradient(ellipse at 80% 65%, #654f972e, transparent 70%);
+}
+[data-skin="cosmic"] .top nav [aria-current] {
+  color: #ffda98;
+  box-shadow: inset 0 0 0 1px #cca76f70;
+}
+[data-skin="cosmic"] .days button[aria-pressed="true"] {
+  background: radial-gradient(ellipse at 20% 14%, #fff6c3, #ffda98 65%);
+  color: #251b44;
+}
+[data-skin="cosmic"] .task .pin-sticker {
+  box-shadow: 0 0 0 1px #f8d78b80;
+  border-radius: 50%;
+}
+/* Koi Pond – pale water, ink contours, vermilion seals. */
+[data-skin="koi"] {
+  --landscape: url(/ribbons/koi.svg);
+  --bg: #dff1ed;
+  --paper: #fffef7;
+  --line: #a7cebf;
+  --ink: #153d3a;
+  --banner: #faf4df;
+  --soft: #e6f4ed;
+  --accent: #b63322;
+  --leaf: #21655a;
+  --surface: repeating-radial-gradient(
+    ellipse at 50% 102%,
+    transparent 0 11px,
+    #43816c11 12px 13px,
+    transparent 14px 23px
+  );
+  --repeat: 100px 45px;
+  --heading: var(--serif);
+  --tile: 15px 4px;
+  --control: 12px 3px;
+  --press-radius: 23px 5px;
+  --shadow: 0 3px #32736b1a;
+  --lane-mark: linear-gradient(117deg, #bfe7da75, transparent);
+}
+[data-skin="koi"] .top {
+  background-color: #fffdf0;
+  border-bottom: 3px double #48766e;
+}
+[data-skin="koi"] .top nav [aria-current] {
+  color: #fff;
+  background: var(--accent);
+}
+[data-skin="koi"] .board-column > .session-title {
+  color: var(--leaf);
+  background-color: #f6f4de;
+  border-bottom: 1px solid #aac8b9;
+}
+[data-skin="koi"] .session-title .bubble {
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+}
+[data-skin="koi"] .days b {
+  font-family: var(--serif);
+}
+[data-skin="koi"] .banner {
+  border-color: #ceac76;
+}
+[data-skin="koi"] .task .tags .project-tag {
+  background: #f1f6ee;
+  color: var(--leaf);
+}
+/* Lunar Arcade – neon cabinet trim and segmented LED tracks. */
+[data-skin="lunar"] {
+  --landscape: url(/ribbons/lunar.svg);
+  --bg: #0a0d1c;
+  --paper: #151b30;
+  --soft: #23284b;
+  --line: #38487a;
+  --ink: #f3f9ff;
+  --accent: #6ff8df;
+  --surface:
+    linear-gradient(115deg, #42278336, transparent 60%), linear-gradient(#7784f214 1px, transparent 1px),
+    linear-gradient(90deg, #7784f214 1px, transparent 1px);
+  --repeat: 100% 100%, 40px 40px, 40px 40px;
+  --control: 4px;
+  --tile: 4px;
+  --radius: 6px;
+  --lane-head: 5px 5px 0 0;
+  --heading: "Oxanium Variable", var(--body);
+  --key-shadow: 0 3px #228ea7, 0 0 13px #49f4ff26;
+  --press-radius: 2px;
+  --tag: 3px;
+  --lane-mark: repeating-linear-gradient(0deg, #0b102538 0 1px, transparent 1px 4px);
+}
+[data-skin="lunar"] .top {
+  background: #111427;
+  border-bottom: 1px solid #80fcff72;
+  box-shadow: 0 3px #51428a;
+}
+[data-skin="lunar"] .brand {
+  color: var(--accent);
+  text-shadow: 1.5px 1.5px #9253c6;
+}
+[data-skin="lunar"] .board-column {
+  border-top: 2px solid var(--tone);
+}
+[data-skin="lunar"] .board-column > .session-title {
+  color: var(--tone);
+  background-color: color-mix(in srgb, var(--tone) 9%, #101328);
+}
+[data-skin="lunar"] .session-title .bubble {
+  background: #090d1e;
+  color: var(--tone);
+  border: 1px solid currentColor;
+  border-radius: 3px;
+}
+[data-skin="lunar"] .track {
+  mask-image: repeating-linear-gradient(90deg, #000 0 8px, transparent 8px 10px);
+}
+[data-skin="lunar"] .days button:not([aria-pressed="true"]) {
+  background: #0e1228;
+  border: 1px solid #403677;
+}
+[data-skin="lunar"] .task .tags span {
+  border-radius: 2px;
+}
+[data-skin="lunar"] .top nav [aria-current] {
+  box-shadow: inset 0 -2px var(--accent);
+}
+/* Sacred – warm stock with burgundy and gold rulework. */
+[data-skin="light"] {
+  --landscape: url(/ribbons/light.svg);
+  --bg: #f6f1e8;
+  --paper: #fffcf4;
+  --accent: #772f48;
+  --line: #d8c5a9;
+  --ink: #372028;
+  --radius: 4px;
+  --tile: 3px;
+  --lane-head: 3px 3px 0 0;
+  --control: 4px;
+  --press-radius: 4px;
+  --lane-mark: linear-gradient(100deg, #c499480f, transparent);
+}
+[data-skin="light"] .top {
+  border-bottom: 3px double #c09c67;
+}
+[data-skin="light"] .top nav [aria-current] {
+  color: var(--accent);
+  background: transparent;
+  box-shadow: inset 0 -2px #ae844e;
+}
+[data-skin="light"] .board-column > .session-title {
+  color: var(--accent);
+  background-color: var(--paper);
+  border-bottom: 3px double #c8a879;
+}
+[data-skin="light"] .day,
+[data-skin="light"] .days b {
+  font-family: var(--serif);
+}
+[data-skin="light"] .session-title .bubble {
+  font-family: var(--serif);
+  background: transparent;
+  color: #895f30;
+  border: 1px solid #c8a879;
+  border-radius: 50%;
+}
+[data-skin="light"] .days button[aria-pressed="true"] {
+  outline: 1px solid #f2d499;
+  outline-offset: -4px;
+}
+[data-skin="light"] .session-title i {
+  background: linear-gradient(90deg, transparent, #c9a16980, transparent);
+}
+/* Nature – canopy green, cream paper, asymmetric leaf shapes. */
+[data-skin="nature"] {
+  --landscape: url(/ribbons/nature.svg);
+  --bg: #eaf2da;
+  --paper: #fbfff4;
+  --line: #b8cda1;
+  --soft: #e0efd1;
+  --ink: #1e422d;
+  --surface:
+    radial-gradient(ellipse at 0 0, #bcd89260, transparent 40%),
+    radial-gradient(ellipse at 100% 95%, #9ec7a055, transparent 60%);
+  --heading: var(--serif);
+  --accent: #306440;
+  --radius: 25px 9px;
+  --lane-head: 23px 8px 0 0;
+  --tile: 15px 5px;
+  --control: 17px 7px;
+  --press-radius: 25px 5px;
+  --shadow: 0 4px #5c813d1a;
+  --lane-mark: linear-gradient(100deg, #cee99b55, transparent);
+}
+[data-skin="nature"] .top {
+  background: #204d37;
+  color: #f6ffe8;
+  border-bottom: 3px solid #badd8b;
+}
+[data-skin="nature"] .top .brand small {
+  color: #285634;
+}
+[data-skin="nature"] .top .tools .plain {
+  color: #eaffd9;
+}
+[data-skin="nature"] .top .tools .palette {
+  border-color: #9ebb89;
+}
+[data-skin="nature"] .top .tools .ask {
+  background: #d5efa0;
+  color: #21442e;
+}
+[data-skin="nature"] .top nav [aria-current] {
+  background: #d9efa8;
+  color: var(--ink);
+}
+[data-skin="nature"] .board-column > .session-title {
+  background-color: #deefce;
+  color: #25503a;
+}
+[data-skin="nature"] .board-column .session-title .bubble {
+  border-radius: 14px 4px;
+  background: #326649;
+  color: #fff;
+}
+[data-skin="nature"] .banner {
+  border-color: #91ad70;
+}
+@media (min-width: 960px) {
+  [data-skin="nature"] .top nav button:not([aria-current], :hover) {
+    color: #eaffd9;
+  }
+  [data-skin="nature"] .top .tools .palette:not(:hover) {
+    color: #eaffd9;
+  }
+}
+/* Sample the sound without selecting a different skin. */
+.theme-studio .theme-list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.theme-option {
+  position: relative;
+  min-width: 0;
+}
+.theme-option .theme-sample {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius);
+}
+.theme-studio .theme-sample span {
+  gap: 5px;
+  min-height: 42px;
+  padding: 5px 39px 5px 10px;
+  text-align: left;
+  line-height: 1.2;
+  font-size: clamp(0.72rem, 3vw, 0.86rem);
+}
+.theme-list .theme-sample[aria-pressed="true"] {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.theme-list .theme-option .listen {
+  position: absolute;
+  bottom: 2px;
+  right: 2px;
+  width: 37px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+  border-radius: 50%;
+}
+.sound-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin-bottom: 12px;
+}
+.sound-tools label {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  cursor: pointer;
+  font-size: 0.84rem;
+  font-weight: 720;
+}
+.sound-tools input {
+  accent-color: var(--accent);
+  width: 17px;
+  height: 17px;
+  margin: 0;
+}
+.sound-tools small {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+@media (max-width: 379px) {
+  .theme-studio .theme-sample span {
+    padding-left: 5px;
+    gap: 2px;
+  }
+  .theme-studio .theme-sample span svg {
+    width: 13px;
+  }
+}

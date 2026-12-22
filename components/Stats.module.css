@@ -415,7 +415,7 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .bar {
-    animation: rise .22s var(--ease) backwards;
+    animation: rise 0.22s var(--ease) backwards;
   }
 }
 @keyframes rise {
@@ -522,4 +522,61 @@
   :global(.view-plan) .breakdown dt {
     gap: 4px;
   }
+}
+
+/* A changing band follows each column's own historical reference. */
+.band,
+.sample {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  border-block: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.band {
+  position: absolute;
+  inset-inline: 0;
+  min-height: 2px;
+  pointer-events: none;
+}
+.sample {
+  display: inline-block;
+  width: 19px;
+  height: 10px;
+  margin-inline-end: 6px;
+  vertical-align: 0;
+  background-color: color-mix(in srgb, var(--accent) 19%, transparent);
+}
+.column[data-level="below"] .bar {
+  background: color-mix(in srgb, var(--muted) 49%, var(--paper));
+}
+.column[data-level="normal"] .bar {
+  background: color-mix(in srgb, var(--accent) 62%, var(--paper));
+}
+.column[data-level="above"] .bar {
+  background: var(--accent);
+}
+.caption {
+  flex-wrap: wrap;
+}
+.caption [data-level]::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.caption [data-level="below"]::before {
+  background: var(--muted);
+}
+.caption [data-level="normal"]::before {
+  background: color-mix(in srgb, var(--accent) 62%, var(--paper));
+}
+.insight strong {
+  display: block;
+  line-height: 1.35;
+}
+.insight svg {
+  margin-top: 1px;
+}
+.insight p {
+  margin: 4px 0 0;
+  font-weight: 550;
 }
