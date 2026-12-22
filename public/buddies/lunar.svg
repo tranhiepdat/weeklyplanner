@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 120 120" stroke="#342052" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round">
+<style>
+@media (prefers-reduced-motion:no-preference) {
+ .bob{animation:sway 3.7s ease-in-out infinite;transform-origin:58px 83px}
+ .eyes{animation:blink 4.25s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+ .gold{animation:twinkle 2.15s ease-in-out infinite}
+
+}
+@keyframes sway{50%{transform:translateY(-2px) rotate(-5deg)}}
+@keyframes blink{0%,45%,52%,100%{transform:scaleY(1)}48%{transform:scaleY(.12)}}
+@keyframes twinkle{0%,100%{transform:rotate(-7deg) scale(.94)}50%{transform:rotate(8deg) scale(1.05)}}
+</style>
+<defs>
+ <path id="helm" d="M11 52C17-4 98-5 105 52Q112 53 110 67Q112 78 100 79Q97 90 84 95L82 105Q56 114 29 105L28 94Q16 85 15 78Q7 80 7 68V58Q7 52 11 52Z"/>
+ <path id="spark" d="M-2-15Q0-19 2-15L6-8L15-6Q18-5 15-2L10 4L11 12Q11 16 7 14L0 10L-8 14Q-12 16-11 12L-10 4L-16-3Q-18-6-14-6L-6-8Z"/>
+</defs>
+<g class="bob">
+ <use xlink:href="#helm" stroke="#fff" stroke-width="11"/>
+ <use xlink:href="#helm" fill="#b191f7"/>
+ <path d="M30 93Q56 105 84 93L82 105Q58 112 30 105Z" fill="#73fbd2"/>
+ <circle cx="58" cy="56" r="46" fill="#7bdedb"/>
+ <circle cx="58" cy="56" r="39" fill="#7960bc" stroke-width="3"/>
+ <path d="M25 64L28 36L44 47Q57 41 71 47L88 35L90 64Q92 85 57 87Q24 84 25 64Z" fill="#fff8e6"/>
+ <path d="M32 49L32 43L38 49ZM77 49L85 42V50Z" fill="#f398bc" stroke="none"/>
+ <path d="M48 47L51 53M58 46V54M68 47L65 53" stroke="#f797ba" stroke-width="4.4"/>
+ <g class="eyes" fill="#2d1e4d" stroke="none">
+  <ellipse cx="43" cy="63" rx="6" ry="8"/><ellipse cx="72" cy="63" rx="6" ry="8"/>
+  <circle cx="45" cy="61" r="2.4" fill="white"/><circle cx="74" cy="61" r="2.4" fill="white"/>
+ </g>
+ <ellipse cx="58" cy="74" rx="4" ry="5.2" stroke-width="3" fill="#ff86b9"/>
+ <path d="M34 72h5M75 72h5" stroke="#f489ae" stroke-width="5"/>
+ <path d="M14 56V69M103 56V69" stroke-width="6" stroke="#ab81fa"/>
+ <path d="M35 34Q47 20 63 23" stroke="#fff" stroke-width="5" fill="none"/>
+ <path d="M29 11Q29 22 39 22Q29 23 29 34Q28 23 18 22Q28 21 29 11" fill="#eeff9b" stroke-width="2.5"/>
+</g>
+<g transform="translate(89 83) rotate(10)">
+ <g class="gold">
+  <use xlink:href="#spark" fill="#fff" stroke="#fff" stroke-width="8"/>
+  <use xlink:href="#spark" fill="#ffca35" stroke="#ad5b17" stroke-width="2.7"/>
+  <path fill="#ffeb71" stroke="none" d="M0-13L5-5L13-4L-8 6L-8 3L-13-4L-5-5Z"/>
+  <path d="M-7-2h4" fill="none" stroke="#fff" stroke-width="3"/>
+ </g>
+</g>
+</svg>

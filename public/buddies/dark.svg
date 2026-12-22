@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 120 120" stroke="#122c82" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round">
+<style>
+@media (prefers-reduced-motion:no-preference) {
+ .bob{animation:sway 2.15s ease-in-out infinite;transform-origin:58px 83px}
+ .eyes{animation:blink 5.1s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+ .gold{animation:twinkle 2.15s ease-in-out infinite}
+ .antenna{animation:wag 1.7s ease-in-out infinite;transform-origin:55px 29px}
+ @keyframes wag{50%{transform:rotate(13deg)}}
+}
+@keyframes sway{50%{transform:translateY(-2px) rotate(3deg)}}
+@keyframes blink{0%,45%,52%,100%{transform:scaleY(1)}48%{transform:scaleY(.12)}}
+@keyframes twinkle{0%,100%{transform:rotate(-7deg) scale(.94)}50%{transform:rotate(8deg) scale(1.05)}}
+</style>
+<defs>
+ <path id="bot" d="M17 45Q17 25 33 24H81Q98 25 98 44L106 46Q110 48 110 55V73Q110 79 99 79Q96 99 76 100H36Q19 99 17 79Q7 80 7 70V53Q7 46 17 45Z"/>
+ <path id="spark" d="M-2-15Q0-19 2-15L6-8L15-6Q18-5 15-2L10 4L11 12Q11 16 7 14L0 10L-8 14Q-12 16-11 12L-10 4L-16-3Q-18-6-14-6L-6-8Z"/>
+</defs>
+<g class="bob">
+ <g class="antenna">
+  <path d="M55 29L46 13" stroke="#fff" stroke-width="11"/><path d="M55 29L46 13" stroke-width="5"/>
+  <circle cx="45" cy="15" r="8" stroke="#fff" stroke-width="9"/><circle cx="45" cy="15" r="8" fill="#ff68b5"/>
+  <circle cx="43" cy="13" r="2" fill="#fff" stroke="none"/>
+ </g>
+ <use xlink:href="#bot" stroke="#fff" stroke-width="12"/>
+ <use xlink:href="#bot" fill="#4075ff"/>
+ <rect x="17" y="24" width="81" height="76" rx="22" fill="#dbf5ff"/>
+ <rect x="23" y="37" width="69" height="49" rx="17" fill="#172365"/>
+ <path d="M13 55v15M103 55v15" stroke="#79f6ff"/>
+ <g stroke="#62fff8" stroke-width="5.5" fill="none" class="eyes">
+  <path d="M34 56L45 64L34 71M79 56L68 64L79 71"/>
+ </g>
+ <path d="M51 69Q56 77 62 69" stroke="#62fff8" stroke-width="4" fill="none"/>
+ <path d="M38 77h5M70 77h6" stroke="#ff60ae"/>
+ <path d="M47 92h18" stroke-width="4" stroke="#498cf2"/>
+ <path d="M62 24H79" stroke="#3781fd" stroke-width="4.5"/>
+ <path d="M32 44h19L29 65V52Z" stroke="none" fill="#a9eaff" opacity=".2"/>
+</g>
+<g transform="translate(91 87) rotate(9)">
+ <g class="gold">
+  <use xlink:href="#spark" fill="#fff" stroke="#fff" stroke-width="8"/>
+  <use xlink:href="#spark" fill="#ffca35" stroke="#ad5b17" stroke-width="2.7"/>
+  <path fill="#ffeb71" stroke="none" d="M0-13L5-5L13-4L-8 6L-8 3L-13-4L-5-5Z"/>
+  <path d="M-7-2h4" fill="none" stroke="#fff" stroke-width="3"/>
+ </g>
+</g>
+</svg>

@@ -39,7 +39,7 @@ export function useMoods(date) {
     };
   }, []);
   function save(score, day = date) {
-    sound("lift");
+    sound("select");
     set((m) => ({ ...m, [day]: score }));
     try {
       localStorage.setItem("dat-mood:" + day, score);
@@ -81,6 +81,11 @@ export function Mood({ today, selectedDate, moods, save, error }) {
           </button>
         ))}
       </div>
+      <span className="mood-garden" aria-hidden="true">
+        <i />
+        <i />
+        <i />
+      </span>
       {error && (
         <button className="error" onClick={() => save(error.score, error.day)}>
           Chưa lưu được tâm trạng. Thử lại

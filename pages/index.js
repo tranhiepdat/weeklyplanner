@@ -1,6 +1,14 @@
 import dynamic from "next/dynamic";
 import { memo, useMemo, useRef, useState, useEffect, useCallback } from "react";
-import { ChevronDown, ClipboardList, Plus, RefreshCw, Sparkles, ArrowDownWideNarrow } from "lucide-react";
+import {
+  ChevronDown,
+  ClipboardList,
+  Plus,
+  RefreshCw,
+  Undo2,
+  Sparkles,
+  ArrowDownWideNarrow,
+} from "lucide-react";
 import { usePlanner, PlannerSyncNotice } from "../components/PlannerProvider";
 import { requestJson } from "../lib/planner-store";
 import {
@@ -19,6 +27,7 @@ import { Mood, useMoods } from "../components/Mood";
 import { Board } from "../components/Board";
 import { weekOf } from "../lib/catalog";
 import { taskBaseScore } from "../lib/analytics";
+import { useFeedback } from "../lib/feedback";
 import { sound, tune } from "../lib/sound";
 
 const Stats = memo(dynamic(() => import("../components/Stats")));
@@ -43,6 +52,7 @@ function useWide() {
 
 export default function Home() {
   const planner = usePlanner();
+  useFeedback();
   const { today, tasks, planBatch, sync, isDemo, getSnapshot, toggleTask } = planner;
   const [theme, setTheme] = useState(() => pref("theme", themes, "cozy"));
   const [tab, setTab] = useState(() => pref("tab", { plan: 1, stats: 1, word: 1 }, "plan"));
@@ -51,6 +61,7 @@ export default function Home() {
   const lastToday = useRef(today);
   const [modal, show] = useState(null);
   const [toast, tell] = useState(null);
+  const [history, setHistory] = useState([]);
   const [pop, burst] = useState(null);
   const [remoteProjects, setProjects] = useState([]);
   const projectRequest = useRef(0);
@@ -81,10 +92,10 @@ export default function Home() {
   const close = () => show((current) => (current === modal ? null : current));
   const notify = useCallback((message, undo) => tell({ message, undo }), []);
   useEffect(() => {
-    if (!toast) return;
-    const timeout = setTimeout(() => tell(null), toast.undo ? 7000 : 2700);
+    if (!toast || modal) return;
+    const timeout = setTimeout(() => tell(null), toast.undo ? 10000 : 2700);
     return () => clearTimeout(timeout);
-  }, [toast]);
+  }, [toast, modal]);
   useEffect(() => {
     if (!pop) return;
     const timeout = setTimeout(() => burst(null), 1100);
@@ -102,10 +113,10 @@ export default function Home() {
     setTab(next);
     store("tab", next);
     window.scrollTo(0, 0);
-    sound();
+    sound("tab");
   }
   const pickDate = useCallback((iso) => {
-    sound();
+    sound("select");
     setDate(iso);
   }, []);
   function changeTheme(key) {
@@ -125,7 +136,7 @@ export default function Home() {
   const add = useCallback((session) => editor(null, false, session), [editor]);
   const pin = useCallback(
     (task) => {
-      sound("lift");
+      sound(task.planTier === "must" ? "undo" : "pin");
       planBatch([{ id: task.id, planTier: task.planTier === "must" ? "optional" : "must" }]);
     },
     [planBatch],
@@ -153,6 +164,27 @@ export default function Home() {
     },
     [dayTasks, planBatch, notify, getSnapshot],
   );
+  // Undo changes only the completion flag, leaving later edits intact.
+  const undoToggle = useCallback(
+    async (entry) => {
+      const current = getSnapshot().tasks.find((t) => t.id === entry.id);
+      setHistory((list) => list.filter((item) => item !== entry));
+      if (!current || current.done !== entry.value || current.date !== entry.date) {
+        notify("Việc này đã thay đổi. Hãy kiểm tra lại.");
+        return;
+      }
+      burst(null);
+      sound("undo");
+      const saved = toggleTask(entry.id, !entry.value);
+      notify("Đã hoàn tác · " + current.name);
+      if (!(await saved)) notify("Chưa hoàn tác được. Hãy thử lưu lại.");
+    },
+    [getSnapshot, notify, toggleTask],
+  );
+  const recent = history.find((entry) => {
+    const task = (entry.date ? dayTasks : undated).find((t) => t.id === entry.id);
+    return task && task.done === entry.value && task.date === entry.date;
+  });
   const toggle = useCallback(
     (task) => {
       const value = !task.done;
@@ -164,6 +196,8 @@ export default function Home() {
         burst({ x: r.x + 10, y: r.y, points: taskBaseScore(task), win, key: performance.now() });
       sound(win ? "win" : value ? "done" : "undo");
       if (navigator.vibrate && !matchMedia("(prefers-reduced-motion: reduce)").matches) navigator.vibrate(10);
+      const entry = { id: task.id, name: task.name, date: task.date, value };
+      setHistory((list) => [entry, ...list.filter((item) => item.id !== task.id)].slice(0, 5));
       const saved = toggleTask(task.id, value);
       notify(
         win
@@ -173,13 +207,14 @@ export default function Home() {
               ? "Đã xong · +" + taskBaseScore(task) + " điểm"
               : "Đã xong"
             : "Đã mở lại công việc",
-        () => {
-          sound("undo");
-          return toggleTask(task.id, !value);
-        },
+        () => undoToggle(entry),
       );
       saved.then((ok) => {
-        if (!ok) notify("Chưa lưu được thay đổi. Hãy thử lại.");
+        if (!ok) {
+          setHistory((list) => list.filter((item) => item !== entry));
+          if (getSnapshot().tasks.find((t) => t.id === task.id)?.done !== value)
+            notify("Chưa lưu được thay đổi. Hãy thử lại.");
+        }
       });
       if (document.activeElement === node)
         requestAnimationFrame(() =>
@@ -188,7 +223,13 @@ export default function Home() {
             ?.focus({ preventScroll: true }),
         );
     },
-    [dayTasks, today, toggleTask, notify],
+    [dayTasks, today, toggleTask, notify, undoToggle, getSnapshot],
+  );
+  const refresh = (
+    <button className="refresh" onClick={() => sync({ full: true })} disabled={planner.syncing}>
+      <RefreshCw size={15} />
+      Làm mới
+    </button>
   );
   const showPlan = tab === "plan";
   const showStats = tab === "stats" || (wide && showPlan);
@@ -215,7 +256,7 @@ export default function Home() {
         onTheme={() => show({ kind: "themes", title: "Chọn giao diện" })}
         chat={chat}
       />
-      <main className={"wrap view-" + tab}>
+      <main className={"wrap view-" + tab} key={tab}>
         {showPlan && banner}
         <div className="workspace">
           {showPlan && (
@@ -223,6 +264,18 @@ export default function Home() {
               <WeekStrip days={days} date={selected} today={today} weekTasks={weekTasks} onDate={pickDate} />
               <div className="actions">
                 <h2>{selected === today ? "Việc hôm nay" : "Công việc"}</h2>
+                {recent && (
+                  <button
+                    className="plain recent-undo"
+                    title={"Hoàn tác · " + recent.name}
+                    aria-label={"Hoàn tác trạng thái của " + recent.name}
+                    onClick={() => undoToggle(recent)}
+                  >
+                    <Undo2 size={17} />
+                    <span>Hoàn tác</span>
+                  </button>
+                )}
+                {refresh}
                 <label className="sort">
                   <ArrowDownWideNarrow size={16} />
                   {modes[mode]}
@@ -233,7 +286,7 @@ export default function Home() {
                     onChange={(e) => {
                       setMode(e.target.value);
                       store("sortmode", e.target.value);
-                      sound("lift");
+                      sound("select");
                     }}
                   >
                     {Object.entries(modes).map(([key, name]) => (
@@ -244,13 +297,14 @@ export default function Home() {
                   </select>
                 </label>
                 <button
-                  className="plain"
+                  className="plain plan-day"
                   title="Lập kế hoạch ngày"
                   aria-label="Lập kế hoạch ngày"
                   disabled={!dayTasks.some((t) => !t.done && !t.id.startsWith("temp-"))}
                   onClick={() => show({ kind: "planning", title: "Lập kế hoạch ngày" })}
                 >
                   <ClipboardList size={19} />
+                  <span>Lập kế hoạch</span>
                 </button>
                 <button className="primary add" aria-label="Thêm việc" onClick={() => add(-1)}>
                   <Plus size={18} strokeWidth={3} /> <span>Thêm việc</span>
@@ -276,10 +330,7 @@ export default function Home() {
                   onPin={pin}
                 />
               )}
-              <button className="refresh" onClick={() => sync({ full: true })} disabled={planner.syncing}>
-                <RefreshCw size={14} />
-                Làm mới
-              </button>
+              {refresh}
             </div>
           )}
           {(showPlan || showStats) && (
@@ -327,7 +378,12 @@ export default function Home() {
         </Modal>
       )}
       {pop && (
-        <div key={pop.key} className="score-pop" style={{ left: pop.x, top: pop.y }} aria-hidden="true">
+        <div
+          key={pop.key}
+          className={"score-pop" + (pop.win ? " jackpot" : "")}
+          style={{ left: pop.x, top: pop.y }}
+          aria-hidden="true"
+        >
           +{pop.points}
           {Array.from({ length: pop.win ? 28 : 10 }, (_, i) => (
             <i
@@ -340,7 +396,7 @@ export default function Home() {
       {toast && !modal && (
         <div className="toast" role="status">
           <Sparkles size={17} />
-          {toast.message}
+          <span>{toast.message}</span>
           {toast.undo && (
             <button
               onClick={() => {
@@ -348,6 +404,7 @@ export default function Home() {
                 toast.undo();
               }}
             >
+              <Undo2 size={16} />
               Hoàn tác
             </button>
           )}

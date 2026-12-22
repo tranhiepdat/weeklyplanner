@@ -1,0 +1,61 @@
+.completed-group .done-session {
+  --session-color: var(--accent);
+  min-width: 0;
+  margin-bottom: 10px;
+}
+.completed-group [data-done-session="0"] {
+  --session-color: var(--am, #eda628);
+}
+.completed-group [data-done-session="1"] {
+  --session-color: var(--pm, #588fe1);
+}
+.completed-group [data-done-session="2"] {
+  --session-color: var(--eve, #9173df);
+}
+.completed-group .done-summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 2px 7px;
+  color: color-mix(in srgb, var(--ink) 80%, var(--session-color));
+  font-size: 0.77rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+.completed-group .done-summary svg {
+  flex: none;
+}
+.completed-group .done-summary h4 {
+  margin: 0;
+  font-size: 0.84rem;
+  font-weight: 900;
+}
+.completed-group .done-count {
+  white-space: nowrap;
+}
+.completed-group .done-percent {
+  padding: 3px 6px;
+  border-radius: var(--control, 8px);
+  font-weight: 900;
+  background: color-mix(in srgb, var(--session-color) 24%, var(--paper));
+}
+.completed-group .done-track {
+  flex: 1 0 16px;
+  height: 5px;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--session-color) 21%, var(--paper));
+  overflow: hidden;
+}
+.completed-group .done-track i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--session-color);
+  transform-origin: left;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .completed-group .done-track i {
+    transition: transform 0.3s ease-out;
+  }
+}

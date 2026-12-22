@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 320 50" preserveAspectRatio="none">
+<style>
+@media(prefers-reduced-motion:no-preference){
+ .shine{animation:pulse 2.5s ease-in-out infinite alternate}
+ .bud{animation:nod 3.8s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center bottom}
+
+}
+@keyframes pulse{from{opacity:.33}to{opacity:1}}
+@keyframes nod{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+</style>
+<defs>
+ <pattern id="city" width="10" height="8" patternUnits="userSpaceOnUse">
+  <rect width="10" height="8" fill="#4b3a84"/><rect x="2" y="2" width="3" height="3" fill="#7dfcd9"/>
+ </pattern>
+ <path id="pixel" d="M-2-7H2V-2H7V2H2V7H-2V2H-7V-2H-2Z"/>
+</defs>
+<path d="M0 17H19V27H39V7H44V27H52V21H69V36H95V41H117V50H0ZM203 50V44H216V36H239V30H255V22H266V28H286V12H301V29H320V50Z" fill="#744ca9"/>
+<path d="M0 29H25V15H34V10H39V15H45V33H59V26H69V44H100V50H0ZM205 50V44H229V39H244V32H251V37H271V16H279V9H285V16H291V37H298V22H320V50Z" fill="url(#city)"/>
+<path d="M0 40H12V23H24V40H51V35H61V44H88V50H0ZM239 50V40H263V31H275V44H289V37H308V31H320V50Z" fill="#37275f"/>
+<path class="shine" fill="#ff87cd" d="M14 27h8v4h-8zM290 17h4v5h-4zM52 38h7v3h-7zM250 25h10v3h-10zM299 39h8v4h-8z"/>
+<path d="M0 48H123V46H194V48H320" stroke="#885dd1" fill="none" stroke-width="1.7"/>
+<g class="shine" fill="#daff70">
+ <use xlink:href="#pixel" x="12" y="9"/><use xlink:href="#pixel" x="245" y="13"/>
+ <use xlink:href="#pixel" transform="translate(98 26) scale(.62)"/>
+</g>
+<g class="bud" transform-origin="center">
+ <circle cx="77" cy="14" r="10" fill="#ffc989"/><path d="M77 4Q69 16 86 19A10 10 0 1 1 77 4" fill="#ff80c7"/>
+ <path d="M60 21Q74 25 94 7" stroke="#fffdde" stroke-width="2.7" fill="none"/>
+</g>
+<path d="M198 30h4v4h-4ZM219 16h3v3h-3ZM306 8h4v4h-4Z" fill="#7affd3"/>
+</svg>

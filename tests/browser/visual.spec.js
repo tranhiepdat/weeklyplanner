@@ -18,7 +18,8 @@ const initial = () =>
     done: i === 4,
   }));
 async function setup(page, tasks = initial()) {
-  const writes = [];
+  const writes = [],
+    updates = [];
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.clock.setFixedTime(new Date(day + "T05:00:00Z"));
@@ -30,6 +31,19 @@ async function setup(page, tasks = initial()) {
     if (path === "/api/tasks") return send({ tasks, mode: "snapshot", syncedAt: day + "T05:00:00Z" });
     if (path === "/api/verse") return send({ en: "Love", vi: "Hãy làm mọi việc vì yêu thương." });
     if (path === "/api/mood") return send({ moods: {} });
+    if (path === "/api/projects") return send({ projects: [] });
+    if (path === "/api/update") {
+      const body = req.postDataJSON();
+      updates.push(body);
+      const task = tasks.find((t) => t.id === body.id);
+      Object.assign(task, body);
+      return send({ ok: true, task });
+    }
+    if (path === "/api/create") {
+      const task = { ...req.postDataJSON(), id: "created", done: false };
+      tasks.push(task);
+      return send({ id: task.id, task });
+    }
     if (path === "/api/plan") {
       const body = req.postDataJSON();
       writes.push(body);
@@ -47,8 +61,9 @@ async function setup(page, tasks = initial()) {
     return send({});
   });
   await page.goto("/");
-  await expect(active(page)).toHaveCount(4);
-  return { writes, errors };
+  await expect(page.locator(".agenda .board")).toBeVisible();
+  await expect(active(page)).toHaveCount(tasks.filter((t) => t.date === day && !t.done).length);
+  return { writes, updates, errors };
 }
 
 test("seven original themes load on a narrow phone and keep the list in the first viewport", async ({
@@ -65,7 +80,11 @@ test("seven original themes load on a narrow phone and keep the list in the firs
       .toBeGreaterThan(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
     await expect(active(page).first()).toBeInViewport();
-    expect(await page.locator(".verse-line").evaluate((el) => el.clientHeight)).toBeLessThan(32);
+    expect(
+      await page
+        .locator(".quote")
+        .evaluate((el) => el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight),
+    ).toBe(true);
   }
   await page.emulateMedia({ reducedMotion: "reduce" });
   expect(await page.locator(".twinkles").evaluate((el) => getComputedStyle(el).display)).toBe("none");
@@ -83,6 +102,7 @@ test("daily, monthly and yearly charts count only done tasks and highlight stron
   const chart = page.locator("[data-period]");
   await expect(chart.locator("button")).toHaveCount(7);
   await expect(chart.locator("[data-high=true]")).toHaveCount(2);
+  await expect(chart.locator("svg")).toHaveCount(0);
   await name(page, "Đã xong").click();
   await expect(chart.locator("b")).toHaveText(["1", "1"]);
   await name(page, "Điểm").click();
@@ -98,10 +118,47 @@ test("daily, monthly and yearly charts count only done tasks and highlight stron
   expect(errors).toEqual([]);
 });
 
+test("only standout scores receive stars, ordinary above-average days keep their color", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const template = initial()[0];
+  // Five days at 60, 48, 32, 32, 28 points, for a 40-point average.
+  const data = ["Health", "Works", "Works", "Works", "Chore"].flatMap((taskType, i) =>
+    Array.from({ length: [4, 3, 2, 2, 2][i] }, (_, j) => ({
+      ...template,
+      taskType,
+      id: i + "-" + j,
+      date: "2026-09-" + String(7 + i).padStart(2, "0"),
+      priority: ["🟡 Important"],
+      done: true,
+    })),
+  );
+  const { errors } = await setup(page, data);
+  await name(page, "Thống kê").click();
+  const chart = page.locator("[data-period]");
+  for (const period of ["Tuần", "Tháng"]) {
+    await name(page, period).click();
+    await expect(chart.locator("[data-high=true]")).toHaveCount(2);
+    await expect(chart.locator("svg")).toHaveCount(1);
+    await expect(chart.getByRole("button", { name: /60 điểm, đạt sao/ }).locator("svg")).toBeVisible();
+    await expect(chart.getByRole("button", { name: /48 điểm, trên trung bình/ })).toHaveAttribute(
+      "data-high",
+      "true",
+    );
+  }
+  await name(page, "Năm").click();
+  await expect(chart.locator("svg")).toHaveCount(0);
+  await name(page, "Tuần").click();
+  await name(page, "Đã xong").click();
+  await expect(chart.locator("svg")).toHaveCount(0);
+  await page.getByText("Cách tính điểm", { exact: true }).click();
+  await expect(page.getByText(/150%.*20 điểm/)).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
 test("pointer reordering, cancel, cross-session drop and category retention", async ({ page }) => {
   await page.setViewportSize({ width: 1300, height: 1050 });
   await page.emulateMedia({ reducedMotion: "reduce" });
-  const { writes, errors } = await setup(page);
+  const { writes, updates, errors } = await setup(page);
   await expect(active(page)).toHaveText(["Xem lại video", "Chốt TVC", "Chuẩn bị bản vẽ", "Tưới cây"]);
   await expect(row(page, 1).locator(".urgent")).toBeVisible();
   await expect(row(page, 1).locator(".important")).toBeVisible();
@@ -133,6 +190,7 @@ test("pointer reordering, cancel, cross-session drop and category retention", as
   await page.mouse.move(...(await point(3)), { steps: 4 });
   await page.mouse.up();
   await expect.poll(() => writes[1]?.sessions).toEqual([{ id: "0", session: "🌙 Tối" }]);
+  expect(updates).toEqual([]);
   expect(errors).toEqual([]);
 });
 
@@ -163,10 +221,191 @@ test.describe("touch gestures", () => {
     await touch("touchEnd");
     await expect(page.locator(".flying")).toHaveCount(0);
     expect(writes).toHaveLength(0);
+    // Urgency stickers and wrapped titles change card heights. Cross the
+    // actual midpoint of the next card to move below it.
+    const target = await row(page, 1).boundingBox();
     await touch("touchStart", r.x + 10, r.y + 20);
-    await touch("touchMove", r.x + 10, r.y + 110);
+    await touch("touchMove", r.x + 10, target.y + target.height * 0.72);
     await touch("touchEnd");
     await expect(active(page).first()).toHaveText("Chốt TVC");
     await expect.poll(() => writes[0]?.sessions).toEqual([]);
   });
+});
+
+test("desktop keeps four columns on an empty day and adds a task in the chosen session", async ({ page }) => {
+  await page.setViewportSize({ width: 1100, height: 1100 });
+  const tasks = [];
+  const { errors } = await setup(page, tasks);
+  const columns = page.locator(".board-wide > .board-column");
+  await expect(columns).toHaveCount(4);
+  await expect(columns.locator(".column-empty")).toHaveCount(4);
+  await expect(columns.locator(".done-summary")).toHaveCount(0);
+  const boxes = await columns.evaluateAll((cols) =>
+    cols.map((col) => {
+      const { left, top, right } = col.getBoundingClientRect();
+      return { left, top, right, key: col.dataset.group || "done" };
+    }),
+  );
+  expect(boxes.map((box) => box.key)).toEqual(["0", "1", "2", "done"]);
+  for (let i = 1; i < boxes.length; i++) {
+    expect(boxes[i].left).toBeGreaterThanOrEqual(boxes[i - 1].right - 1);
+    expect(Math.abs(boxes[i].top - boxes[0].top)).toBeLessThan(2);
+  }
+  await columns.nth(1).locator("button.column-empty").click();
+  const editor = page.getByRole("dialog");
+  await expect(name(editor, "🏢 Office (11–7h)")).toHaveAttribute("aria-pressed", "true");
+  await editor.getByRole("textbox", { name: "Tên công việc" }).fill("Chỉnh màu");
+  await name(editor, "Thêm việc").click();
+  await expect(columns.nth(1).locator(".task-title")).toHaveText("Chỉnh màu");
+  await expect(columns.locator(".done-count")).toHaveText("0/1");
+  await expect(columns.locator(".done-percent")).toHaveText("0%");
+  expect(tasks[0].session).toBe("🏢 Office (11–7h)");
+  await page.setViewportSize({ width: 1099, height: 1100 });
+  await expect(page.locator(".board-wide")).toHaveCount(0);
+  await expect(page.locator(".agenda [data-group]")).toHaveCount(1);
+  expect(errors).toEqual([]);
+});
+
+async function dragTo(page, id, target, xFraction = 0.5) {
+  const grip = row(page, id).locator(".grip");
+  await grip.click({ trial: true });
+  const from = await grip.boundingBox();
+  const to = await target.boundingBox();
+  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(to.x + to.width * xFraction, to.y + to.height / 2, { steps: 6 });
+}
+
+test("desktop drops into empty Office and completes only inside the completed column", async ({ page }) => {
+  await page.setViewportSize({ width: 1480, height: 1350 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const { writes, updates, errors } = await setup(page);
+  await page.evaluate(() => document.fonts.ready);
+  const office = page.locator('.board-wide [data-group="1"]');
+  const done = page.locator(".board-wide [data-completed]");
+  await expect(row(page, 1)).toHaveAttribute("data-urgent", "true");
+  await expect(row(page, 1)).toHaveAttribute("data-important", "true");
+  await dragTo(page, 1, office.locator(".column-empty"));
+  await expect(office).toHaveClass(/drop-target/);
+  await page.mouse.up();
+  await expect(office.locator('[data-row="1"]')).toBeVisible();
+  await expect.poll(() => writes[0]?.sessions).toEqual([{ id: "1", session: "🏢 Office (11–7h)" }]);
+
+  const afternoon = done.locator('[data-done-session="1"]');
+  await expect(afternoon.locator(".done-count")).toHaveText("0/1");
+  await expect(done.locator('[data-done-session="0"] .done-percent')).toHaveText("33%");
+
+  // Dropping on the column header is a cancellation, not a completion.
+  await dragTo(page, 1, done.locator(".session-title"));
+  await page.mouse.up();
+  await expect(office.locator('[data-row="1"]')).toBeVisible();
+  expect(updates).toEqual([]);
+  await dragTo(page, 1, row(page, 4));
+  await expect(done).toHaveClass(/drop-target/);
+  await page.mouse.up();
+  await expect(afternoon.locator('[data-row="1"] .type-tag')).toHaveText("Part-time");
+  await expect(afternoon.locator(".done-percent")).toHaveText("100%");
+  await expect.poll(() => updates).toEqual([{ id: "1", done: true }]);
+  await name(page, "Hoàn tác").click();
+  await expect(office.locator('[data-row="1"]')).toBeVisible();
+  await expect.poll(() => updates[1]).toEqual({ id: "1", done: false });
+  await expect(afternoon.locator(".done-percent")).toHaveText("0%");
+  expect(writes).toHaveLength(1);
+  expect(errors).toEqual([]);
+});
+
+test("unscheduled strip reorders across cells without shifting the source during a drag", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 1500 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const tasks = initial().map((t) => ({ ...t, session: null }));
+  tasks.push({ ...tasks[0], date: null, id: "undated", name: "Ý tưởng" });
+  const { writes, errors } = await setup(page, tasks);
+  await page.getByLabel("Sắp xếp", { exact: true }).selectOption("session");
+  const strip = page.locator('.board-strip[data-group="-1"]');
+  await expect(strip.locator(".task")).toHaveCount(4);
+  await expect(page.locator(".board-strip.undated .task-title")).toHaveText("Ý tưởng");
+  await page.evaluate(() => document.fonts.ready);
+  const before = await row(page, 0).boundingBox();
+  await dragTo(page, 0, row(page, 2), 0.8);
+  await expect(row(page, 3)).toHaveClass(/insert/);
+  const during = await row(page, 0).boundingBox();
+  expect(Math.abs(during.y - before.y)).toBeLessThan(2);
+  await page.mouse.up();
+  await expect(strip.locator(".task-title")).toHaveText([
+    "Chốt TVC",
+    "Xem lại video",
+    "Chuẩn bị bản vẽ",
+    "Tưới cây",
+  ]);
+  await expect.poll(() => writes[0]?.sessions).toEqual([]);
+  expect(writes[0].orders).toEqual([{ id: "0", order: 2560 }]);
+  expect(errors).toEqual([]);
+});
+
+test("completed tasks and progress stay grouped by session on desktop and mobile", async ({ page }) => {
+  await page.setViewportSize({ width: 1100, height: 1150 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const tasks = initial();
+  tasks.push(
+    { ...tasks[4], id: "office", name: "Duyệt video", session: "🏢 Office (11–7h)" },
+    { ...tasks[4], id: "other", name: "Gọi điện", session: null },
+    { ...tasks[4], id: "undated", name: "Đọc sách", date: null },
+    { ...tasks[4], id: "previous", name: "Tập yoga", date: "2026-09-10" },
+  );
+  const { errors } = await setup(page, tasks);
+  const done = page.locator(".agenda .completed-group");
+  const morning = done.locator('[data-done-session="0"]');
+  for (const width of [1100, 360]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect(page.locator(".board-wide")).toHaveCount(width >= 1100 ? 1 : 0);
+    await expect(page.locator(".agenda [data-group] .done-summary")).toHaveCount(0);
+    await expect(done.locator(".done-summary h4")).toHaveText(["Sáng", "Chiều", "Tối", "Chưa xếp buổi"]);
+    await expect(done.locator(".done-count")).toHaveText(["1/4", "1/1", "0/1", "1/1"]);
+    await expect(done.locator(".done-percent")).toHaveText(["25%", "100%", "0%", "100%"]);
+    await expect(done.locator(".task-title")).toHaveText(["Đi bộ", "Duyệt video", "Gọi điện"]);
+    await expect(done.locator('[data-done-session="2"] [data-row]')).toHaveCount(0);
+    expect(await done.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+  }
+  await row(page, 0).getByRole("checkbox").click();
+  await expect(morning.locator(".done-count")).toHaveText("2/4");
+  await expect(morning.locator(".done-percent")).toHaveText("50%");
+  await done.locator(".done-toggle").click();
+  await expect(done.locator(".done-summary")).toHaveCount(0);
+  await done.locator(".done-toggle").click();
+  await expect(morning.locator('[data-row="0"]')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test("task hover previews a check and row padding toggles without opening edit", async ({ page }) => {
+  await page.setViewportSize({ width: 1300, height: 1050 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const { updates, errors } = await setup(page);
+  const card = row(page, 1);
+  const tick = card.locator(".checkbox svg");
+  await card.locator(".pin").hover();
+  await expect(tick).toHaveCSS("opacity", "0");
+  await card.locator(".task-title").hover();
+  const preview = await tick.evaluate((el) => Number(getComputedStyle(el).opacity));
+  expect(preview).toBeGreaterThan(0);
+  expect(preview).toBeLessThan(1);
+  await card.locator(".more").hover();
+  await expect(tick).toHaveCSS("opacity", "0");
+  expect(updates).toHaveLength(0);
+  const box = await card.boundingBox();
+  // Top padding is outside the title, grip, and action buttons.
+  await page.mouse.click(box.x + box.width / 2, box.y + 4);
+  await expect(page.locator('.completed-group [data-row="1"]')).toBeVisible();
+  await expect(card.getByRole("checkbox")).toBeChecked();
+  await card.locator(".task-title").click();
+  await expect(page.locator('.agenda [data-group] [data-row="1"]')).toBeVisible();
+  await expect
+    .poll(() => updates)
+    .toEqual([
+      { id: "1", done: true },
+      { id: "1", done: false },
+    ]);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  expect(errors).toEqual([]);
 });
