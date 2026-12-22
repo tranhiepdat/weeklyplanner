@@ -624,7 +624,7 @@ button.verse-line {
 @media (max-width: 599px) {
   .banner-inner {
     width: 60%;
-    min-height: 145px;
+    min-height: 160px;
     padding: 12px 0 12px 13px;
   }
   .banner h1 {
@@ -635,7 +635,12 @@ button.verse-line {
   button.verse-line {
     max-width: 100%;
   }
+  /* Reserve three lines while the verse and Vietnamese fonts arrive.
+     Longer passages always expand the banner. */
   .verse-line .quote {
+    display: flex;
+    align-items: center;
+    min-height: 3lh;
     font-size: 0.94rem;
     line-height: 1.25;
   }
