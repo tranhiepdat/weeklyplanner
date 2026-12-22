@@ -12,7 +12,11 @@ npm run build
 npm run demo
 ```
 
-Mở [localhost:3000](http://localhost:3000). Bản **Demo** có lịch mẫu, lịch sử 28 ngày, tâm trạng và dự án. Máy chủ giữ dữ liệu trong bộ nhớ, dùng chung giữa các trình duyệt truy cập cùng máy chủ. Khởi động lại sẽ đặt lại dữ liệu. Demo không gọi Notion hay Claude. Bạn vẫn có thể vào **Hỏi AI → Dự án** để thử quản lý nhãn dự án.
+Mở [localhost:3000](http://localhost:3000). Bản **Demo** có lịch mẫu, lịch sử 28 ngày, tâm trạng và dự án. Máy chủ giữ dữ liệu trong bộ nhớ, dùng chung giữa các trình duyệt truy cập cùng máy chủ. Khởi động lại sẽ đặt lại dữ liệu. Demo không gọi Notion hay Claude. Vào **Hỏi AI** để chạy lệnh mẫu hoặc **Hỏi AI → Dự án** để quản lý nhãn. Demo chỉ nhận các mẫu câu này và dùng chung phần kiểm tra, lưu thay đổi với bản kết nối Claude.
+
+- `Thêm việc Làm poster cho cậu Tuân, dự án Sao Mai` tạo việc Parttime kèm nhãn dự án vào ngày đang xem.
+- `Gắn Gửi storyboard cho khách vào dự án Sao Mai` giữ nhãn Mây đã có và gắn thêm nhãn Sao Mai.
+- `Tạo dự án Sao Mai` thêm một lựa chọn cho các việc sau.
 
 ## Xếp lịch
 
@@ -61,6 +65,8 @@ npm run dev
 | Tâm trạng | Day (title, YYYY-MM-DD), Date (date), Mood Score (number), Mood (select) |
 
 **Hỏi AI** gửi nội dung trò chuyện, các việc liên quan, tên dự án và thống kê tóm tắt cho Anthropic. Lệnh đơn rõ ràng có thể áp dụng ngay và hoàn tác. Thay đổi hàng loạt có bản xem trước để chọn từng việc. Trợ lý không có lệnh xóa việc. Khi thiếu khóa AI, bạn vẫn có thể quản lý dự án thủ công.
+
+Trợ lý mặc định xếp việc làm cho cậu Tuân vào Parttime trừ khi bạn chỉ định loại khác. Với một việc đã phân loại, trợ lý giữ loại hiện tại khi bạn chỉ sửa thông tin khác. Khi bạn ghi rõ tên một dự án mới, trợ lý tạo nhãn trước khi lưu công việc. Bấm **Xem chi tiết** để kiểm tra các nhãn đã chọn. Hoàn tác một việc không xóa nhãn dùng chung.
 
 Đổi tên dự án tác động đến nhãn `Project` trên toàn bộ cơ sở dữ liệu, kể cả việc đã xong. Xác nhận sau khi xem số việc bị ảnh hưởng. Ứng dụng chuyển từng nhóm tối đa 10 việc, giữ các nhãn khác và kiểm tra lại trước khi bỏ lựa chọn cũ. Nếu gián đoạn, vào lại **Hỏi AI** trên cùng trình duyệt để tiếp tục. Tránh sửa cấu trúc Project đồng thời từ nhiều nơi.
 

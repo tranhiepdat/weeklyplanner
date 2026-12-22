@@ -1,5 +1,5 @@
 import dynamic from "next/dynamic";
-import { useMemo, useRef, useState, useEffect, useCallback } from "react";
+import { memo, useMemo, useRef, useState, useEffect, useCallback } from "react";
 import { ChevronDown, ClipboardList, Plus, RefreshCw, Sparkles, ArrowDownWideNarrow } from "lucide-react";
 import { usePlanner, PlannerSyncNotice } from "../components/PlannerProvider";
 import { requestJson } from "../lib/planner-store";
@@ -21,7 +21,9 @@ import { weekOf } from "../lib/catalog";
 import { taskBaseScore } from "../lib/analytics";
 import { sound, tune } from "../lib/sound";
 
-const Stats = dynamic(() => import("../components/Stats"));
+const Stats = memo(dynamic(() => import("../components/Stats")));
+const TaskBoard = memo(Board);
+const WeekStrip = memo(Calendar);
 const Chat = dynamic(() => import("../components/Chat"));
 const Editor = dynamic(() => import("../components/Editors").then((m) => m.Editor));
 const PlanDay = dynamic(() => import("../components/Editors").then((m) => m.PlanDay));
@@ -41,7 +43,7 @@ function useWide() {
 
 export default function Home() {
   const planner = usePlanner();
-  const { today, tasks, planBatch, sync, isDemo } = planner;
+  const { today, tasks, planBatch, sync, isDemo, getSnapshot, toggleTask } = planner;
   const [theme, setTheme] = useState(() => pref("theme", themes, "cozy"));
   const [tab, setTab] = useState(() => pref("tab", { plan: 1, stats: 1, word: 1 }, "plan"));
   const [mode, setMode] = useState(() => pref("sortmode", modes, "priority"));
@@ -102,10 +104,10 @@ export default function Home() {
     window.scrollTo(0, 0);
     sound();
   }
-  function pickDate(iso) {
+  const pickDate = useCallback((iso) => {
     sound();
     setDate(iso);
-  }
+  }, []);
   function changeTheme(key) {
     setTheme(key);
     store("theme", key);
@@ -113,65 +115,81 @@ export default function Home() {
     sound("theme");
     close();
   }
-  const editor = (task, quick = false, session = -1) => {
-    void refreshProjects();
-    show({ kind: "editor", title: task ? "Sửa công việc" : "Thêm việc", task, session, quick });
-  };
-  const add = (session) => editor(null, false, session);
+  const editor = useCallback(
+    (task, quick = false, session = -1) => {
+      void refreshProjects();
+      show({ kind: "editor", title: task ? "Sửa công việc" : "Thêm việc", task, session, quick });
+    },
+    [refreshProjects],
+  );
+  const add = useCallback((session) => editor(null, false, session), [editor]);
+  const pin = useCallback(
+    (task) => {
+      sound("lift");
+      planBatch([{ id: task.id, planTier: task.planTier === "must" ? "optional" : "must" }]);
+    },
+    [planBatch],
+  );
   function chat() {
     void refreshProjects();
     show({ kind: "chat", title: "Trợ lý AI" });
   }
-  function move(patches) {
-    const reverse = patches.map((patch) => {
-      const item = dayTasks.find((t) => t.id === patch.id);
-      return Object.fromEntries(Object.keys(patch).map((k) => [k, item[k] ?? null]));
-    });
-    const result = planBatch(patches);
-    notify("Đã đổi vị trí", async () => {
-      if (!(await result)) return;
-      const current = new Map(planner.getSnapshot().tasks.map((t) => [t.id, t]));
-      if (patches.some((p) => Object.keys(p).some((k) => p[k] !== current.get(p.id)?.[k]))) {
-        notify("Thứ tự đã thay đổi trên thiết bị khác.");
-        return;
-      }
-      await planBatch(reverse);
-    });
-  }
-  function toggle(task) {
-    const value = !task.done;
-    const scored = task.date && task.date <= today;
-    const win = value && scored && dayTasks.every((t) => t.id === task.id || t.done);
-    const node = document.querySelector('[data-row="' + CSS.escape(task.id) + '"] .checkbox');
-    const r = node?.getBoundingClientRect();
-    if (value && r && scored)
-      burst({ x: r.x + 10, y: r.y, points: taskBaseScore(task), win, key: performance.now() });
-    sound(win ? "win" : value ? "done" : "undo");
-    if (navigator.vibrate && !matchMedia("(prefers-reduced-motion: reduce)").matches) navigator.vibrate(10);
-    const saved = planner.toggleTask(task.id, value);
-    notify(
-      win
-        ? "Tuyệt vời! Đã hoàn thành cả ngày."
-        : value
-          ? scored
-            ? "Đã xong · +" + taskBaseScore(task) + " điểm"
-            : "Đã xong"
-          : "Đã mở lại công việc",
-      () => {
-        sound("undo");
-        return planner.toggleTask(task.id, !value);
-      },
-    );
-    saved.then((ok) => {
-      if (!ok) notify("Chưa lưu được thay đổi. Hãy thử lại.");
-    });
-    if (document.activeElement === node)
-      requestAnimationFrame(() =>
-        document
-          .querySelector('[data-row="' + CSS.escape(task.id) + '"] .checkbox')
-          ?.focus({ preventScroll: true }),
+  const move = useCallback(
+    (patches) => {
+      const reverse = patches.map((patch) => {
+        const item = dayTasks.find((t) => t.id === patch.id);
+        return Object.fromEntries(Object.keys(patch).map((k) => [k, item[k] ?? null]));
+      });
+      const result = planBatch(patches);
+      notify("Đã đổi vị trí", async () => {
+        if (!(await result)) return;
+        const current = new Map(getSnapshot().tasks.map((t) => [t.id, t]));
+        if (patches.some((p) => Object.keys(p).some((k) => p[k] !== current.get(p.id)?.[k]))) {
+          notify("Thứ tự đã thay đổi trên thiết bị khác.");
+          return;
+        }
+        await planBatch(reverse);
+      });
+    },
+    [dayTasks, planBatch, notify, getSnapshot],
+  );
+  const toggle = useCallback(
+    (task) => {
+      const value = !task.done;
+      const scored = task.date && task.date <= today;
+      const win = value && scored && dayTasks.every((t) => t.id === task.id || t.done);
+      const node = document.querySelector('[data-row="' + CSS.escape(task.id) + '"] .checkbox');
+      const r = node?.getBoundingClientRect();
+      if (value && r && scored)
+        burst({ x: r.x + 10, y: r.y, points: taskBaseScore(task), win, key: performance.now() });
+      sound(win ? "win" : value ? "done" : "undo");
+      if (navigator.vibrate && !matchMedia("(prefers-reduced-motion: reduce)").matches) navigator.vibrate(10);
+      const saved = toggleTask(task.id, value);
+      notify(
+        win
+          ? "Tuyệt vời! Đã hoàn thành cả ngày."
+          : value
+            ? scored
+              ? "Đã xong · +" + taskBaseScore(task) + " điểm"
+              : "Đã xong"
+            : "Đã mở lại công việc",
+        () => {
+          sound("undo");
+          return toggleTask(task.id, !value);
+        },
       );
-  }
+      saved.then((ok) => {
+        if (!ok) notify("Chưa lưu được thay đổi. Hãy thử lại.");
+      });
+      if (document.activeElement === node)
+        requestAnimationFrame(() =>
+          document
+            .querySelector('[data-row="' + CSS.escape(task.id) + '"] .checkbox')
+            ?.focus({ preventScroll: true }),
+        );
+    },
+    [dayTasks, today, toggleTask, notify],
+  );
   const showPlan = tab === "plan";
   const showStats = tab === "stats" || (wide && showPlan);
   const banner = (
@@ -202,7 +220,7 @@ export default function Home() {
         <div className="workspace">
           {showPlan && (
             <div className="agenda card">
-              <Calendar days={days} date={selected} today={today} weekTasks={weekTasks} onDate={pickDate} />
+              <WeekStrip days={days} date={selected} today={today} weekTasks={weekTasks} onDate={pickDate} />
               <div className="actions">
                 <h2>{selected === today ? "Việc hôm nay" : "Công việc"}</h2>
                 <label className="sort">
@@ -245,7 +263,7 @@ export default function Home() {
                 </div>
               )}
               {planner.status === "ok" && (
-                <Board
+                <TaskBoard
                   key={selected}
                   items={dayTasks}
                   undated={undated}
@@ -255,10 +273,7 @@ export default function Home() {
                   today={today}
                   onEdit={editor}
                   onAdd={add}
-                  onPin={(task) => {
-                    sound("lift");
-                    planBatch([{ id: task.id, planTier: task.planTier === "must" ? "optional" : "must" }]);
-                  }}
+                  onPin={pin}
                 />
               )}
               <button className="refresh" onClick={() => sync({ full: true })} disabled={planner.syncing}>
@@ -289,6 +304,7 @@ export default function Home() {
           {modal.kind === "themes" && <ThemePicker theme={theme} change={changeTheme} />}
           {modal.kind === "chat" && (
             <Chat
+              onOpenTask={editor}
               tasks={tasks}
               projects={projects}
               today={today}

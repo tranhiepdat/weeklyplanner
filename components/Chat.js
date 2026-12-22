@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowUp, CalendarDays, Folders, ListChecks, RotateCcw, Sparkles } from "lucide-react";
+import { ArrowUp, CalendarDays, Folders, ListChecks, NotebookPen, RotateCcw, Sparkles } from "lucide-react";
 import { PlannerSyncNotice, usePlanner } from "./PlannerProvider";
 import { compactChatContext, prepareChatEdit } from "../lib/chat-context";
 import { compareDay } from "../lib/analytics";
@@ -82,7 +82,15 @@ function Change({ row, toggle }) {
   );
 }
 
-export default function Chat({ tasks, projects = [], selectedDate, today, refreshProjects, notify }) {
+export default function Chat({
+  tasks,
+  projects = [],
+  selectedDate,
+  today,
+  refreshProjects,
+  notify,
+  onOpenTask,
+}) {
   const planner = usePlanner();
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
@@ -90,6 +98,8 @@ export default function Chat({ tasks, projects = [], selectedDate, today, refres
   const [managing, setManaging] = useState(false);
   const [preview, setPreview] = useState(null);
   const [undo, setUndo] = useState(null);
+  const [savedId, setSavedId] = useState(null);
+  const savedTask = savedId && tasks.find((t) => t.id === savedId);
   const [error, setError] = useState("");
   const stream = useRef(null),
     request = useRef(null),
@@ -129,8 +139,7 @@ export default function Chat({ tasks, projects = [], selectedDate, today, refres
     }
   }
 
-  async function saveProject() {
-    let job = preview;
+  async function saveProject(job = preview) {
     let options;
     setError("");
     setBusy("Đang lưu dự án…");
@@ -176,6 +185,7 @@ export default function Chat({ tasks, projects = [], selectedDate, today, refres
       setPreview(null);
       notify?.("Đã lưu dự án");
     } catch (e) {
+      if (job.kind === "create") setPreview(job);
       setError(e.message);
     } finally {
       setBusy("");
@@ -184,12 +194,52 @@ export default function Chat({ tasks, projects = [], selectedDate, today, refres
     }
   }
 
-  async function apply(rows) {
+  async function apply(rows, newProjects = []) {
     setBusy("Đang lưu…");
     setError("");
     setPreview(null);
+    const stale = () => rows.some(({ before }) => before && !same(before, find(planner, before.id)));
     try {
-      if (rows.some(({ before }) => before && !same(before, find(planner, before.id)))) {
+      // Only create names explicitly approved by the server that are still
+      // needed by the selected rows. Never save a task with dropped tags.
+      const needed = new Set(rows.flatMap(({ patch }) => patch.project || []));
+      const created = new Map();
+      if (!stale()) {
+        for (const name of new Set(newProjects)) {
+          if (!needed.has(name)) continue;
+          setBusy("Đang tạo dự án “" + name + "”…");
+          try {
+            const saved = await requestJson("/api/projects", { method: "POST", body: { name } });
+            if (!saved.name) throw new Error("Chưa nhận được tên dự án đã lưu.");
+            created.set(name, saved.name);
+            void refreshProjects?.(saved.projects);
+          } catch (error) {
+            setPreview({
+              kind: "tasks",
+              rows,
+              newProjects,
+              reply: "Chưa lưu công việc. Bạn có thể thử lại.",
+            });
+            setError(error.message);
+            return;
+          }
+        }
+      }
+      if (created.size) {
+        rows = rows.map((row) =>
+          !row.patch.project
+            ? row
+            : {
+                ...row,
+                patch: {
+                  ...row.patch,
+                  project: [...new Set(row.patch.project.map((p) => created.get(p) || p))],
+                },
+              },
+        );
+        setBusy("Đang lưu…");
+      }
+      if (stale()) {
         setError("Lịch đã thay đổi. Hãy gửi lại yêu cầu để xem phương án mới.");
         return;
       }
@@ -207,13 +257,17 @@ export default function Chat({ tasks, projects = [], selectedDate, today, refres
       } else if (count === 1) {
         const { before, patch, undo } = rows[0];
         const snapshot = find(planner, results[0]);
+        if (!snapshot) return setError("Công việc đã bị xóa trên thiết bị khác.");
+        setSavedId(snapshot.id);
         const message = (before ? "Đã cập nhật “" : "Đã thêm “") + snapshot.name + "”";
         append(
           [
             message,
             ...Object.keys(patch)
               .filter((k) => labels[k] && k !== "name")
-              .map((k) => display(k, patch[k])),
+              .map((k) =>
+                k === "project" ? "Dự án · " + display(k, snapshot.project) : display(k, patch[k]),
+              ),
           ].join(" · "),
         );
         const revert = async () => {
@@ -227,6 +281,7 @@ export default function Chat({ tasks, projects = [], selectedDate, today, refres
             ? await planner.updateTask(snapshot.id, undo)
             : await planner.deleteTask(snapshot.id);
           if (saved) {
+            setSavedId(null);
             append("Đã hoàn tác.");
             notify?.("Đã hoàn tác.");
           }
@@ -245,6 +300,7 @@ export default function Chat({ tasks, projects = [], selectedDate, today, refres
     setInput("");
     setError("");
     setUndo(null);
+    setSavedId(null);
     setBusy("Đang xem lịch…");
     append(content, "user");
     const controller = new AbortController();
@@ -263,6 +319,7 @@ export default function Chat({ tasks, projects = [], selectedDate, today, refres
       });
       if (controller.signal.aborted) return;
       if (reply.needsClarification) return append(reply.reply);
+      if (reply.project?.kind === "create" && reply.applyImmediately) return await saveProject(reply.project);
       if (reply.project) return await previewProject(reply.project);
       const rows = [
         ...(reply.tasks || []).map((patch) => ({ patch, selected: true })),
@@ -274,8 +331,9 @@ export default function Chat({ tasks, projects = [], selectedDate, today, refres
         }),
       ];
       if (!rows.length) return append(reply.reply);
-      if (rows.length === 1 && reply.applyImmediately) return await apply(rows);
-      setPreview({ kind: "tasks", rows, reply: reply.reply });
+      const newProjects = reply.newProjects || [];
+      if (rows.length === 1 && reply.applyImmediately) return await apply(rows, newProjects);
+      setPreview({ kind: "tasks", rows, newProjects, reply: reply.reply });
     } catch (e) {
       if (!controller.signal.aborted) {
         setError(e.message);
@@ -303,6 +361,11 @@ export default function Chat({ tasks, projects = [], selectedDate, today, refres
             {preview.kind === "tasks" ? (
               <>
                 <span>{preview.reply}</span>
+                {preview.newProjects
+                  ?.filter((name) => selected.some((row) => row.patch.project?.includes(name)))
+                  .map((name) => (
+                    <small key={name}>Tạo dự án “{name}” và gắn vào việc đã chọn</small>
+                  ))}
                 {preview.rows.map((row, index) => (
                   <Change
                     key={index}
@@ -351,7 +414,18 @@ export default function Chat({ tasks, projects = [], selectedDate, today, refres
                     stats.average.toLocaleString("vi-VN", { maximumFractionDigits: 1 })}
               </span>
             </div>
-            {!messages.length && (
+            {planner.isDemo && (
+              <div className={css.prompts}>
+                <small>Demo dùng lệnh mẫu, chưa kết nối Claude. Chọn một lệnh để sửa rồi gửi.</small>
+                <button onClick={() => setInput("Thêm việc Làm poster, dự án Sao Mai")}>
+                  <ListChecks size={18} /> Thêm việc kèm dự án
+                </button>
+                <button onClick={() => setInput("Gắn Gửi storyboard cho khách vào dự án Sao Mai")}>
+                  <Folders size={18} /> Gắn dự án vào việc có sẵn
+                </button>
+              </div>
+            )}
+            {!planner.isDemo && !messages.length && (
               <div className={css.prompts}>
                 <button onClick={() => send("Hôm nay nên làm gì trước? Chỉ gợi ý, không đổi lịch.")}>
                   <ListChecks size={18} /> Nên làm gì trước?
@@ -377,11 +451,18 @@ export default function Chat({ tasks, projects = [], selectedDate, today, refres
                 </div>
               ))}
             </div>
-            {undo && (
-              <button disabled={!!busy} onClick={undo}>
-                <RotateCcw size={15} /> Hoàn tác
-              </button>
-            )}
+            <div className={css.result}>
+              {savedTask && (
+                <button disabled={!!busy} onClick={() => onOpenTask(savedTask, true)}>
+                  <NotebookPen size={15} /> Xem chi tiết
+                </button>
+              )}
+              {undo && (
+                <button disabled={!!busy} onClick={undo}>
+                  <RotateCcw size={15} /> Hoàn tác
+                </button>
+              )}
+            </div>
           </>
         )}
         <PlannerSyncNotice />
@@ -410,7 +491,7 @@ export default function Chat({ tasks, projects = [], selectedDate, today, refres
           <button
             className={css.primary}
             disabled={!!busy || (preview.rows && !selected.length)}
-            onClick={() => (preview.rows ? apply(selected) : saveProject())}
+            onClick={() => (preview.rows ? apply(selected, preview.newProjects) : saveProject())}
           >
             {preview.rows ? "Áp dụng (" + selected.length + ")" : preview.resume ? "Tiếp tục" : "Xác nhận"}
           </button>

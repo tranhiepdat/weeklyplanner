@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Trash2, Pin, Plus, ArrowRight, ArrowLeft } from "lucide-react";
+import { Check, Trash2, Pin, Plus, ArrowRight, ArrowLeft } from "lucide-react";
 import { TASK_TYPES, PRIORITIES, SESSIONS, TYPES, LABELS, typeIndex, advance, flags } from "../lib/catalog";
 import { requestJson } from "../lib/planner-store";
 import { usePlanner } from "./PlannerProvider";
@@ -50,7 +50,7 @@ export function Editor({ task, date, session, close, projects, refreshProjects, 
   const changed = (k, v) => set((prev) => ({ ...prev, [k]: v }));
   const missing = task && p.serverLoaded && !p.tasks.some((t) => t.id === task.id);
   const { urgent, important, pinned } = flags(draft);
-  const projectChoices = [...new Set([...projects, ...draft.project])];
+  const projectChoices = [...new Set([...draft.project, ...projects])];
   async function createProject() {
     if (!project?.trim() || busy) return;
     wait(true);
@@ -221,7 +221,7 @@ export function Editor({ task, date, session, close, projects, refreshProjects, 
             })}
           </div>
           <h3>Dự án</h3>
-          <div className="choices">
+          <div className="choices project-choices" role="group" aria-label="Dự án">
             {projectChoices.map((v) => (
               <button
                 type="button"
@@ -229,6 +229,7 @@ export function Editor({ task, date, session, close, projects, refreshProjects, 
                 aria-pressed={draft.project.includes(v)}
                 onClick={() => changed("project", toggle(draft.project, v))}
               >
+                {draft.project.includes(v) && <Check size={14} strokeWidth={3} aria-hidden="true" />}
                 {v}
               </button>
             ))}

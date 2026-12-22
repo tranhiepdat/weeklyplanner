@@ -73,23 +73,26 @@ export function Board({
 
   useLayoutEffect(() => {
     const positions = new Map();
+    const moves = [];
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     root.current.querySelectorAll("[data-row]").forEach((el) => {
-      const rect = el.getBoundingClientRect();
-      const now = rect.top + window.scrollY;
+      // offsetTop ignores transforms that may still be in flight when
+      // Notion acknowledges the change or the user moves another task.
+      const now = el.offsetTop;
       const previous = lastPositions.current.get(el.dataset.row);
       positions.set(el.dataset.row, now);
       if (!reduce && !drag.current && previous != null && Math.abs(previous - now) > 1)
-        el.animate(
-          [
-            { transform: "translateY(" + Math.max(-150, Math.min(150, previous - now)) + "px)" },
-            { transform: "translateY(0)" },
-          ],
-          { duration: 300, easing: "cubic-bezier(.2,.8,.25,1)" },
-        );
+        moves.push({ el, distance: Math.max(-150, Math.min(150, previous - now)) });
     });
+    // Batch layout reads above before starting the first animation.
+    for (const { el, distance } of moves) {
+      el.animate([{ transform: "translateY(" + distance + "px)" }, { transform: "translateY(0)" }], {
+        duration: 300,
+        easing: "cubic-bezier(.2,.8,.25,1)",
+      });
+    }
     lastPositions.current = positions;
-  }, [items, mode, collapsed]);
+  }, [layout, mode, collapsed]);
 
   function drop(task, key, index) {
     const state = latest.current;
@@ -239,7 +242,7 @@ export function Board({
       window.removeEventListener("blur", blur);
     };
   }, []);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (drag.current) finish();
   }, [mode, layout]);
 

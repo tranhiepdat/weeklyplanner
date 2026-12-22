@@ -44,3 +44,19 @@ test("a demo project rename cannot absorb new tasks after confirmation", async (
   const { tasks } = await demo("/api/tasks", "GET");
   assert.deepEqual(tasks.find((t) => t.name === "Ảnh").project, ["Mưa", "KUN"]);
 });
+
+test("demo uses the same client proposals for Parttime and project changes, without calling a model", async () => {
+  const demo = createDemo(day);
+  const send = (content) => demo("/api/chat", "POST", { messages: [{ role: "user", content }] });
+  const create = await send("Thêm việc Làm poster cho cậu Tuân, dự án Sao Mai");
+  assert.equal(create.applyImmediately, true);
+  assert.deepEqual(create.newProjects, ["Sao Mai"]);
+  assert.equal(create.tasks[0].taskType, TASK_TYPES[1]);
+  const attach = await send("Gắn Gửi storyboard cho khách vào dự án Sao Mai");
+  assert.equal(attach.applyImmediately, true);
+  assert.deepEqual(attach.edits[0].patch.project, ["Mây", "Sao Mai"]);
+  const standalone = await send("Tạo dự án Sao Mai");
+  assert.equal(standalone.applyImmediately, true);
+  assert.deepEqual(standalone.project, { kind: "create", name: "Sao Mai" });
+  assert.equal((await demo("/api/projects", "GET")).projects.includes("Sao Mai"), false);
+});

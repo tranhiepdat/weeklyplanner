@@ -136,25 +136,37 @@ test("pointer reordering, cancel, cross-session drop and category retention", as
   expect(errors).toEqual([]);
 });
 
-test("touch drag keeps a single evening list anchored when empty sessions appear", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  const { writes } = await setup(
-    page,
-    initial().map((t) => ({ ...t, session: "🌙 Tối" })),
-  );
-  await page.getByLabel("Sắp xếp", { exact: true }).selectOption("session");
-  const session = await page.context().newCDPSession(page);
-  const touch = async (type, x, y) =>
-    session.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y }] });
-  const r = await row(page, 0).locator(".grip").boundingBox();
-  await touch("touchStart", r.x + 10, r.y + 20);
-  await touch("touchMove", r.x + 10, r.y + 30);
-  await expect(page.locator(".flying")).toBeVisible();
-  await touch("touchEnd");
-  expect(writes).toHaveLength(0);
-  await touch("touchStart", r.x + 10, r.y + 20);
-  await touch("touchMove", r.x + 10, r.y + 110);
-  await touch("touchEnd");
-  await expect(active(page).first()).toHaveText("Chốt TVC");
-  await expect.poll(() => writes[0]?.sessions).toEqual([]);
+test.describe("touch gestures", () => {
+  test.use({ hasTouch: true, isMobile: true });
+  test("touch drag keeps a single evening list anchored when empty sessions appear", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    const { writes } = await setup(
+      page,
+      initial().map((t) => ({ ...t, session: "🌙 Tối" })),
+    );
+    await page.getByLabel("Sắp xếp", { exact: true }).selectOption("session");
+    const session = await page.context().newCDPSession(page);
+    const touch = async (type, x, y) =>
+      session.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y }] });
+    // Switching to manual order moves the first card from last to first.
+    // Use the final coordinates, including on fast CI runners.
+    const handle = row(page, 0).locator(".grip");
+    await page.evaluate(() => document.fonts.ready);
+    await row(page, 0).evaluate(async (el) => {
+      await Promise.allSettled(el.getAnimations().map((a) => a.finished));
+    });
+    await handle.click({ trial: true });
+    const r = await handle.boundingBox();
+    await touch("touchStart", r.x + 10, r.y + 20);
+    await touch("touchMove", r.x + 10, r.y + 45);
+    await expect(page.locator(".flying")).toBeVisible();
+    await touch("touchEnd");
+    await expect(page.locator(".flying")).toHaveCount(0);
+    expect(writes).toHaveLength(0);
+    await touch("touchStart", r.x + 10, r.y + 20);
+    await touch("touchMove", r.x + 10, r.y + 110);
+    await touch("touchEnd");
+    await expect(active(page).first()).toHaveText("Chốt TVC");
+    await expect.poll(() => writes[0]?.sessions).toEqual([]);
+  });
 });

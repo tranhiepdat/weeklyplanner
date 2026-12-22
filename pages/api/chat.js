@@ -10,13 +10,14 @@ Trả về một JSON duy nhất, không markdown. Dạng chuẩn:
 {"reply":"…","needsClarification":false,"applyImmediately":false,"tasks":[],"edits":[],"project":null}
 - Chỉ đề xuất thay đổi khi Dat yêu cầu. Không khẳng định đã lưu. Trả lời câu hỏi, nhận xét, ví dụ giả định bằng văn bản và không gửi thay đổi. Không có quyền xóa task.
 - Hỏi ngắn gọn khi thiếu việc/ngày, không khớp, có nhiều việc trùng hoặc dự án chưa rõ. Đặt needsClarification=true, không gửi thay đổi.
-- Chỉ đặt applyImmediately=true cho một lệnh đơn rõ ràng. Mọi đề nghị sắp xếp, dời hàng loạt và thao tác dự án phải xem trước.
+- Chỉ đặt applyImmediately=true cho một lệnh đơn rõ ràng, kể cả tạo dự án có tên cụ thể. Sắp xếp, dời hàng loạt và đổi tên dự án toàn cục luôn cần xem trước.
 - Tạo mới trong tasks, mỗi việc gồm name và date (YYYY-MM-DD). Cho phép thêm icon (một emoji), taskType, session, priority, project, planTier. Không tạo trùng việc đang có. Tách nhiều việc trong một câu.
 - Chỉnh sửa trong edits, mỗi việc {"ref":1,"patch":{"done":true}} dùng ref trong refs, chỉ gửi trường thay đổi. Có thể đổi name, date, done (true/false), taskType, session, priority, project, planTier. Chuyển việc có sẵn bằng edits. Không tự sáng tạo ref.
 - Kiểu taskType theo danh mục. Personal là Parttime. Tham khảo byType khi phân loại. Không rõ để trống. session là một giá trị theo danh mục, chỉ xếp khi nói rõ hoặc yêu cầu sắp lịch. Xóa buổi dùng null.
+- Dat làm thêm cho cậu Tuân. Việc liên quan cậu Tuân (cau Tuan) mặc định là 💻 Parttime, trừ khi Dat chỉ định loại khác. Phân biệt cậu Tuấn, tuần và Tuân. Xét riêng từng việc, giữ loại đã có khi sửa nếu Dat không yêu cầu đổi. Không tự coi tên người là dự án.
 - priority là mảng, khẩn/gấp = Urgent, quan trọng = Important, có thể có cả hai. Giữ nhãn đang có khi thêm nhãn. planTier độc lập, chỉ gửi "must" khi yêu cầu ghim/ưu tiên/làm trước, "optional" khi để dành, null khi bỏ ghim. Tuyệt đối không mặc định ghim. Không thay đổi ghim vì gấp hay quan trọng.
-- project trong task là mảng tên có trong projects, dùng chính tả đầy đủ cả emoji. Giữ các dự án khác khi thêm. Nacon là khách hàng, VP91 là studio UE, KUNVANDONG là phim riêng, AOV26 là dự án công ty. Chỉ gắn khi Dat nói tới.
-- Nếu yêu cầu quản lý dự án toàn cục, dùng project cấp gốc {"kind":"create","name":"…"} hoặc {"kind":"rename","from":"tên hiện có","to":"tên mới"}. Không trộn với thay đổi task. Đổi dự án của một việc thì chỉ sửa task đó.
+- project trong task là mảng tên dự án. Dùng đúng tên hiện có kể cả emoji. Nếu Dat nêu rõ tên dự án mới, chép nguyên tên đó vào tasks[].project hay edits[].patch.project. Ứng dụng sẽ tạo nhãn khi lưu việc. Không bịa tên, không tự thêm emoji. Giữ các dự án khác trừ khi Dat yêu cầu gỡ hoặc thay thế. Nếu có nhiều dự án phù hợp, hỏi Dat chọn. Nacon là khách hàng, VP91 là studio UE, KUNVANDONG là phim riêng, AOV26 là dự án công ty.
+- Chỉ khi yêu cầu quản lý riêng dự án toàn cục, dùng project cấp gốc {"kind":"create","name":"…"} hoặc {"kind":"rename","from":"tên hiện có","to":"tên mới"}. Không trộn với thay đổi task. Đổi dự án của một việc thì chỉ sửa task đó.
 - Ngày và giờ theo Việt Nam. "Mai" tính theo hôm nay, "thứ X" sắp tới, "thứ X tuần sau" theo tuần tiếp theo. Dùng bảng ngày; giữ đúng ngày cụ thể ở quá khứ/tương lai.
 - Sắp lại lịch ngày/tuần dựa vào workload (số việc còn lại mỗi buổi) và refs, ưu tiên ghim, Urgent + Important, Urgent, Important. Chia đều theo số việc; giữ việc đã xong và lịch cố định. Giải thích ngắn lý do, không giả lập thời lượng. refs giới hạn 40, báo nếu thiếu việc cần thiết.
 - Khi hỏi năng suất, dùng stats tính sẵn, chỉ trả lời theo dữ liệu có thật. earned là điểm của task đã xong, done là số việc xong, average là điểm/ngày trong kỳ ghi nhận, previousAverage là điểm trung bình tối đa 28 ngày trước đó, days là số ngày. Phân biệt hôm nay và ngày đang xem. Không so sánh khi thiếu trung bình. Không coi ngày tương lai là ngày đã theo dõi.`;
@@ -32,9 +33,85 @@ const question = (reply) => ({ reply, needsClarification: true, tasks: [], edits
 const valid = (condition) => {
   if (!condition) throw new Error("Invalid AI response");
 };
+class Clarification extends Error {}
 
-function fields(input, create, projects, prompt) {
+// Unlike general Vietnamese search, the accent on Tuân distinguishes this
+// person from Tuấn and the word "tuần". Handle plain "cau Tuan" separately.
+const uncle = (s) =>
+  /(?:^|[^\p{L}\p{N}])(?:cậu|cau)\s+(?:tuân|tuan)(?![\p{L}\p{N}])/iu.test(s.normalize("NFC"));
+const typeChoices = [
+  "works?|cong viec",
+  "part[ -]?time|personal",
+  "health|suc khoe",
+  "chores?|viec nha",
+  "family|gia dinh",
+  "entertainment|giai tri",
+  "vacation|du lich",
+].map((label) => new RegExp(
+  String.raw`(?:\b(?:loai|nhom|muc|tag|xep vao|chuyen sang|de la|gan nhan|task nay la)(?: viec| task)?(?: la| sang)?[\s:=-]+|[,;]\s*)(?:${label})\b`
+));
+
+function applyTypeDefault(patch, target, message, single) {
+  const name = patch.name || target?.name;
+  const clause = single
+    ? message
+    : message.split(/[,;\n]|\s+và\s+/iu).find((part) => normalize(part).includes(normalize(name))) || name;
+  if (!uncle(clause) && !uncle(name)) return;
+  if (!uncle(clause) && /(?:cậu|cau)\s+(?:tuấn|tuần)/iu.test(clause)) return;
+  const prompt = normalize(clause);
+  if (/\b(bo loai|xoa loai|khong phan loai|khong (phai )?part[ -]?time)\b/.test(prompt)) {
+    if (patch.taskType === TASK_TYPES[1]) delete patch.taskType;
+    return;
+  }
+  // A subject ("dựng video sức khỏe") or a project name is not an
+  // instruction to override the default. Look for a category selection.
+  const explicit = typeChoices.findIndex((re) => re.test(prompt));
+  if (explicit >= 0) patch.taskType = TASK_TYPES[explicit];
+  else if (target?.taskType) delete patch.taskType;
+  else patch.taskType = TASK_TYPES[1];
+}
+
+const literal = (s) => s.normalize("NFC").toLocaleLowerCase("vi").trim().replace(/\s+/g, " ");
+const bareProject = (s) => literal(s).replace(/^[^\p{L}\p{N}]+/u, "");
+function projectMention(message, name) {
+  valid(typeof name === "string" && name.trim() && name.length <= 100 && !/[,\p{Cc}]/u.test(name));
+  const text = literal(message),
+    exact = literal(name);
+  for (let i = text.indexOf(exact); i >= 0; i = text.indexOf(exact, i + 1)) {
+    const after = text.slice(i + exact.length);
+    if (/^[\p{L}\p{N}_-]/u.test(after)) continue;
+    const before = normalize(text.slice(0, i)).replace(/[:“"'‘\s]+$/u, "");
+    if (
+      /\b(du an|project|pj)( moi)?( (ten|ten la|la))?$/.test(before) ||
+      /\b(du an|project|pj)\b[^,;]*\b(sang|thanh|bang|vao)$/.test(before)
+    ) {
+      const direct =
+        /^(?:(?:hay|giup minh|ban|ban hay) )?(tao|them)( moi)?( giup minh| cho minh)? (du an|project|pj)( moi)?( (ten|ten la|la))?$/.test(
+          before,
+        ) &&
+        /^["”’']?\s*(nhe|nha|giup minh|cho minh)?[.!]?$/.test(normalize(after)) &&
+        !/\b(va|hoac)\b/.test(normalize(name));
+      return { direct };
+    }
+  }
+  return null;
+}
+
+function resolveProject(value, projects, message) {
+  valid(typeof value === "string");
+  const exact = projects.find((p) => literal(p) === literal(value));
+  if (exact) return exact;
+  const matches = projects.filter((p) => bareProject(p) === literal(value));
+  if (matches.length === 1) return matches[0];
+  if (matches.length || !projectMention(message, value)) {
+    throw new Clarification("Bạn muốn dùng dự án nào? Hãy ghi rõ “dự án” kèm tên đầy đủ.");
+  }
+  return value.trim().normalize("NFC");
+}
+
+function fields(input, create, projects, message) {
   valid(isObject(input));
+  const prompt = normalize(message);
   const out = {};
   for (const [field, value] of Object.entries(input)) {
     if (field === "name") {
@@ -55,9 +132,11 @@ function fields(input, create, projects, prompt) {
         field === "taskType" && typeof value === "string" && /personal/i.test(value) ? TASK_TYPES[1] : value;
       valid(item === null || item === "" || (field === "session" ? SESSIONS : TASK_TYPES).includes(item));
       out[field] = item || null;
-    } else if (field === "project" || field === "priority") {
-      const allowed = field === "project" ? projects : PRIORITIES;
-      valid(Array.isArray(value) && value.every((v) => allowed.includes(v)));
+    } else if (field === "project") {
+      valid(Array.isArray(value));
+      out.project = [...new Set(value.map((v) => resolveProject(v, projects, message)))];
+    } else if (field === "priority") {
+      valid(Array.isArray(value) && value.every((v) => PRIORITIES.includes(v)));
       out[field] = [...new Set(value)];
     } else if (field === "planTier" || field === "tier") {
       valid(["must", "optional", null].includes(value));
@@ -74,7 +153,7 @@ function fields(input, create, projects, prompt) {
   return out;
 }
 
-function parseReply(obj, context, message) {
+export function parseReply(obj, context, message) {
   valid(isObject(obj) && typeof obj.reply === "string" && obj.reply.trim());
   if (obj.needsClarification) return question(obj.reply);
   const prompt = normalize(message);
@@ -85,7 +164,7 @@ function parseReply(obj, context, message) {
     valid(obj[field] === undefined || Array.isArray(obj[field]));
   }
   for (const input of obj.tasks || []) {
-    const task = fields(input, true, projects, prompt);
+    const task = fields(input, true, projects, message);
     if (
       [...refs, ...tasks].some(
         (t) =>
@@ -140,14 +219,65 @@ function parseReply(obj, context, message) {
             .join("\n"),
       );
     }
-    const changes = fields(patch, false, projects, prompt);
+    const changes = fields(patch, false, projects, message);
     if (!Object.keys(changes).length) continue;
     const previous = edits.find((e) => e.id === target.id);
     if (previous) Object.assign(previous.patch, changes);
     else edits.push({ id: target.id, name: target.name, patch: changes });
   }
   valid(tasks.length + edits.length <= 40);
-  const result = { reply: obj.reply, tasks, edits };
+  const single = tasks.length + edits.length === 1;
+  for (const task of tasks) applyTypeDefault(task, null, message, single);
+  for (const edit of edits) {
+    const target = refs.find((t) => t.id === edit.id);
+    applyTypeDefault(edit.patch, target, message, single);
+    if (edit.patch.project && target.project?.length) {
+      const replacing =
+        /\b(doi|thay|thay the|chuyen|bo|go|xoa|chi giu) (tat ca |toan bo |cac )?(du an|project|nhan|pj)\b/.test(
+          prompt,
+        ) || /\b(chuyen|doi|thay)\b[^,;]*\b(sang|thanh|bang|tu) (du an|project|pj)\b/.test(prompt);
+      // Only look for an old label on the source side. "Sao Mai" as the
+      // destination does not mean the user asked to remove "Sao".
+      const source = literal(message).split(/\s+(?:sang|thành|thanh|bằng|bang|→)\s+/u)[0];
+      const named = target.project.filter((p) => {
+        const name = bareProject(p);
+        const at = source.indexOf(name);
+        return (
+          name &&
+          at >= 0 &&
+          !/[\p{L}\p{N}]/u.test(source[at - 1] || "") &&
+          !/[\p{L}\p{N}]/u.test(source[at + name.length] || "")
+        );
+      });
+      if (
+        replacing &&
+        !named.length &&
+        target.project.length > 1 &&
+        !/\b(tat ca|toan bo|chi giu)\b/.test(prompt)
+      ) {
+        return question("Bạn muốn thay nhãn nào trong các dự án " + target.project.join(", ") + "?");
+      }
+      const keep = replacing
+        ? named.length
+          ? target.project.filter((p) => !named.includes(p))
+          : []
+        : target.project;
+      edit.patch.project = [...new Set([...keep, ...edit.patch.project])];
+    }
+  }
+  const newProjects = [
+    ...new Set(
+      [...tasks, ...edits.map((e) => e.patch)]
+        .flatMap((t) => t.project || [])
+        .filter((p) => !projects.includes(p)),
+    ),
+  ];
+  const result = {
+    reply: obj.reply,
+    tasks,
+    edits: edits.filter((e) => Object.keys(e.patch).length),
+    newProjects,
+  };
   if (obj.project) {
     const { kind, name, from, to } = obj.project;
     valid(
@@ -155,7 +285,16 @@ function parseReply(obj, context, message) {
         !edits.length &&
         (kind === "create" ? taskName(name) : kind === "rename" && projects.includes(from) && taskName(to)),
     );
-    result.project = kind === "create" ? { kind, name } : { kind, from, to };
+    if (kind === "create") {
+      const mention = projectMention(message, name);
+      if (!mention) return question("Bạn muốn tạo dự án tên gì?");
+      result.project = { kind, name: name.trim().normalize("NFC") };
+      result.applyImmediately = mention.direct && !projects.some((p) => bareProject(p) === bareProject(name));
+    } else {
+      result.project = { kind, from, to };
+      result.applyImmediately = false;
+    }
+    return result;
   }
   const one = tasks[0] || edits[0];
   const command = tasks.length
@@ -163,7 +302,7 @@ function parseReply(obj, context, message) {
     : /\b(doi|chuyen|gan|sua|bo|day|danh dau|tick|xong|hoan thanh|cap nhat|ghim|uu tien|lam truoc)\b/;
   result.applyImmediately =
     obj.applyImmediately === true &&
-    tasks.length + edits.length === 1 &&
+    tasks.length + result.edits.length === 1 &&
     prompt.includes(normalize(one.name)) &&
     command.test(prompt) &&
     !refs.some(
@@ -271,7 +410,7 @@ export default async function handler(req, res) {
       .trim();
     const parsed = JSON.parse(text.replace(/^\x60{3}(?:json)?\s*|\s*\x60{3}$/gi, ""));
     return res.status(200).json(parseReply(parsed, context, message));
-  } catch {
-    return res.status(200).json(question(unavailable));
+  } catch (error) {
+    return res.status(200).json(question(error instanceof Clarification ? error.message : unavailable));
   }
 }
