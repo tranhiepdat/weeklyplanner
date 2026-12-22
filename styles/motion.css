@@ -67,18 +67,15 @@
 }
 
 /* Smooth in-place changes. Keep hit areas fixed on hover and avoid a layout
-   shift when the release animation hands back to the selected state. */
+   shift when the release animation hands back to the selected state.
+   Switch text and surface colors together to preserve contrast on a theme change. */
 @media (prefers-reduced-motion: no-preference) {
   button:not(.grip, [data-active]),
   .sort {
     transition:
-      background-color 0.16s,
-      color 0.16s,
       box-shadow 0.17s,
-      border-color 0.16s,
       border-radius 0.19s var(--ease),
-      scale 0.16s var(--ease),
-      outline-color 0.15s;
+      scale 0.16s var(--ease);
   }
   html[data-skin] button:enabled:active:not(.grip, .checkbox, .task-content, [data-active]) {
     scale: 0.982;
@@ -118,12 +115,7 @@
     transition: transform 0.22s var(--ease);
   }
   .task {
-    transition:
-      border-color 0.18s,
-      box-shadow 0.18s,
-      background-color 0.22s,
-      outline-color 0.18s,
-      opacity 0.14s;
+    transition: opacity 0.14s;
   }
   .done-toggle > svg:last-child {
     transition: transform 0.16s var(--ease);
