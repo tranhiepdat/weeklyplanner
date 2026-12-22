@@ -9,7 +9,7 @@ import {
   Star,
   TrendingUp,
 } from "lucide-react";
-import { categories, compareDay, periodStats, shiftPeriod } from "../lib/analytics.js";
+import { categories, periodStats, shiftPeriod } from "../lib/analytics.js";
 import styles from "./Stats.module.css";
 
 const PERIODS = { week: "Tuần", month: "Tháng", year: "Năm" };
@@ -143,7 +143,8 @@ function Chart({ stats, metric, period, selectedDate, onChoose }) {
                   {showStar && (
                     <Star
                       size={11}
-                      fill="currentColor"
+                      fill="#ffdd59"
+                      stroke="#995514"
                       strokeWidth={2.5}
                       className={value / max < 0.16 ? styles.marker : undefined}
                     />
@@ -164,7 +165,7 @@ function Chart({ stats, metric, period, selectedDate, onChoose }) {
       </div>
       <div className={styles.caption}>
         <strong>{label(active)}</strong>
-        {metric === "score" && average != null && values[active] > average && (
+        {metric === "score" && (buckets[active].starred || values[active] > average) && (
           <span>{buckets[active].starred ? "Đạt sao" : "Trên trung bình"}</span>
         )}
       </div>
@@ -179,7 +180,7 @@ export default function Stats({ tasks, moods, today, selectedDate, onDate }) {
     () => periodStats(tasks, selectedDate, period, today, moods),
     [tasks, selectedDate, period, today, moods],
   );
-  const comparison = useMemo(() => compareDay(tasks, selectedDate), [tasks, selectedDate]);
+  const { comparison, todayAward } = stats;
   const value = metric === "score" ? stats.earned : metric === "done" ? stats.done || null : stats.mood;
   const unit = metric === "score" ? "điểm" : metric === "done" ? "việc" : "/ 5";
   function navigate(delta) {
@@ -217,6 +218,12 @@ export default function Stats({ tasks, moods, today, selectedDate, onDate }) {
       <div className={styles.summary} aria-live="polite">
         <div>
           <strong>{number(value)}</strong> {unit}
+          {metric === "score" && todayAward != null && (
+            <div className={styles.todayAward}>
+              <Star size={17} fill="#ffcf33" stroke="#995514" role="img" aria-label="Đạt sao" />
+              Hôm nay · {number(todayAward)} điểm
+            </div>
+          )}
         </div>
         {metric === "score" && (
           <span>
@@ -289,8 +296,16 @@ export default function Stats({ tasks, moods, today, selectedDate, onDate }) {
             bình mỗi ngày trong tháng.
           </p>
           <p>
-            Cột đậm hơn khi điểm vượt trung bình kỳ đang xem. Để nhận sao, điểm phải đạt ít nhất 150% mức
-            trung bình đó và cao hơn ít nhất 20 điểm. Khi xem năm, cả hai mốc đều tính theo điểm/ngày.
+            Cột đậm hơn khi điểm vượt trung bình kỳ đang xem. Sao vàng so với trung bình tối đa 28 ngày trước
+            đó. Ngày đầu tiên dùng tuần đầu khi đã có thêm một ngày ghi nhận.
+          </p>
+          <p>
+            Bạn nhận sao khi đạt ít nhất 150% mức trung bình hoặc đạt từ 300 điểm, đồng thời cao hơn trung
+            bình ít nhất 20 điểm. Vượt trung bình từ 50 điểm cũng nhận sao.
+          </p>
+          <p>
+            Ở biểu đồ năm, sao trên cột so sánh điểm mỗi ngày của tháng với trung bình mỗi ngày của năm. Sao
+            cạnh điểm hôm nay vẫn tính riêng cho hôm nay.
           </p>
         </details>
       </div>

@@ -1,0 +1,106 @@
+/* All five actions remain reachable one-handed, including on narrow devices
+   with a home indicator. Keep the same DOM order for keyboard navigation. */
+@media (max-width: 959px) {
+  .top nav {
+    z-index: 450;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    align-items: end;
+    gap: clamp(1px, 0.8vw, 5px);
+    padding: 5px max(5px, env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom))
+      max(5px, env(safe-area-inset-left));
+    box-shadow: 0 -4px 20px #170e2411;
+  }
+  .top nav button {
+    display: flex;
+    min-width: 0;
+    min-height: 54px;
+    width: 100%;
+    justify-content: flex-end;
+    gap: 5px;
+    margin: 0;
+    line-height: 1.25;
+    padding: 4px 0 6px;
+    align-items: center;
+    font-size: clamp(0.625rem, 2.87vw, 0.8rem);
+    letter-spacing: -0.015em;
+    white-space: nowrap;
+    -webkit-touch-callout: none;
+  }
+  .top nav button:not(.dock-tool) > svg {
+    width: 21px;
+    height: 21px;
+    margin-bottom: 1px;
+  }
+  .top nav .dock-tool {
+    gap: 2px;
+    color: var(--ink);
+    font-weight: 900;
+  }
+  .top nav .ask {
+    color: var(--accent);
+  }
+  .top .tools .plain {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .assistant-sticker,
+  .palette-sticker {
+    position: relative;
+    display: block;
+    overflow: visible;
+    width: 31px;
+    height: 31px;
+    filter: drop-shadow(0 1px 0 white) drop-shadow(0 1px 1px #3219403b);
+  }
+  .assistant-sticker img {
+    position: absolute;
+    width: 39px;
+    height: 39px;
+    bottom: -2px;
+    left: -4px;
+  }
+  .assistant-sticker svg {
+    position: absolute;
+    right: -10px;
+    top: -6px;
+    color: var(--accent);
+    stroke: var(--paper);
+    stroke-width: 1px;
+  }
+  .top nav .dock-tool:active {
+    background: var(--soft);
+  }
+  .toast {
+    bottom: calc(79px + env(safe-area-inset-bottom));
+  }
+  .top .top-inner {
+    padding-top: env(safe-area-inset-top);
+    height: calc(57px + env(safe-area-inset-top));
+  }
+  .top .brand {
+    flex: none;
+    gap: 7px;
+  }
+  .top nav .palette-sticker {
+    rotate: -11deg;
+  }
+  .modal {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+@media (max-width: 959px) and (prefers-reduced-motion: no-preference) {
+  .assistant-sticker img {
+    transform-origin: 50% 80%;
+    animation: var(--float) 4.8s ease-in-out infinite;
+  }
+  .assistant-sticker svg {
+    animation: sparkle 3.5s ease-in-out infinite;
+  }
+  .palette-sticker {
+    animation: var(--float) 5.7s -2.2s ease-in-out infinite;
+  }
+  .top nav .dock-tool:active :is(img, .palette-sticker) {
+    scale: 0.84;
+  }
+}

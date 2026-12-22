@@ -1,0 +1,519 @@
+/* The illustrated themes use full-width paintings. Their text wash is part of
+   the frame, so it expands with long verses without cropping the copy. */
+html[data-skin]:not([data-skin="cozy"], [data-skin="cutie"]) {
+  --body: "Manrope Variable", sans-serif;
+
+  --veil: linear-gradient(
+    90deg,
+    var(--wash) 0%,
+    color-mix(in srgb, var(--wash) 91%, transparent) 37%,
+    color-mix(in srgb, var(--wash) 75%, transparent) 47%,
+    transparent 63%
+  );
+}
+html[data-skin]:not([data-skin="cozy"], [data-skin="cutie"]) body {
+  font-family: var(--body);
+  font-weight: 600;
+}
+.illustrated .scenery {
+  width: 100%;
+  max-width: none;
+  max-height: none;
+  inset: 0;
+  mask-image: none;
+}
+.illustrated .scenery img {
+  object-position: 56% 46%;
+}
+.illustrated .scenery::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--veil);
+}
+.illustrated .banner-inner {
+  width: 50%;
+}
+.illustrated .banner-inner:before {
+  display: none;
+}
+.illustrated .air i {
+  opacity: 0.75;
+  filter: none;
+}
+.illustrated .air i:first-child {
+  display: none;
+}
+.illustrated .twinkles {
+  display: none;
+}
+html:is([data-skin="cosmic"], [data-skin="lunar"], [data-skin="dark"]) .banner {
+  color: white;
+  border-color: var(--line);
+}
+html:is([data-skin="cosmic"], [data-skin="lunar"], [data-skin="dark"]) .banner :is(h1, .verse-line) {
+  color: inherit;
+  text-shadow: 0 1px 6px #12123155;
+}
+html:is([data-skin="cosmic"], [data-skin="lunar"], [data-skin="dark"]) .verse-line cite {
+  color: var(--star, #fff1a4);
+}
+html:is([data-skin="cosmic"], [data-skin="lunar"], [data-skin="dark"]) .banner .track {
+  background: #edf3ff39;
+}
+html:is([data-skin="light"], [data-skin="nature"], [data-skin="koi"], [data-skin="cosmic"]) {
+  --heading: "Lora Variable", Georgia, serif;
+}
+html[data-skin]:not([data-skin="cozy"], [data-skin="cutie"]) .session-title :is(h3, strong) {
+  font-family: var(--heading);
+}
+html:is([data-skin="light"], [data-skin="nature"], [data-skin="koi"], [data-skin="cosmic"])
+  .verse-line
+  .quote {
+  font-family: var(--heading);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.36;
+}
+html:is([data-skin="light"], [data-skin="nature"], [data-skin="koi"], [data-skin="cosmic"])
+  :is(h1, h2, h3, .brand, .session-title strong) {
+  font-weight: 600;
+  letter-spacing: -0.023em;
+}
+html:is([data-skin="light"], [data-skin="koi"], [data-skin="cosmic"])
+  :is(.task-title, .agenda .task .tags span, nav button, .soft-btn) {
+  font-weight: 700;
+}
+html:is([data-skin="light"], [data-skin="koi"], [data-skin="cosmic"]) .board-column {
+  --lane-line: color-mix(in srgb, var(--tone) 23%, var(--line));
+  --lane-bg: color-mix(in srgb, var(--tone) 2%, var(--paper));
+}
+html:is([data-skin="light"], [data-skin="koi"], [data-skin="cosmic"]) .board-column > .session-title {
+  background-color: color-mix(in srgb, var(--tone) 7%, var(--paper));
+  background-image: none;
+}
+html:is([data-skin="light"], [data-skin="koi"], [data-skin="cosmic"]) .board-column .task {
+  border-width: 1px;
+  box-shadow: none;
+}
+html:is([data-skin="light"], [data-skin="koi"], [data-skin="cosmic"]) .calendar .days b {
+  font-family: var(--heading);
+  font-weight: 600;
+}
+html:is([data-skin="light"], [data-skin="koi"], [data-skin="cosmic"]) .track i {
+  background-image: none;
+}
+.session-title svg.line-badge {
+  stroke: currentColor;
+  padding: 5px;
+  filter: none;
+}
+.mood button svg {
+  display: block;
+  margin: auto;
+  color: var(--leaf);
+}
+.mood button[aria-pressed="true"] svg {
+  color: var(--accent);
+}
+.task .pin-sticker.stamp svg {
+  background: var(--paper);
+  color: color-mix(in srgb, var(--ink), var(--type) 42%);
+  border: 1px solid var(--type);
+  padding: 5px;
+  filter: none;
+  border-radius: var(--check-shape);
+}
+html[data-skin]:not([data-skin="cozy"], [data-skin="cutie"])
+  .task:not([data-urgent])
+  .priority-sticker::before,
+.fx-burst[data-cue="pin"]:not([data-skin="cozy"], [data-skin="cutie"]) i {
+  background-image: url("/motifs/sigil.svg");
+}
+.theme-sample {
+  color-scheme: light;
+}
+.theme-sample[data-skin="cosmic"],
+.theme-sample[data-skin="lunar"] {
+  color-scheme: dark;
+}
+.theme-sample[data-skin="cozy"] {
+  --ink: #492c23;
+}
+.theme-sample > span {
+  font-family: "Nunito Variable", sans-serif;
+}
+
+/* Champagne filigree on a night sky. */
+[data-skin="cosmic"] {
+  color-scheme: dark;
+  --bg: #100e24;
+  --paper: #211e3b;
+  --ink: #f7f1ff;
+  --muted: #cdc2e2;
+  --accent: #ffda91;
+  --star: #ffdf9f;
+  --on-accent: #241c3c;
+  --leaf: #ecd5a4;
+  --soft: #373054;
+  --line: #584d73;
+  --banner: #191633;
+  --green: #ffd88c;
+  --second: #c792fb;
+  --tint: 15%;
+  --shadow: 0 8px 21px #06051d52, inset 0 0 0 1px #fff1;
+  --radius: 16px;
+  --lane-radius: 15px;
+  --lane-head: 14px 14px 0 0;
+  --lane-base: 0 0 14px 14px;
+  --control: 10px;
+  --tile: 10px;
+  --chip: 6px;
+  --check-shape: 50%;
+  --am: #ffd083;
+  --pm: #8edbff;
+  --eve: #cba1ff;
+  --finish: #8de3c4;
+  --motif: url("/motifs/cosmic.svg");
+  --ribbon: url("/ribbons/cosmic.svg");
+  --buddy: url("/buddies/cosmic.svg");
+  --hover-lift: -3px;
+  --hover-turn: -6deg;
+  --spring: cubic-bezier(0.17, 0.9, 0.18, 1.12);
+  --float: orbit-float;
+}
+html[data-skin="cosmic"] {
+  --wash: #120f29;
+}
+html[data-skin="cosmic"] body::before {
+  background:
+    radial-gradient(#fff9 0.6px, transparent 1px) 0 0/77px 119px,
+    linear-gradient(160deg, #0e0b23a6, #110b25e8),
+    url(/scenes/cosmic.webp) 13% 50% / cover;
+}
+html[data-skin="cosmic"] .top {
+  background: #17142bea;
+  border-bottom-color: #d8ad614f;
+}
+[data-skin="cosmic"] .brand,
+[data-skin="cosmic"] .cal-top svg:first-child {
+  color: var(--accent);
+}
+[data-skin="cosmic"] .board-column > .session-title {
+  color: var(--tone);
+  border-bottom: 1px solid var(--lane-line);
+}
+[data-skin="cosmic"] .board-column .session-title i {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--tone), transparent);
+}
+[data-skin="cosmic"] :is(.type-tag, .completed .points) {
+  color: var(--ink);
+}
+[data-skin="cosmic"] .page-clips {
+  top: -5px;
+  gap: 6px;
+}
+[data-skin="cosmic"] .page-clips i {
+  width: 10px;
+  height: 10px;
+  rotate: 45deg;
+  border-radius: 0;
+  box-shadow: none;
+  background: var(--accent);
+}
+[data-skin="cosmic"] .days [aria-pressed="true"] {
+  box-shadow: 0 0 20px #ffd68a40;
+}
+[data-skin="cosmic"] .air i {
+  filter: drop-shadow(0 0 5px #ffda94);
+}
+.fx-burst[data-skin="cosmic"]::before {
+  scale: 1 0.51;
+  rotate: -25deg;
+  box-shadow: 0 0 8px #ffdb82;
+  border-width: 1px;
+}
+.fx-burst[data-skin="cosmic"]::after {
+  display: block;
+  rotate: 47deg;
+  scale: 1 0.4;
+  border-color: var(--second);
+  border-width: 1px;
+}
+.fx-shift[data-skin="cosmic"]::before {
+  background: linear-gradient(140deg, transparent 31%, #c790f950, #ffdf9545, transparent 67%);
+}
+@keyframes orbit-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-3deg);
+  }
+  50% {
+    transform: translateY(-4px) rotate(9deg);
+  }
+}
+@keyframes stardust-out {
+  0%,
+  48% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  68% {
+    transform: translateY(-3px) scale(1.015);
+    box-shadow: 0 0 14px #ffd47d8c;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.89);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-skin="cosmic"] .task.finishing {
+    animation-name: stardust-out;
+  }
+  [data-skin="cosmic"] .air i {
+    animation: sparkle 4s ease-in-out infinite;
+  }
+  [data-skin="cosmic"] .air i:nth-child(even) {
+    animation-delay: -1.9s;
+  }
+}
+
+/* Race paddock and neon arcade. Reserve the display face for the brand
+   and numbers. Vietnamese labels use Manrope's full Vietnamese subset. */
+html:is([data-skin="dark"], [data-skin="lunar"]) {
+  --heading: var(--body);
+}
+html:is([data-skin="dark"], [data-skin="lunar"]) :is(.brand, .days b, .points, .bubble) {
+  font-family: "Oxanium Variable", var(--body);
+  font-weight: 800;
+}
+html:is([data-skin="dark"], [data-skin="lunar"]) .session-title :is(h3, strong) {
+  text-transform: uppercase;
+  font-size: clamp(0.9rem, 1.12vw, 1.23rem);
+  letter-spacing: 0.018em;
+}
+html:is([data-skin="dark"], [data-skin="lunar"]) .session-title svg.line-badge {
+  padding: 6px;
+}
+html[data-skin="dark"] {
+  --wash: #072574;
+  --accent: #1349d8;
+  --bg: #c9e7ff;
+  --line: #82abef;
+}
+html[data-skin="dark"] .brand {
+  color: #1045cb;
+}
+html[data-skin="dark"] .top {
+  border-bottom: 3px solid #1451ea;
+}
+html[data-skin="dark"] .banner {
+  --green: #41efff;
+  --second: #ff67bf;
+  border: 2px solid #fff;
+}
+html[data-skin="dark"] .banner .track {
+  height: 9px;
+  transform: skewX(-18deg);
+  border-radius: 1px;
+}
+html[data-skin="dark"] .primary {
+  box-shadow: 3px 3px #fa54b0;
+}
+html[data-skin="dark"] .top nav [aria-current] {
+  background: var(--accent);
+  color: white;
+}
+html[data-skin="dark"] .board-column > .session-title {
+  background-color: color-mix(in srgb, var(--tone) 32%, white);
+}
+html[data-skin="dark"] .line-badge {
+  background: var(--accent);
+  color: white;
+  border-radius: 2px 10px 2px 10px;
+}
+html[data-skin="lunar"] {
+  --wash: #100c29;
+  --star: #a9f7fa;
+  --bg: #0b0a1e;
+  --paper: #1c1936;
+  --soft: #342e50;
+  --line: #544276;
+}
+html[data-skin="lunar"] body::before {
+  background:
+    linear-gradient(#130f2b9e, #0b0822f0),
+    url(/scenes/lunar.webp) 60% 70% / cover;
+}
+[data-skin="lunar"] .brand {
+  color: var(--accent);
+  text-shadow: 2px 2px #8a38aa;
+}
+[data-skin="lunar"] .banner {
+  box-shadow: 3px 3px 0 #fa61c9;
+}
+[data-skin="lunar"] .top {
+  border-bottom: 2px solid #bc6aec;
+}
+[data-skin="lunar"] .line-badge {
+  filter: drop-shadow(0 0 5px currentColor);
+}
+[data-skin="lunar"] .board-column .task {
+  border-left: 3px solid var(--type);
+}
+[data-skin="lunar"] .agenda .column-art {
+  opacity: 0.8;
+}
+
+/* Pigments and paper. */
+html[data-skin="koi"] {
+  --wash: #fdf4df;
+  --ink: #173b3c;
+  --bg: #ece9d9;
+  --paper: #fffaf0;
+  --soft: #ece4ce;
+  --muted: #526461;
+  --line: #d4c5aa;
+  --accent: #b73b28;
+  --leaf: #305f5b;
+  --banner: #f7ead2;
+  --green: #326e65;
+  --second: #cc533b;
+  --shadow: 0 3px 10px #44281711;
+  --tile: 3px 9px;
+  --radius: 17px 3px;
+  --lane-radius: 17px 3px;
+  --lane-head: 16px 2px 0 0;
+  --control: 10px 2px;
+  --am: #d69144;
+  --pm: #398485;
+  --eve: #6a79a3;
+  --finish: #768e55;
+}
+html[data-skin="koi"] body::before {
+  background:
+    linear-gradient(#f9eed5de, #fffcf0ea),
+    url(/scenes/koi.webp) 60% center/cover;
+}
+html[data-skin="koi"] .page-clips {
+  display: none;
+}
+html[data-skin="koi"] .brand {
+  color: #9d372a;
+}
+html[data-skin="koi"] .board-column > .session-title {
+  border-bottom: 1px solid var(--lane-line);
+}
+html[data-skin="koi"] .line-badge {
+  background: var(--accent);
+  color: var(--paper);
+  border-radius: 50%;
+  padding: 7px;
+}
+html[data-skin="koi"] .days button[aria-pressed="true"] {
+  border-radius: 50% 50% 4% 50%;
+}
+html[data-skin="light"] {
+  --wash: #fff2dc;
+  --bg: #f5eddc;
+  --paper: #fffdf7;
+  --line: #d9c9a8;
+  --radius: 3px;
+  --leaf: #87632d;
+}
+html[data-skin="light"] body::before {
+  background:
+    radial-gradient(ellipse at 50% 0, #fffdf5c7, #f9efdfed),
+    url(/scenes/light.webp) center/cover;
+}
+html[data-skin="light"] .top {
+  border-bottom: 3px double #c6a574;
+}
+html[data-skin="light"] .line-badge {
+  color: #946621;
+}
+html[data-skin="light"] .board-column > .session-title {
+  color: var(--ink);
+}
+html[data-skin="light"] .board-column > .session-title :is(h3, strong) {
+  font-size: 1.13rem;
+}
+html[data-skin="nature"] {
+  --wash: #f5fae9;
+  --shadow: 0 5px 16px #26380714;
+  --paper: #fcfef7;
+  --line: #b4c99d;
+}
+html[data-skin="nature"] body::before {
+  background:
+    linear-gradient(#f6ffede3, #e3efd7ba),
+    url(/scenes/nature.webp) 65% center/cover;
+}
+[data-skin="nature"] .board-column > .session-title {
+  border-bottom: 1px solid var(--lane-line);
+}
+[data-skin="nature"] .line-badge {
+  background: #fff9;
+  border-radius: 70% 12% 70% 12%;
+  color: #3f6736;
+}
+html[data-skin="cutie"] :is(.banner, .board-column, .card, .modal) {
+  border: 2.5px solid #883e80;
+  box-shadow: 0 4px #974c8c;
+}
+html[data-skin="cutie"] .task {
+  border-width: 2px;
+}
+html[data-skin="cutie"] .top {
+  border-bottom: 2px solid #883e80;
+}
+@media (min-width: 1100px) {
+  html[data-skin="cutie"] .calendar {
+    border: 2.5px solid #883e80;
+    box-shadow: 0 4px #974c8c;
+  }
+}
+@media (max-width: 1099px) {
+  .illustrated .banner-inner {
+    width: 53%;
+  }
+  .illustrated .scenery img {
+    object-position: 59% 42%;
+  }
+}
+@media (max-width: 599px) {
+  .illustrated .banner-inner {
+    width: 56%;
+  }
+  .illustrated .progress-set {
+    gap: 10px;
+  }
+  .illustrated .scenery img {
+    object-position: 62% center;
+  }
+  .illustrated .scenery::after {
+    background: linear-gradient(
+      90deg,
+      var(--wash) 0%,
+      color-mix(in srgb, var(--wash) 92%, transparent) 37%,
+      color-mix(in srgb, var(--wash) 83%, transparent) 54%,
+      transparent 74%
+    );
+  }
+  html:is(
+      [data-skin="lunar"],
+      [data-skin="cosmic"],
+      [data-skin="koi"],
+      [data-skin="light"],
+      [data-skin="nature"]
+    )
+    .brand {
+    font-size: 1.24rem;
+  }
+  .illustrated .progress span {
+    flex-wrap: wrap;
+    column-gap: 2px;
+  }
+}

@@ -66,18 +66,34 @@ async function setup(page, tasks = initial()) {
   return { writes, updates, errors };
 }
 
-test("seven original themes load on a narrow phone and keep the list in the first viewport", async ({
+test("eight original themes load on a narrow phone and keep the list in the first viewport", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   const { errors } = await setup(page);
-  for (const label of ["Cutie", "Electric Blue", "Lunar Arcade", "Koi Pond", "Nature", "Sacred", "Cozy"]) {
+  for (const label of [
+    "Cutie",
+    "Electric Blue",
+    "Lunar Arcade",
+    "Star Cosmic",
+    "Koi Pond",
+    "Nature",
+    "Sacred",
+    "Cozy",
+  ]) {
     await name(page, "Đổi giao diện").click();
     await name(page, label).click();
     await expect(page.getByRole("dialog")).toHaveCount(0);
     await expect
       .poll(() => page.locator(".scenery img").evaluate((img) => img.naturalWidth))
       .toBeGreaterThan(0);
+    if (["Electric Blue", "Lunar Arcade", "Star Cosmic"].includes(label)) {
+      // The left side of the painting needs a dark wash beneath white text.
+      const wash = await page
+        .locator(".illustrated .scenery")
+        .evaluate((el) => getComputedStyle(el, "::after").backgroundImage);
+      expect(wash).toMatch(/rgb\((7, 37, 116|16, 12, 41|18, 15, 41)\)/);
+    }
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
     await expect(active(page).first()).toBeInViewport();
     expect(
@@ -152,6 +168,29 @@ test("only standout scores receive stars, ordinary above-average days keep their
   await expect(chart.locator("svg")).toHaveCount(0);
   await page.getByText("Cách tính điểm", { exact: true }).click();
   await expect(page.getByText(/150%.*20 điểm/)).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test("today’s 308-point award stays visible across week, month and year against a 280-point baseline", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  const template = initial()[0];
+  const tasks = Array.from({ length: 74 }, (_, i) => ({
+    ...template,
+    id: String(i),
+    date: i < 35 ? "2026-09-10" : day,
+    taskType: i < 72 ? "Works" : "Chore",
+    done: true,
+  }));
+  const { errors } = await setup(page, tasks);
+  await name(page, "Thống kê").click();
+  for (const period of ["Tuần", "Tháng", "Năm"]) {
+    await name(page, period).click();
+    const indicator = page.getByText("Hôm nay · 308 điểm", { exact: true });
+    await expect(indicator.locator("svg")).toBeVisible();
+    await expect(page.locator("[data-period] [data-starred=true]")).toHaveCount(period === "Năm" ? 0 : 1);
+  }
   expect(errors).toEqual([]);
 });
 

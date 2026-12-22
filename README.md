@@ -22,11 +22,12 @@ Mở [localhost:3000](http://localhost:3000). Bản **Demo** có lịch mẫu, l
 
 - Chọn ngày, bấm **+** để thêm việc. Bấm tên việc, nhãn, vùng trống trên thẻ hoặc ô chọn để đánh dấu xong hay mở lại. Bấm **…** để chỉnh sửa. Việc chưa có ngày nằm trong mục riêng khi xem hôm nay.
 - Chế độ **Ưu tiên** xếp trong từng buổi. Việc đã ghim lên trước. Trong từng nhóm, thứ tự là Khẩn và Quan trọng → Khẩn → Quan trọng → còn lại. Khi ngang nhau, thứ tự kéo tay được giữ lại.
+- Sọc nền đỏ đánh dấu việc **Khẩn**, vàng cho việc **Quan trọng**, cam khi có cả hai. Sọc mờ đi khi việc đã xong để giữ màu loại việc.
 - Kéo tay nắm bên trái để đổi thứ tự hoặc chuyển buổi. Dùng phím lên/xuống để xếp trong nhóm, trái/phải để chuyển buổi. **Thủ công** cho phép kéo tự do. **Loại việc** và **Ưu tiên** giữ nguyên nhóm của việc khi kéo.
 - Nút bảng kẹp mở **Lập kế hoạch ngày**. Bạn có thể thử nhiều thay đổi rồi lưu cùng lúc hoặc đóng để hủy.
 - Từ 1.100 px, lịch ngày có bốn cột. Có thể kéo việc vào phần thân của cột **Đã xong**. Trên màn hình nhỏ, nhóm này nằm cuối danh sách. Mỗi buổi có số việc đã xong, tổng số và tỉ lệ hoàn thành. Việc đã xong giữ màu theo loại.
 - Khi tích xong, ứng dụng lưu ngay và giữ thẻ tại chỗ 0,56 giây để bạn thấy dấu tích trước khi chuyển. Bấm **Hoàn tác** trong thông báo 10 giây hoặc nút mũi tên bên cạnh phần sắp xếp. Nút này nhớ tối đa 5 việc vừa đổi trạng thái trong phiên, hiển thị thao tác gần nhất cho ngày đang xem.
-- Nút bảng màu cho phép đổi giữa Cozy, Cutie, Electric Blue, Koi Pond, Lunar Arcade, Sacred và Nature. Mỗi giao diện có minh họa, hiệu ứng, chuyển động và âm thanh riêng. Sticker ghim phụ thuộc cả loại việc và giao diện. Nút loa chuyển các mức âm lượng và tắt tiếng. Ứng dụng tôn trọng tùy chọn giảm chuyển động của hệ điều hành.
+- Trên điện thoại, **Giao diện** và **Hỏi AI** nằm ở thanh dưới, luôn dùng được khi cuộn danh sách. Nút bảng màu cho phép đổi giữa Cozy, Cutie, Electric Blue, Star Cosmic, Koi Pond, Lunar Arcade, Sacred và Nature. Mỗi giao diện có minh họa, hiệu ứng, chuyển động và âm thanh riêng. Sticker ghim phụ thuộc cả loại việc và giao diện. Nút loa chuyển các mức âm lượng và tắt tiếng. Ứng dụng tôn trọng tùy chọn giảm chuyển động của hệ điều hành.
 
 ## Điểm và thống kê
 
@@ -42,8 +43,10 @@ Chỉ tính việc đã xong theo **ngày lên lịch**. Việc thiếu ngày ho
 Quan trọng cộng 8 điểm, Khẩn cộng 5 điểm. Nếu có cả hai, chỉ cộng 8 điểm. Ghim không thêm điểm. Sức khỏe có dòng riêng. Gia đình, Giải trí, Du lịch và việc chưa phân loại gộp trong Chăm sóc. Nhãn Personal và Parttime cũ hiển thị và tính điểm như Part-time. Tên nhãn trong Notion chỉ thay đổi khi bạn sửa loại việc.
 
 - Chọn **Tuần**, **Tháng** hoặc **Năm**. Rê chuột, chạm, vuốt ngang hoặc dùng phím mũi tên để đọc từng cột. Chọn một tháng trong biểu đồ năm để xem chi tiết.
-- Trung bình kỳ tính từ ngày có việc đầu tiên, bao gồm ngày nghỉ, đến hết hôm nay trong phạm vi kỳ. Cột trên trung bình có màu đậm hơn. Cột chỉ có sao khi đạt ít nhất 150% trung bình kỳ và cao hơn ít nhất 20 điểm. Ở chế độ năm, so sánh điểm trung bình mỗi ngày của từng tháng với mức trung bình mỗi ngày của cả năm.
-- Nhận xét cho ngày đang xem so với tối đa 28 ngày trước đó, không tính chính ngày đang xem. Tâm trạng chỉ lấy trung bình những ngày đã ghi.
+- Trung bình kỳ tính từ ngày có việc đầu tiên, bao gồm ngày nghỉ, đến hết hôm nay trong phạm vi kỳ. Cột trên trung bình có màu đậm hơn. Tâm trạng chỉ lấy trung bình những ngày đã ghi.
+- Sao vàng và nhận xét theo ngày so với tối đa 28 ngày trước đó, không tính chính ngày đang xem. Riêng ngày đầu tiên, khi có thêm ngày ghi nhận trong 7 ngày đầu, lấy trung bình từ ngày đầu đến ngày ghi nhận cuối cùng trong 7 ngày đó để xét sao. Không có dữ liệu so sánh thì chưa có sao.
+- Bạn nhận sao khi vượt trung bình ít nhất 20 điểm và đạt ít nhất 150% mức trung bình hoặc 300 điểm. Vượt trung bình từ 50 điểm cũng nhận sao. Chẳng hạn, 308 điểm so với 280 được sao, còn 308 so với 305 thì chưa.
+- Ở chế độ năm, sao trên cột so sánh điểm trung bình mỗi ngày của tháng với điểm trung bình mỗi ngày của cả năm. Sao bên cạnh điểm hôm nay vẫn dùng mức trung bình của những ngày trước.
 
 ## Kết nối Notion và AI
 

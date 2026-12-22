@@ -135,6 +135,23 @@
   font-size: 0.95rem;
   font-weight: 900;
 }
+.todayAward {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: fit-content;
+  padding: 4px 8px 4px 6px;
+  margin-top: 6px;
+  border: 1px solid #edc45a;
+  border-radius: 12px;
+  background: #fff1bc;
+  color: #643f15;
+  font-size: 0.76rem;
+  font-weight: 900;
+}
+.todayAward svg {
+  flex: none;
+}
 
 .chart {
   position: relative;

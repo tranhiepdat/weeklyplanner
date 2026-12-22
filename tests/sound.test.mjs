@@ -118,7 +118,7 @@ test("soundCount tracks every attempted cue, hover never starts audio and stays 
 test("all themes have distinct signatures and schedule their notes on the audio clock", async (t) => {
   const { sound, tune, contexts } = await fixture(t, true);
   const signatures = new Set();
-  for (const theme of ["cozy", "cutie", "dark", "koi", "lunar", "light", "nature"]) {
+  for (const theme of ["cozy", "cutie", "dark", "koi", "lunar", "cosmic", "light", "nature"]) {
     tune(theme, 0.55);
     const first = contexts[0]?.sources.length || 0;
     sound("done");
@@ -128,7 +128,7 @@ test("all themes have distinct signatures and schedule their notes on the audio 
     assert.ok(voices.every((v) => v.endTime > v.startTime && v.endTime < 1.5));
     signatures.add(JSON.stringify(voices.map((v) => [v.type, v.frequency.events, v.startTime])));
   }
-  assert.equal(signatures.size, 7);
+  assert.equal(signatures.size, 8);
   assert.ok(contexts[0].sources.some((v) => v.type === "noise" && v.loop));
   sound("win");
   assert.equal(contexts[0].buffers, 1);
@@ -192,7 +192,7 @@ test("UI cues stay bounded and clean up on completion", async (t) => {
 
 test("only soft sine partials and filtered air play, with rounded attacks and decays to silence", async (t) => {
   const { sound, tune, contexts } = await fixture(t);
-  for (const theme of ["cozy", "cutie", "dark", "koi", "lunar", "light", "nature"]) {
+  for (const theme of ["cozy", "cutie", "dark", "koi", "lunar", "cosmic", "light", "nature"]) {
     tune(theme, 1);
     for (const cue of ["tap", "pin", "done", "win"]) {
       if (contexts[0]) contexts[0].currentTime += 2;

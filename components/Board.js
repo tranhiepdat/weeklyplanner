@@ -388,6 +388,7 @@ export function Board({
         }
         style={{ "--type": "var(--" + (TYPES[kind] || "neutral") + ")" }}
       >
+        {(urgent || important) && <span className="priority-stripes" aria-hidden="true" />}
         {!planning && (!task.done || leaving) && (urgent || important) && (
           <span className="priority-sticker" aria-hidden="true">
             <i />

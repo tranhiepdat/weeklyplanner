@@ -138,7 +138,7 @@ test("every skin has press feedback and a transition, including keyboard activat
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
   let current = "cozy";
-  for (const next of ["cutie", "dark", "koi", "lunar", "light", "nature", "cozy"]) {
+  for (const next of ["cutie", "dark", "koi", "lunar", "cosmic", "light", "nature", "cozy"]) {
     const start = (await effects(page)).length;
     await palette.click();
     await expect

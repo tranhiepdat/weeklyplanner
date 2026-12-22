@@ -1,3 +1,25 @@
+import { useSkin, illustrated } from "../lib/skin";
+import {
+  BriefcaseBusiness,
+  Laptop,
+  HeartPulse,
+  BrushCleaning,
+  House,
+  Gamepad2,
+  TreePalm,
+  Pin,
+} from "lucide-react";
+
+const stamps = {
+  work: BriefcaseBusiness,
+  parttime: Laptop,
+  health: HeartPulse,
+  chore: BrushCleaning,
+  family: House,
+  entertainment: Gamepad2,
+  vacation: TreePalm,
+};
+
 // The pin head stays recognizable while the charm changes with the task.
 // All geometry is in the same 40×40 viewBox for crisp rendering at toolbar size.
 const decals = {
@@ -62,6 +84,16 @@ const decals = {
 };
 
 export function PinSticker({ type }) {
+  const theme = useSkin();
+  if (illustrated(theme)) {
+    const Icon = stamps[type] || Pin;
+    return (
+      <span aria-hidden="true" className="pin-sticker stamp" data-type={type}>
+        <Icon strokeWidth={theme === "lunar" || theme === "dark" ? 2.5 : 1.7} />
+        <i />
+      </span>
+    );
+  }
   return (
     <span aria-hidden="true" className="pin-sticker" data-type={type}>
       <svg

@@ -1,3 +1,6 @@
+import { Sunrise, Sun, MoonStar, Award, Trophy, Sunset, Coffee, Eclipse, Orbit, Medal } from "lucide-react";
+import { useSkin, illustrated } from "../lib/skin";
+
 // Small inline illustrations allow the steam, rays and glints to move independently.
 const glint = <path fill="#fff4aa" strokeWidth="1.3" d="M0-7Q1-1 6 0Q1 1 0 7Q-1 1-6 0Q-1-1 0-7Z" />;
 function Face({ x, y }) {
@@ -70,7 +73,25 @@ const badges = [
     </g>
   </g>,
 ];
+const lineArt = [Sunrise, Sun, MoonStar, Award];
+const arcade = [Sunrise, Sunset, Eclipse, Trophy];
+const astral = [Sun, Orbit, MoonStar, Medal];
+const garden = [Sunrise, Coffee, MoonStar, Award];
 export function SessionBadge({ slot }) {
+  const theme = useSkin();
+  if (illustrated(theme)) {
+    const tech = theme === "lunar" || theme === "dark";
+    const Icon = (tech ? arcade : theme === "cosmic" ? astral : theme === "nature" ? garden : lineArt)[slot];
+    return (
+      <Icon
+        className="session-badge line-badge"
+        aria-hidden="true"
+        data-slot={slot}
+        size={36}
+        strokeWidth={tech ? 2.3 : 1.35}
+      />
+    );
+  }
   return (
     <svg
       aria-hidden="true"

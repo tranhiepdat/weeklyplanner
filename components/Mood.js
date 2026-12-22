@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from "react";
-import { Heart } from "lucide-react";
+import { useSkin, illustrated } from "../lib/skin";
+import { Heart, CloudRain, Cloud, CloudSun, Sun, Rainbow } from "lucide-react";
 import { requestJson } from "../lib/planner-store";
 import { sound } from "../lib/sound";
 
@@ -61,7 +62,9 @@ export function useMoods(date) {
   return { moods, save, error };
 }
 const labels = ["Nặng lòng", "Mỏi mệt", "Bình an", "Vui tươi", "Hân hoan"];
+const skies = [CloudRain, Cloud, CloudSun, Sun, Rainbow];
 export function Mood({ today, selectedDate, moods, save, error }) {
+  const weather = illustrated(useSkin());
   return (
     <div className="mood card">
       <h2>
@@ -69,7 +72,7 @@ export function Mood({ today, selectedDate, moods, save, error }) {
         {selectedDate === today ? "Hôm nay bạn thế nào?" : "Tâm trạng trong ngày"}
       </h2>
       <div>
-        {["😔", "😕", "😌", "😊", "🥰"].map((face, i) => (
+        {skies.map((Icon, i) => (
           <button
             key={i}
             title={labels[i]}
@@ -77,7 +80,11 @@ export function Mood({ today, selectedDate, moods, save, error }) {
             aria-pressed={moods[selectedDate] === i + 1}
             onClick={() => save(i + 1)}
           >
-            {face}
+            {weather ? (
+              <Icon aria-hidden="true" size={23} strokeWidth={1.65} />
+            ) : (
+              ["😔", "😕", "😌", "😊", "🥰"][i]
+            )}
           </button>
         ))}
       </div>
