@@ -2,6 +2,11 @@ import Head from "next/head";
 import "@fontsource-variable/nunito";
 import "@fontsource-variable/baloo-2";
 import "../styles/planner.css";
+import "../styles/board.css";
+import "../styles/completed.css";
+import "../styles/skins.css";
+import "../styles/motion.css";
+import "../styles/task-hit.css";
 import { PlannerProvider } from "../components/PlannerProvider";
 
 export default function App({ Component, pageProps }) {

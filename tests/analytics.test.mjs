@@ -6,7 +6,7 @@ import moodHandler from "../pages/api/mood.js";
 const task = (date, taskType = "💼 Works", done = true, priority = []) =>
   ({ date, taskType, done, priority });
 
-test("Health scores on its own and Parttime keeps legacy Personal points", () => {
+test("Health scores on its own and Part-time keeps legacy Personal points", () => {
   const day = analyzeDay([
     task(null, "🏥 Health"), task(null, "🏥 Health", false), task(null, "🧍 Personal"),
     task(null, "Parttime"), task(null, "Part-time"), task(null, "Family"),
@@ -16,8 +16,32 @@ test("Health scores on its own and Parttime keeps legacy Personal points", () =>
   assert.equal(day.done, 9);
   assert.equal(day.total, 10);
   assert.equal(day.earned, 63);
-  assert.equal(taskBaseScore(task(null, "Health", true, ["🟡 Important"])), 12);
-  assert.equal(taskBaseScore(task(null, "Health", true, ["🔴 Urgent", "🟡 Important"])), 15);
+});
+
+test("Important earns 8, Urgent earns 5 and bonuses never stack", () => {
+  const important = "🟡 Important", urgent = "🔴 Urgent";
+  const score = (...priority) => taskBaseScore(task(null, "Health", true, priority));
+  assert.equal(score(important), 15);
+  assert.equal(score(urgent), 12);
+  assert.equal(score(urgent, important), 15);
+  assert.equal(score(important, urgent), 15);
+  assert.equal(taskBaseScore({ ...task(null, "Health"), planTier: "must" }), 7);
+});
+
+test("priority bonuses agree across the daily comparison and period totals", () => {
+  const today = "2026-04-08";
+  const tasks = [
+    task("2026-04-07", "Personal", true, ["🔴 Urgent"]),
+    task(today, "Part-time", true, ["🟡 Important"]),
+    task(today, "Health", false, ["🟡 Important"]),
+  ];
+  assert.deepEqual(compareDay(tasks, today), { average: 13, earned: 16, days: 1 });
+  for (const range of ["week", "month", "year"]) {
+    const stats = periodStats(tasks, today, range, today);
+    assert.equal(stats.earned, 29);
+    assert.equal(stats.cats.parttime, 29);
+    assert.equal(stats.average, 14.5);
+  }
 });
 
 test("compare with the previous 28 full days including rest days, excluding prehistory", () => {
@@ -57,6 +81,38 @@ test("year uses monthly daily means, weighted across tracked days", () => {
   assert.equal(year.done, 2);
   assert.equal(periodStats(tasks, "2024-02-01", "month", "2024-03-02").buckets.length, 29);
   assert.equal(periodStats([], "2025-02-01", "month", "2025-03-02").average, null);
+});
+
+const points = (date, amount) => Array.from({ length: amount / 5 }, () => task(date, "Vacation"));
+
+test("a star requires both 150% of the period average and 20 points above it", () => {
+  const day = "2026-09-07", next = "2026-09-08";
+  for (const range of ["week", "month"]) {
+    for (const [first, second, starred] of [
+      [60, 20, true],  // exactly 150% of 40 and exactly 20 points higher
+      [30, 10, false], // 150% of 20, only 10 points higher
+      [70, 30, false], // 20 points higher, only 140% of 50
+      [65, 15, true],
+      [0, 0, false],
+    ]) {
+      const tasks = [...points(day, first), ...points(next, second)];
+      const { buckets } = periodStats(tasks, day, range, next);
+      assert.equal(buckets.find(b => b.date === day).starred, starred);
+      assert.equal(buckets.find(b => b.date === next).starred, false);
+      assert.equal(buckets.at(-1).starred, false);
+    }
+  }
+});
+
+test("annual stars compare monthly and annual daily means, never the monthly point total", () => {
+  const today = "2026-02-01";
+  const year = amount => periodStats(
+    [...points("2026-01-30", amount), ...points("2026-01-31", amount)], today, "year", today,
+  );
+  assert.equal(year(60).buckets[0].starred, true);
+  // 70 total points over 2 days is 35/day, only 11.67 above the annual mean.
+  assert.equal(year(35).buckets[0].starred, false);
+  assert.equal(year(60).buckets[1].starred, false);
 });
 
 test("month/year navigation clamps end-of-month dates", () => {

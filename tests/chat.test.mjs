@@ -169,7 +169,7 @@ test("selection, matching names and priority outrank stale references, while sco
   );
   assert.equal(context.refs[0].id, "old");
   assert.ok(context.refs.some((t) => t.id === "today"));
-  assert.equal(context.refs.find((t) => t.id === "selected").taskType, "💻 Parttime");
+  assert.equal(context.refs.find((t) => t.id === "selected").taskType, "💻 Part-time");
   assert.ok(!context.refs.some((t) => t.id.startsWith("temp-")));
   assert.equal(context.stats.today.earned, 7);
   assert.equal(context.stats.today.cats.health, 7);
@@ -177,7 +177,7 @@ test("selection, matching names and priority outrank stale references, while sco
   assert.equal(context.workload[date]["Chưa xếp"], 1);
 });
 
-test("one clear task command can apply, while suggestions and groups require preview", async (t) => {
+test("clear single and mixed commands apply immediately while questions remain read-only", async (t) => {
   const ask = model(t);
   const changes = { applyImmediately: true, edits: [{ ref: 1, patch: { done: true } }] };
   const { data, sent } = await ask("Tick xong dựng cảnh", changes);
@@ -192,7 +192,31 @@ test("one clear task command can apply, while suggestions and groups require pre
     ...changes,
     tasks: [{ name: "Ăn cơm", date: today }],
   });
-  assert.equal(group.data.applyImmediately, false);
+  assert.equal(group.data.applyImmediately, true);
+  assert.equal(group.data.edits.length, 1);
+  assert.equal(group.data.tasks.length, 1);
+  for (const message of [
+    "Nên làm gì trước?",
+    "Gợi ý dời lịch",
+    "Đề xuất thêm việc đi chợ",
+    "So sánh năng suất",
+    "Đừng lưu thay đổi",
+  ]) {
+    const advice = await ask(message, changes);
+    assert.deepEqual(advice.data.tasks, []);
+    assert.deepEqual(advice.data.edits, []);
+    assert.equal(advice.data.applyImmediately, false);
+  }
+  const bulk = await ask(
+    "Chuyển tất cả việc sang ngày mai",
+    {
+      applyImmediately: false,
+      edits: [1, 2].map((ref) => ({ ref, patch: { date: advance(today, 1) } })),
+    },
+    [task, { ...task, id: "two", name: "Tập đàn" }],
+  );
+  assert.equal(bulk.data.applyImmediately, true);
+  assert.equal(bulk.data.edits.length, 2);
 });
 
 test("project, type, priority, date, session, and an explicit pin can be updated together", async (t) => {
@@ -212,7 +236,7 @@ test("project, type, priority, date, session, and an explicit pin can be updated
   const created = await ask("Thêm chỉnh âm hôm nay", {
     tasks: [{ name: "Chỉnh âm", date: today, taskType: "🧍 Personal", tier: "must" }],
   });
-  assert.equal(created.data.tasks[0].taskType, "💻 Parttime");
+  assert.equal(created.data.tasks[0].taskType, "💻 Part-time");
   assert.equal(created.data.tasks[0].planTier, undefined);
   const unpin = await ask("Bỏ ghim Dựng cảnh", { edits: [{ ref: 1, patch: { planTier: null } }] });
   assert.equal(unpin.data.edits[0].patch.planTier, null);
@@ -244,7 +268,7 @@ test("ambiguous names, bad refs, unsupported tags and malformed outputs do not c
   }
 });
 
-test("global renames and hypothetical project creation require confirmation", async (t) => {
+test("global renames require confirmation and hypothetical project requests are read-only", async (t) => {
   const ask = model(t);
   for (const project of [
     { kind: "rename", from: "Sao", to: "Trăng" },
@@ -254,7 +278,7 @@ test("global renames and hypothetical project creation require confirmation", as
       project.kind === "create" ? "Có nên tạo dự án Gió?" : "Đổi tên dự án Sao thành Trăng",
       { project, applyImmediately: true },
     );
-    assert.deepEqual(data.project, project);
+    assert.deepEqual(data.project, project.kind === "rename" ? project : undefined);
     assert.equal(data.applyImmediately, false);
   }
 });
@@ -297,7 +321,7 @@ test("cậu Tuân default is local to the right task, accent-aware and respects 
     const { data, sent } = await ask("Thêm dựng clip cho " + person, {
       tasks: [{ ...taskInput, taskType: TASK_TYPES[0] }],
     });
-    assert.equal(data.tasks[0].taskType, "💻 Parttime");
+    assert.equal(data.tasks[0].taskType, "💻 Part-time");
     assert.ok(sent.system.includes("cậu Tuân"));
   }
   for (const other of ["cậu Tuấn", "cậu tuần", "tuần này", "cậu TuânAnh"]) {
@@ -319,7 +343,7 @@ test("cậu Tuân default is local to the right task, accent-aware and respects 
   );
 });
 
-test("edits fill missing Parttime labels but never overwrite existing types implicitly", async (t) => {
+test("edits fill missing Part-time labels but never overwrite existing types implicitly", async (t) => {
   const ask = model(t);
   const existing = { ...task, name: "Làm phim cho cậu Tuân" };
   const update = { edits: [{ ref: 1, patch: { session: SESSIONS[2], taskType: TASK_TYPES[1] } }] };
@@ -339,7 +363,7 @@ test("explicitly named new projects can be attached to a new or existing task, w
   assert.deepEqual(created.data.newProjects, ["Mây Trắng"]);
   assert.deepEqual(created.data.tasks[0].project, ["Mây Trắng"]);
   const edited = await ask(
-    "Đổi Gửi bản dựng sang Parttime và thêm dự án mới Sao Mai, giữ cả Sao",
+    "Đổi Gửi bản dựng sang Part-time và thêm dự án mới Sao Mai, giữ cả Sao",
     {
       edits: [{ ref: 1, patch: { taskType: TASK_TYPES[1], project: ["Sao Mai"] } }],
     },

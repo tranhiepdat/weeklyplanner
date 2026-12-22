@@ -14,18 +14,19 @@ npm run demo
 
 Mở [localhost:3000](http://localhost:3000). Bản **Demo** có lịch mẫu, lịch sử 28 ngày, tâm trạng và dự án. Máy chủ giữ dữ liệu trong bộ nhớ, dùng chung giữa các trình duyệt truy cập cùng máy chủ. Khởi động lại sẽ đặt lại dữ liệu. Demo không gọi Notion hay Claude. Vào **Hỏi AI** để chạy lệnh mẫu hoặc **Hỏi AI → Dự án** để quản lý nhãn. Demo chỉ nhận các mẫu câu này và dùng chung phần kiểm tra, lưu thay đổi với bản kết nối Claude.
 
-- `Thêm việc Làm poster cho cậu Tuân, dự án Sao Mai` tạo việc Parttime kèm nhãn dự án vào ngày đang xem.
+- `Thêm việc Làm poster cho cậu Tuân, dự án Sao Mai` tạo việc Part-time kèm nhãn dự án vào ngày đang xem.
 - `Gắn Gửi storyboard cho khách vào dự án Sao Mai` giữ nhãn Mây đã có và gắn thêm nhãn Sao Mai.
 - `Tạo dự án Sao Mai` thêm một lựa chọn cho các việc sau.
 
 ## Xếp lịch
 
-- Chọn ngày, bấm **+** để thêm việc, bấm tên để chỉnh sửa. Việc chưa có ngày nằm trong mục riêng khi xem hôm nay.
+- Chọn ngày, bấm **+** để thêm việc. Bấm tên việc, nhãn, vùng trống trên thẻ hoặc ô chọn để đánh dấu xong hay mở lại. Bấm **…** để chỉnh sửa. Việc chưa có ngày nằm trong mục riêng khi xem hôm nay.
 - Chế độ **Ưu tiên** xếp trong từng buổi. Việc đã ghim lên trước. Trong từng nhóm, thứ tự là Khẩn và Quan trọng → Khẩn → Quan trọng → còn lại. Khi ngang nhau, thứ tự kéo tay được giữ lại.
 - Kéo tay nắm bên trái để đổi thứ tự hoặc chuyển buổi. Dùng phím lên/xuống để xếp trong nhóm, trái/phải để chuyển buổi. **Thủ công** cho phép kéo tự do. **Loại việc** và **Ưu tiên** giữ nguyên nhóm của việc khi kéo.
 - Nút bảng kẹp mở **Lập kế hoạch ngày**. Bạn có thể thử nhiều thay đổi rồi lưu cùng lúc hoặc đóng để hủy.
-- Đánh dấu xong sẽ chuyển việc xuống nhóm **Đã xong**, có thể thu gọn. Màu nền thể hiện loại việc. Bấm **Hoàn tác** hoặc bỏ dấu kiểm để mở lại.
-- Nút bảng màu cho phép đổi giữa Cozy, Cutie, Electric Blue, Koi Pond, Lunar Arcade, Sacred và Nature. Nút loa chuyển các mức âm lượng và tắt tiếng. Ứng dụng tôn trọng tùy chọn giảm chuyển động của hệ điều hành.
+- Từ 1.100 px, lịch ngày có bốn cột. Có thể kéo việc vào phần thân của cột **Đã xong**. Trên màn hình nhỏ, nhóm này nằm cuối danh sách. Mỗi buổi có số việc đã xong, tổng số và tỉ lệ hoàn thành. Việc đã xong giữ màu theo loại.
+- Khi tích xong, ứng dụng lưu ngay và giữ thẻ tại chỗ 0,56 giây để bạn thấy dấu tích trước khi chuyển. Bấm **Hoàn tác** trong thông báo 10 giây hoặc nút mũi tên bên cạnh phần sắp xếp. Nút này nhớ tối đa 5 việc vừa đổi trạng thái trong phiên, hiển thị thao tác gần nhất cho ngày đang xem.
+- Nút bảng màu cho phép đổi giữa Cozy, Cutie, Electric Blue, Koi Pond, Lunar Arcade, Sacred và Nature. Mỗi giao diện có minh họa, hiệu ứng, chuyển động và âm thanh riêng. Sticker ghim phụ thuộc cả loại việc và giao diện. Nút loa chuyển các mức âm lượng và tắt tiếng. Ứng dụng tôn trọng tùy chọn giảm chuyển động của hệ điều hành.
 
 ## Điểm và thống kê
 
@@ -33,15 +34,15 @@ Chỉ tính việc đã xong theo **ngày lên lịch**. Việc thiếu ngày ho
 
 | Loại việc | Điểm cơ bản |
 | --- | ---: |
-| Công việc, Parttime, Gia đình | 8 |
+| Công việc, Part-time, Gia đình | 8 |
 | Sức khỏe | 7 |
 | Việc nhà, chưa phân loại | 6 |
 | Giải trí, Du lịch | 5 |
 
-Khẩn cộng 8 điểm, Quan trọng cộng 5 điểm. Nếu có cả hai, chỉ cộng 8. Ghim không thêm điểm. Sức khỏe có dòng riêng. Gia đình, Giải trí, Du lịch và việc chưa phân loại gộp trong Chăm sóc. Nhãn Personal cũ hiển thị và tính điểm như Parttime. Tên nhãn trong Notion chỉ thay đổi khi bạn sửa loại việc.
+Quan trọng cộng 8 điểm, Khẩn cộng 5 điểm. Nếu có cả hai, chỉ cộng 8 điểm. Ghim không thêm điểm. Sức khỏe có dòng riêng. Gia đình, Giải trí, Du lịch và việc chưa phân loại gộp trong Chăm sóc. Nhãn Personal và Parttime cũ hiển thị và tính điểm như Part-time. Tên nhãn trong Notion chỉ thay đổi khi bạn sửa loại việc.
 
 - Chọn **Tuần**, **Tháng** hoặc **Năm**. Rê chuột, chạm, vuốt ngang hoặc dùng phím mũi tên để đọc từng cột. Chọn một tháng trong biểu đồ năm để xem chi tiết.
-- Trung bình kỳ tính từ ngày có việc đầu tiên, bao gồm ngày nghỉ, đến hết hôm nay trong phạm vi kỳ. Cột theo năm dùng điểm trung bình mỗi ngày của từng tháng. Dấu sao đánh dấu cột cao hơn trung bình kỳ.
+- Trung bình kỳ tính từ ngày có việc đầu tiên, bao gồm ngày nghỉ, đến hết hôm nay trong phạm vi kỳ. Cột trên trung bình có màu đậm hơn. Cột chỉ có sao khi đạt ít nhất 150% trung bình kỳ và cao hơn ít nhất 20 điểm. Ở chế độ năm, so sánh điểm trung bình mỗi ngày của từng tháng với mức trung bình mỗi ngày của cả năm.
 - Nhận xét cho ngày đang xem so với tối đa 28 ngày trước đó, không tính chính ngày đang xem. Tâm trạng chỉ lấy trung bình những ngày đã ghi.
 
 ## Kết nối Notion và AI
@@ -64,9 +65,9 @@ npm run dev
 | Cột được thiết lập tự động | Plan (select), Plan Order (number), Client Request ID (rich text) |
 | Tâm trạng | Day (title, YYYY-MM-DD), Date (date), Mood Score (number), Mood (select) |
 
-**Hỏi AI** gửi nội dung trò chuyện, các việc liên quan, tên dự án và thống kê tóm tắt cho Anthropic. Lệnh đơn rõ ràng có thể áp dụng ngay và hoàn tác. Thay đổi hàng loạt có bản xem trước để chọn từng việc. Trợ lý không có lệnh xóa việc. Khi thiếu khóa AI, bạn vẫn có thể quản lý dự án thủ công.
+**Hỏi AI** gửi nội dung trò chuyện, các việc liên quan, tên dự án và thống kê tóm tắt cho Anthropic. Trợ lý lưu ngay các lệnh rõ ràng, kể cả khi bạn thêm hoặc sửa nhiều việc cùng lúc. Mở chi tiết từng việc hoặc bấm **Hoàn tác** để hoàn tác các thay đổi vừa lưu, giữ nguyên những việc đã được sửa tiếp. Nếu lưu lỗi một phần, bấm **Thử lưu lại** cho phần lỗi. Câu hỏi và yêu cầu gợi ý chỉ nhận câu trả lời. Khi thông tin chưa rõ, trợ lý hỏi lại. Trợ lý không có lệnh xóa việc. Khi thiếu khóa AI, bạn vẫn có thể quản lý dự án thủ công.
 
-Trợ lý mặc định xếp việc làm cho cậu Tuân vào Parttime trừ khi bạn chỉ định loại khác. Với một việc đã phân loại, trợ lý giữ loại hiện tại khi bạn chỉ sửa thông tin khác. Khi bạn ghi rõ tên một dự án mới, trợ lý tạo nhãn trước khi lưu công việc. Bấm **Xem chi tiết** để kiểm tra các nhãn đã chọn. Hoàn tác một việc không xóa nhãn dùng chung.
+Trợ lý mặc định xếp việc làm cho cậu Tuân vào Part-time trừ khi bạn chỉ định loại khác. Với một việc đã phân loại, trợ lý giữ loại hiện tại khi bạn chỉ sửa thông tin khác. Khi bạn ghi rõ tên một dự án mới, trợ lý tạo nhãn trước khi lưu công việc. Bấm **Xem chi tiết** để kiểm tra các nhãn đã chọn. Hoàn tác một việc không xóa nhãn dùng chung.
 
 Đổi tên dự án tác động đến nhãn `Project` trên toàn bộ cơ sở dữ liệu, kể cả việc đã xong. Xác nhận sau khi xem số việc bị ảnh hưởng. Ứng dụng chuyển từng nhóm tối đa 10 việc, giữ các nhãn khác và kiểm tra lại trước khi bỏ lựa chọn cũ. Nếu gián đoạn, vào lại **Hỏi AI** trên cùng trình duyệt để tiếp tục. Tránh sửa cấu trúc Project đồng thời từ nhiều nơi.
 

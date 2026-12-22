@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 120 120" stroke="#923b20" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round">
+<style>
+@media (prefers-reduced-motion:no-preference) {
+ .bob{animation:sway 2.65s ease-in-out infinite;transform-origin:58px 83px}
+ .eyes{animation:blink 4.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+ .gold{animation:twinkle 2.15s ease-in-out infinite}
+ .fins{transform-origin:36px 62px;animation:flick 1.2s ease-in-out infinite alternate}
+ @keyframes flick{from{transform:rotate(-8deg)}to{transform:rotate(9deg)}}
+}
+@keyframes sway{50%{transform:translateY(-2px) rotate(-4deg)}}
+@keyframes blink{0%,45%,52%,100%{transform:scaleY(1)}48%{transform:scaleY(.12)}}
+@keyframes twinkle{0%,100%{transform:rotate(-7deg) scale(.94)}50%{transform:rotate(8deg) scale(1.05)}}
+</style>
+<defs>
+ <path id="tail" d="M39 57Q25 32 9 30Q8 51 20 61Q6 74 10 92Q26 91 39 65Z"/>
+ <path id="fish" d="M30 62Q41 38 57 34Q51 18 79 13L76 30Q101 36 107 55Q114 77 86 91Q72 98 58 91L42 102Q36 91 42 82Q34 76 30 62Z"/>
+ <path id="spark" d="M-2-15Q0-19 2-15L6-8L15-6Q18-5 15-2L10 4L11 12Q11 16 7 14L0 10L-8 14Q-12 16-11 12L-10 4L-16-3Q-18-6-14-6L-6-8Z"/>
+</defs>
+<g class="bob">
+ <g class="fins">
+  <use xlink:href="#tail" stroke="#fff" stroke-width="11"/>
+  <use xlink:href="#tail" fill="#ff9239"/>
+  <path d="M18 46L28 59M17 78L28 65" stroke="#fff0b0" stroke-width="4"/>
+ </g>
+ <use xlink:href="#fish" stroke="#fff" stroke-width="11"/>
+ <use xlink:href="#fish" fill="#ff7d25"/>
+ <path d="M30 62Q42 36 61 33Q94 27 105 54Q111 68 97 81Q81 97 59 91Q38 86 30 62Z" fill="#ff861c"/>
+ <path d="M42 48Q44 55 51 59Q57 67 45 80L54 87Q74 67 58 52Q49 46 52 40Z" fill="#fff7da" stroke="none"/>
+ <path d="M58 89Q75 70 107 59Q109 78 88 88Q72 96 58 89" fill="#fff6de" stroke="none"/>
+ <path d="M48 68Q26 60 27 77Q36 91 52 80" fill="#ffc343" stroke-width="3"/>
+ <path d="M67 37Q73 34 78 38" stroke="#fff1ad" stroke-width="5"/>
+ <g class="eyes">
+  <ellipse cx="76" cy="55" rx="12" ry="14" fill="#fff7e1" stroke-width="2.8"/>
+  <ellipse cx="80" cy="56" rx="7" ry="10" fill="#432724" stroke="none"/>
+  <circle cx="82" cy="52" r="3" fill="#fff" stroke="none"/>
+ </g>
+ <path d="M95 63Q91 66 96 71" stroke-width="3" fill="none"/>
+ <circle cx="99" cy="26" r="7" stroke="#fff" stroke-width="7"/>
+ <circle cx="99" cy="26" r="7" fill="#b7ffef" stroke="#2f8d89" stroke-width="3"/>
+</g>
+<g transform="translate(73 83) rotate(-12)">
+ <g class="gold">
+  <use xlink:href="#spark" fill="#fff" stroke="#fff" stroke-width="8"/>
+  <use xlink:href="#spark" fill="#ffca35" stroke="#ad5b17" stroke-width="2.7"/>
+  <path fill="#ffeb71" stroke="none" d="M0-13L5-5L13-4L-8 6L-8 3L-13-4L-5-5Z"/>
+  <path d="M-7-2h4" fill="none" stroke="#fff" stroke-width="3"/>
+ </g>
+</g>
+</svg>

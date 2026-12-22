@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 320 50" preserveAspectRatio="none">
+<style>
+@media(prefers-reduced-motion:no-preference){
+ .shine{animation:pulse 2.5s ease-in-out infinite alternate}
+ .bud{animation:nod 3.8s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center bottom}
+
+}
+@keyframes pulse{from{opacity:.33}to{opacity:1}}
+@keyframes nod{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+</style>
+<defs>
+ <g id="cap" class="bud" stroke="#9b5d3d" stroke-width="1.5">
+  <rect x="-4" y="-12" width="8" height="12" rx="4" fill="#fff7de"/>
+  <path fill="#eb7651" d="M-11-11Q-3-31 10-14Q15-7 3-8Q-11-6-11-11Z"/>
+  <path stroke="#fff6d2" stroke-width="4" stroke-linecap="round" d="M-4-14h.1M3-17h.1"/>
+ </g>
+ <g id="rabbit" stroke="#735441" stroke-width="1.7" stroke-linejoin="round">
+  <path d="M-12-16C-21-36-11-42-5-20L2-21C3-44 15-37 9-18C23-6 3 3-9-2Q-21-5-12-16Z" fill="#fff8e6"/>
+  <path d="M-11-24l-2-5m18 5l1-5" stroke-linecap="round" stroke="#ffaf96" stroke-width="2.7"/>
+  <path d="M-8-13v2m12-2v2m-7 2h2" stroke-linecap="round" stroke-width="2.7"/>
+  <path d="M-12-8h2M7-8h2" stroke="#ffb09b" stroke-width="3.4" stroke-linecap="round"/>
+ </g>
+ <path id="tuft" d="M0 0Q-13-16-1-8Q0-22 4-10Q15-19 9 0Z" fill="#75a657"/>
+</defs>
+<path d="M0 23Q57 21 117 42Q182 56 240 35Q286 19 320 25V50H0Z" fill="#d1e6a3"/>
+<use xlink:href="#rabbit" transform="translate(37 41) rotate(-9)"/>
+<use xlink:href="#rabbit" transform="translate(275 42) rotate(14) scale(.83)"/>
+<path d="M0 38Q28 32 95 43L157 50H0ZM159 50Q209 47 246 39Q287 34 320 32V50Z" fill="#97c472"/>
+<use xlink:href="#cap" x="12" y="43"/><use xlink:href="#cap" transform="translate(66 42) scale(.75)"/>
+<use xlink:href="#cap" transform="translate(301 40) scale(1.17)"/>
+<use xlink:href="#tuft" x="17" y="47"/><use xlink:href="#tuft" x="82" y="43"/>
+<use xlink:href="#tuft" x="239" y="45"/><use xlink:href="#tuft" x="308" y="47"/>
+<path fill="#fff6cc" d="M34 44q-7-9 2-6q5-9 6 1q11 0 0 6ZM254 43q-7-9 2-6q5-9 6 1q11 0 0 6Z"/>
+<g class="shine" fill="#ffaf3c"><circle cx="38" cy="42" r="2.6"/><circle cx="258" cy="41" r="2.5"/>
+<path d="M236 18l3 6 6 2-6 2-3 5-2-5-6-2 6-2Z"/></g>
+</svg>

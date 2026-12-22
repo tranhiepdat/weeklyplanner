@@ -1,0 +1,212 @@
+const { test, expect } = require("@playwright/test");
+
+const date = "2026-09-11";
+const verse = {
+  vi: "Vì chính Ta biết các kế hoạch Ta định làm cho các ngươi, những kế hoạch mang lại bình an chứ không phải tai họa, để ban cho các ngươi một tương lai và một niềm hy vọng.",
+  refVi: "Giê-rê-mi-a 29:11",
+  en: "For I know the plans I have for you, plans to give you a future and a hope.",
+  ref: "Jeremiah 29:11",
+};
+
+function sampleTasks() {
+  const sessions = ["🌅 Sáng", "🏢 Office (11–7h)", "🌙 Tối"];
+  return Array.from({ length: 20 }, (_, i) => ({
+    id: "job-" + i,
+    date,
+    icon: "",
+    done: i >= 15,
+    name: `Kiểm tra màu và chuyển động của cảnh ${i + 1} trước khi gửi bản dựng cho khách hàng`,
+    taskType: i % 2 ? "💼 Works" : "💻 Part-time",
+    project: [i % 5 === 0 ? "Canh03_BanKetXuat_ChinhMau_VFX_4K" : "Phim quảng cáo tháng 9"],
+    session: sessions[Math.floor(i / 5) % 3],
+    priority: i % 3 === 0 ? ["🔴 Urgent", "🟡 Important"] : [],
+    planTier: i % 4 ? null : "must",
+    planOrder: i * 1024,
+  }));
+}
+
+async function openPlanner(page, tasks = []) {
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  const syncedAt = date + "T04:00:00Z";
+  await page.clock.setFixedTime(new Date(syncedAt));
+  await page.addInitScript(() => {
+    localStorage.setItem("dat-volume", "0");
+    localStorage.setItem("dat-theme", "cozy");
+  });
+  await page.route("**/api/**", (route) => {
+    const path = new URL(route.request().url()).pathname;
+    if (path === "/api/tasks") return route.fulfill({ json: { tasks, mode: "snapshot", syncedAt } });
+    if (path === "/api/verse") return route.fulfill({ json: verse });
+    if (path === "/api/mood") return route.fulfill({ json: { moods: {} } });
+    if (path === "/api/projects") return route.fulfill({ json: { projects: [] } });
+    errors.push(path);
+    return route.fulfill({ status: 404, json: { error: "Unexpected endpoint" } });
+  });
+  await page.goto("/");
+  await expect(page.locator(".agenda .board")).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("data-skin", "cozy");
+  await page.evaluate(() => document.fonts.ready);
+  return errors;
+}
+
+for (const width of [390, 1440]) {
+  test(`full verse and Vietnamese citation fit beneath the compact date at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const errors = await openPlanner(page);
+    const banner = page.locator(".banner");
+    await expect(banner.locator(".verse-line .quote")).toHaveText("“" + verse.vi + "”");
+    await expect(banner.locator(".verse-line cite")).toHaveText(verse.refVi);
+    await expect(banner.locator(".verse-line cite")).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    const layout = await banner.evaluate((el) => {
+      const lines = (selector) => {
+        const range = document.createRange();
+        range.selectNodeContents(el.querySelector(selector));
+        return [...range.getClientRects()].filter((rect) => rect.width && rect.height);
+      };
+      const heading = el.querySelector("h1");
+      const title = lines("h1");
+      const quote = lines(".quote");
+      const copy = [...quote, ...lines("cite")];
+      const box = el.getBoundingClientRect();
+      const button = el.querySelector(".verse-line").getBoundingClientRect();
+      const art = el.querySelector(".scenery").getBoundingClientRect();
+      const progress = el.querySelector(".progress-set").getBoundingClientRect();
+      const fits = (r, outer) =>
+        r.left >= outer.left - 2 &&
+        r.right <= outer.right + 2 &&
+        r.top >= outer.top - 3 &&
+        r.bottom <= outer.bottom + 3;
+      return {
+        fontSize: parseFloat(getComputedStyle(heading).fontSize),
+        wrapped: quote.some((r) => r.top > quote[0].top + 3),
+        clipped: copy.some((r) => !fits(r, box) || !fits(r, button)),
+        // The left half of the artwork fades out behind the banner copy.
+        clearTitle: title.every(
+          (r) => fits(r, box) && r.right <= art.left + art.width / 2 && r.bottom <= button.top + 2,
+        ),
+        clearProgress: button.bottom <= progress.top + 2 && progress.bottom <= box.bottom + 2,
+        overflow: document.documentElement.scrollWidth - innerWidth,
+      };
+    });
+    // The former title used 5.2vw on phones and a 2.9rem cap on desktop.
+    expect(layout.fontSize).toBeLessThan(width === 390 ? 20.28 : 46.4);
+    expect(layout.wrapped).toBe(true);
+    expect(layout.clipped).toBe(false);
+    expect(layout.clearTitle).toBe(true);
+    expect(layout.clearProgress).toBe(true);
+    expect(layout.overflow).toBeLessThanOrEqual(1);
+    expect(errors).toEqual([]);
+  });
+}
+
+// Observe insertions, including elements that disappear before the test runner
+// could see them via a locator. Keep event history separate from the live DOM.
+async function observeEffects(page) {
+  await page.evaluate(() => {
+    window.feedback = [];
+    const selector = ".fx-burst, .fx-shift";
+    const record = (el) =>
+      window.feedback.push({
+        kind: el.matches(".fx-burst") ? "burst" : "shift",
+        skin: el.dataset.skin,
+      });
+    new MutationObserver((records) => {
+      for (const mutation of records) {
+        for (const node of mutation.addedNodes) {
+          if (!(node instanceof Element)) continue;
+          if (node.matches(selector)) record(node);
+          node.querySelectorAll(selector).forEach(record);
+        }
+      }
+    }).observe(document.documentElement, { subtree: true, childList: true });
+  });
+}
+
+const effects = (page) => page.evaluate(() => window.feedback);
+const sample = (page, skin) => page.locator(`.theme-sample[data-skin="${skin}"]`);
+
+test("every skin has press feedback and a transition, including keyboard activation", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const errors = await openPlanner(page);
+  await observeEffects(page);
+  const palette = page.locator(".palette");
+  await palette.press("Enter");
+  await expect.poll(() => effects(page)).toContainEqual({ kind: "burst", skin: "cozy" });
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  let current = "cozy";
+  for (const next of ["cutie", "dark", "koi", "lunar", "light", "nature", "cozy"]) {
+    const start = (await effects(page)).length;
+    await palette.click();
+    await expect
+      .poll(async () => (await effects(page)).slice(start))
+      .toContainEqual({ kind: "burst", skin: current });
+    const beforeChange = (await effects(page)).length;
+    await sample(page, next).click();
+    await expect(page.locator("html")).toHaveAttribute("data-skin", next);
+    await expect
+      .poll(async () => (await effects(page)).slice(beforeChange).some((e) => e.kind === "shift"))
+      .toBe(true);
+    current = next;
+  }
+  await expect(page.locator(".fx-burst, .fx-shift")).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test("reduced motion changes skins without inserting any feedback animation", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const errors = await openPlanner(page);
+  await observeEffects(page);
+  await page.locator(".palette").click();
+  await sample(page, "cutie").click();
+  await expect(page.locator("html")).toHaveAttribute("data-skin", "cutie");
+  await page.locator(".palette").press("Enter");
+  await sample(page, "koi").press("Space");
+  await expect(page.locator("html")).toHaveAttribute("data-skin", "koi");
+  await page.evaluate(
+    () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+  );
+  expect(await effects(page)).toEqual([]);
+  expect(errors).toEqual([]);
+});
+
+test("twenty long tasks stay inside four desktop columns with no horizontal scrolling", async ({ page }) => {
+  await page.setViewportSize({ width: 1100, height: 850 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const errors = await openPlanner(page, sampleTasks());
+  const columns = page.locator(".board-wide > .board-column");
+  await expect(columns).toHaveCount(4);
+  await expect(columns.locator("[data-row]")).toHaveCount(20);
+  await expect(columns.locator(".type-tag").filter({ hasText: /^Part-time$/ })).toHaveCount(10);
+  for (const width of [1100, 1440]) {
+    await page.setViewportSize({ width, height: 850 });
+    const result = await columns.evaluateAll((cols) => {
+      const escaped = [];
+      const counts = cols.map((col) => {
+        const box = col.getBoundingClientRect();
+        const cards = [...col.querySelectorAll("[data-row]")];
+        for (const card of cards) {
+          const bounds = card.getBoundingClientRect();
+          if (bounds.left < box.left - 1 || bounds.right > box.right + 1) escaped.push(card.dataset.row);
+          for (const el of card.querySelectorAll(".task-title, .tags > span")) {
+            const range = document.createRange();
+            range.selectNodeContents(el);
+            if (
+              [...range.getClientRects()].some((r) => r.left < bounds.left - 1 || r.right > bounds.right + 1)
+            )
+              escaped.push(el.textContent);
+          }
+        }
+        return cards.length;
+      });
+      return { counts, escaped, overflow: document.documentElement.scrollWidth - innerWidth };
+    });
+    expect(result.counts).toEqual([5, 5, 5, 5]);
+    expect(result.escaped).toEqual([]);
+    expect(result.overflow).toBeLessThanOrEqual(1);
+  }
+  expect(errors).toEqual([]);
+});

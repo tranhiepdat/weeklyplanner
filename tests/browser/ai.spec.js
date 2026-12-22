@@ -39,6 +39,12 @@ async function openChat(page, reply, { failFirstProject = false } = {}) {
       Object.assign(task, body);
       return send({ task });
     }
+    if (path === "/api/delete") {
+      const index = tasks.findIndex((t) => t.id === body.id);
+      if (index < 0) return send({ error: "Không còn việc này" }, 404);
+      tasks.splice(index, 1);
+      return send({ ok: true });
+    }
     if (path === "/api/create") {
       if (body.name === "Đi bộ" && failNextCreation) {
         failNextCreation = false;
@@ -107,7 +113,7 @@ test("single AI edit applies immediately and supports undo inside the dialog", a
   expect(body.tasks).toBeUndefined();
 });
 
-test("bulk preview selects rows and retries only failed creations without a second AI call", async ({
+test("bulk commands save immediately and retry only failed creations without a second AI call", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 375, height: 760 });
@@ -121,17 +127,16 @@ test("bulk preview selects rows and retries only failed creations without a seco
   });
   await app.request("Thêm tập đàn, đi bộ rồi tick gửi bản dựng");
   const dialog = app.dialog;
-  await expect(dialog.getByText("Xem trước thay đổi")).toBeVisible();
-  expect(app.calls("create")).toHaveLength(0);
-  await dialog.getByRole("checkbox", { name: /Gửi bản dựng/ }).uncheck();
-  await dialog.getByRole("button", { name: "Áp dụng (2)" }).click();
+  await expect(dialog.getByText(/Đã lưu 2\/3 việc/)).toBeVisible();
+  await expect(dialog.getByRole("button", { name: /Áp dụng/ })).toHaveCount(0);
+  expect(app.tasks[0].done).toBe(true);
   await dialog.getByRole("button", { name: "Thử lưu lại" }).click();
   await expect.poll(() => app.tasks.length).toBe(3);
   const writes = app.calls("create");
   expect(writes.map((d) => d.name)).toEqual(["Tập đàn", "Đi bộ", "Đi bộ"]);
   expect(writes[2].clientRequestId).toBe(writes[1].clientRequestId);
   expect(app.calls("chat")).toHaveLength(1);
-  expect(app.calls("update")).toHaveLength(0);
+  expect(app.calls("update")).toEqual([{ id: "t1", done: true }]);
 });
 
 test("project manager previews rename, resumes after reload, allows project creation without AI", async ({
@@ -171,14 +176,14 @@ test("an immediate AI edit creates a project before tagging the task and opens t
     newProjects: ["Sao Mai"],
     edits: [{ id: "t1", patch }],
   });
-  await app.request("Đổi Gửi bản dựng sang Parttime và thêm dự án mới Sao Mai, giữ cả Sao");
+  await app.request("Đổi Gửi bản dựng sang Part-time và thêm dự án mới Sao Mai, giữ cả Sao");
   await app.dialog.getByRole("button", { name: "Xem chi tiết", exact: true }).click();
   expect(app.writes()).toEqual(["/api/projects", "/api/update"]);
   expect(app.calls("projects", "POST")).toEqual([{ name: "Sao Mai" }]);
   expect(app.calls("update", "PATCH")).toEqual([{ id: "t1", ...patch }]);
   const editor = page.getByRole("dialog", { name: "Sửa công việc" });
   await expect(editor.getByRole("textbox", { name: "Tên công việc" })).toHaveValue("Gửi bản dựng");
-  for (const name of ["Sao", "Sao Mai", "Parttime"]) {
+  for (const name of ["Sao", "Sao Mai", "Part-time"]) {
     await expect(editor.getByRole("button", { name, exact: true })).toHaveAttribute("aria-pressed", "true");
   }
   await expect(editor.getByRole("button", { name: "Mây", exact: true })).toHaveAttribute(
@@ -188,12 +193,10 @@ test("an immediate AI edit creates a project before tagging the task and opens t
   await page.reload();
   const saved = page.locator('[data-row="t1"]');
   await expect(saved.locator(".project-tag")).toHaveText(["Sao", "Sao Mai"]);
-  await expect(saved.locator(".type-tag")).toHaveText("Parttime");
+  await expect(saved.locator(".type-tag")).toHaveText("Part-time");
 });
 
-test("failed project creation keeps the preview and retries without another AI call or duplicate task", async ({
-  page,
-}) => {
+test("failed project creation retries without another AI call or duplicate task", async ({ page }) => {
   const task = { name: "Làm poster", date: day, taskType: TASK_TYPES[1], project: ["Sao Mai"] };
   const app = await openChat(
     page,
@@ -204,17 +207,11 @@ test("failed project creation keeps the preview and retries without another AI c
     },
     { failFirstProject: true },
   );
-  await app.request("Đề xuất thêm việc Làm poster cho dự án mới Sao Mai");
-  const apply = app.dialog.getByRole("button", { name: "Áp dụng (1)", exact: true });
-  await expect(apply).toBeEnabled();
-  await expect(app.dialog.getByText(/Tạo dự án “Sao Mai” và gắn/)).toBeVisible();
-  expect(app.writes()).toHaveLength(0);
-  await apply.click();
+  await app.request("Thêm việc Làm poster cho dự án mới Sao Mai");
   await expect(app.dialog.getByRole("alert")).toBeVisible();
-  await expect(apply).toBeEnabled();
   expect(app.writes()).toEqual(["/api/projects"]);
   expect(app.tasks).toHaveLength(1);
-  await apply.click();
+  await app.dialog.getByRole("button", { name: "Thử lưu lại" }).click();
   await expect(app.dialog.getByRole("button", { name: "Xem chi tiết", exact: true })).toBeVisible();
   expect(app.tasks).toHaveLength(2);
   expect(app.writes()).toEqual(["/api/projects", "/api/projects", "/api/create"]);
@@ -245,4 +242,35 @@ test("an explicit standalone project request saves immediately and appears in th
     "aria-pressed",
     "true",
   );
+});
+
+test("mixed task commands provide per-task details and one batch undo", async ({ page }) => {
+  const app = await openChat(page, {
+    reply: "Đổi hai việc",
+    tasks: [{ name: "Vẽ poster", date: day }],
+    edits: [{ id: "t1", patch: { session: "🌙 Tối" } }],
+  });
+  await app.request("Thêm vẽ poster và chuyển Gửi bản dựng sang tối");
+  const d = app.dialog;
+  await expect(d.getByText("Đã lưu 2 thay đổi.")).toBeVisible();
+  await expect(d.getByRole("button", { name: /Xem chi tiết/ })).toHaveCount(2);
+  expect(app.calls("update")).toEqual([{ id: "t1", session: "🌙 Tối", planOrder: null }]);
+  await d.getByRole("button", { name: "Hoàn tác" }).click();
+  await expect(d.getByText("Đã hoàn tác.")).toBeVisible();
+  expect(app.tasks).toHaveLength(1);
+  expect(app.tasks[0]).toMatchObject({ id: "t1", session: "🌅 Sáng", planOrder: 0 });
+  expect(app.calls("delete")).toEqual([{ id: "t2" }]);
+});
+
+test("a request for suggestions remains read-only even if an action is returned", async ({ page }) => {
+  const app = await openChat(page, {
+    reply: "Đây là gợi ý.",
+    applyImmediately: true,
+    newProjects: ["Gió"],
+    tasks: [{ name: "Làm poster", project: ["Gió"], date: day }],
+    edits: [{ id: "t1", patch: { done: true } }],
+  });
+  await app.request("Gợi ý thêm việc cho tuần này");
+  await expect(app.dialog.getByText("Đây là gợi ý.")).toBeVisible();
+  expect(app.writes()).toEqual([]);
 });

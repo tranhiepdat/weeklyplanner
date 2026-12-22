@@ -1,0 +1,54 @@
+/* The title, tags and padding form one native label. Independent controls sit
+   above the label's hit area, so a grip, pin or edit click cannot check a task. */
+.task > label.task-content {
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.task > label.task-content::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--tile);
+}
+.task > label.task-content > * {
+  position: relative;
+}
+.task > .points {
+  pointer-events: none;
+}
+.task > .plain {
+  position: relative;
+  z-index: 1;
+}
+.task > .checkbox:disabled + label {
+  cursor: default;
+  opacity: 0.65;
+}
+.task > .checkbox[aria-checked="false"] svg {
+  color: var(--type);
+  opacity: 0;
+  scale: 0.65;
+}
+.task > .checkbox:enabled[aria-checked="false"]:focus-visible svg {
+  opacity: 0.55;
+  scale: 1;
+}
+@media (hover: hover) {
+  .task > .checkbox:enabled[aria-checked="false"]:is(:hover, :has(+ label:hover)) svg {
+    opacity: 0.55;
+    scale: 1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .task > .checkbox svg {
+    transition:
+      opacity 0.15s,
+      scale 0.23s var(--spring);
+  }
+  .task > .checkbox:enabled:is(:active, :has(+ label:active)) span {
+    transform: scale(0.87);
+  }
+}

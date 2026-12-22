@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowUp, CalendarDays, Folders, ListChecks, NotebookPen, RotateCcw, Sparkles } from "lucide-react";
 import { PlannerSyncNotice, usePlanner } from "./PlannerProvider";
-import { compactChatContext, prepareChatEdit } from "../lib/chat-context";
+import { compactChatContext, prepareChatEdit, readOnlyChat } from "../lib/chat-context";
+import { typeIndex, LABELS } from "../lib/catalog";
 import { compareDay } from "../lib/analytics";
 import { requestJson } from "../lib/planner-store";
 import css from "./Chat.module.css";
@@ -18,6 +19,7 @@ const labels = {
   taskType: "Loại",
 };
 const display = (field, v) => {
+  if (field === "taskType" && typeIndex(v) === 1) return LABELS[1];
   if (field === "done") return v ? "Đã xong" : "Chưa xong";
   if (field === "planTier") return v === "must" ? "Ghim" : v === "optional" ? "Để dành" : "Bỏ ghim";
   if (Array.isArray(v)) return v.join(", ") || "Trống";
@@ -60,28 +62,6 @@ function ProjectForm({ projects, submit, busy }) {
   );
 }
 
-function Change({ row, toggle }) {
-  const { before, patch } = row;
-  return (
-    <label className={css.change}>
-      <input type="checkbox" checked={row.selected} onChange={toggle} />
-      <span>
-        <strong>{before ? before.name : "Thêm · " + patch.name}</strong>
-        {Object.entries(patch).map(
-          ([key, value]) =>
-            labels[key] &&
-            (before || key !== "name") && (
-              <small key={key}>
-                {labels[key]} · {before && display(key, before[key]) + " → "}
-                {display(key, value)}
-              </small>
-            ),
-        )}
-      </span>
-    </label>
-  );
-}
-
 export default function Chat({
   tasks,
   projects = [],
@@ -98,14 +78,14 @@ export default function Chat({
   const [managing, setManaging] = useState(false);
   const [preview, setPreview] = useState(null);
   const [undo, setUndo] = useState(null);
-  const [savedId, setSavedId] = useState(null);
-  const savedTask = savedId && tasks.find((t) => t.id === savedId);
+  const [savedIds, setSavedIds] = useState([]);
+  const savedTasks = savedIds.map((id) => tasks.find((t) => t.id === id)).filter(Boolean);
+  const [retry, setRetry] = useState(null);
   const [error, setError] = useState("");
   const stream = useRef(null),
     request = useRef(null),
     previous = useRef(null);
   const stats = useMemo(() => compareDay(tasks, today), [tasks, today]);
-  const selected = preview?.rows?.filter((r) => r.selected) || [];
   const append = (content, role = "assistant") => setMessages((m) => [...m, { content, role }]);
 
   useEffect(() => {
@@ -116,8 +96,6 @@ export default function Chat({
     return () => request.current?.abort();
   }, []);
   useEffect(() => {
-    // Keep the first proposed change in view. The action bar remains visible
-    // even when a long batch needs scrolling.
     const el = stream.current;
     el.scrollTop = managing || preview ? 0 : el.scrollHeight;
   }, [messages, busy, managing, !!preview, error]);
@@ -194,19 +172,19 @@ export default function Chat({
     }
   }
 
-  async function apply(rows, newProjects = []) {
+  async function apply(rows, newProjects = [], created = new Map()) {
+    setRetry(null);
     setBusy("Đang lưu…");
     setError("");
     setPreview(null);
     const stale = () => rows.some(({ before }) => before && !same(before, find(planner, before.id)));
     try {
       // Only create names explicitly approved by the server that are still
-      // needed by the selected rows. Never save a task with dropped tags.
+      // needed by this request. Retry only unfinished project creations.
       const needed = new Set(rows.flatMap(({ patch }) => patch.project || []));
-      const created = new Map();
       if (!stale()) {
         for (const name of new Set(newProjects)) {
-          if (!needed.has(name)) continue;
+          if (!needed.has(name) || created.has(name)) continue;
           setBusy("Đang tạo dự án “" + name + "”…");
           try {
             const saved = await requestJson("/api/projects", { method: "POST", body: { name } });
@@ -214,12 +192,7 @@ export default function Chat({
             created.set(name, saved.name);
             void refreshProjects?.(saved.projects);
           } catch (error) {
-            setPreview({
-              kind: "tasks",
-              rows,
-              newProjects,
-              reply: "Chưa lưu công việc. Bạn có thể thử lại.",
-            });
+            setRetry(() => () => apply(rows, newProjects, created));
             setError(error.message);
             return;
           }
@@ -246,20 +219,28 @@ export default function Chat({
       // The store handles optimistic writes, deduplication and retrying just
       // the failed operations. Never replay a whole AI turn on a save error.
       const results = await Promise.all(
-        rows.map(async ({ before, patch }) => {
-          if (!before) return planner.createTask(patch);
-          return (await planner.updateTask(before.id, patch)) ? before.id : null;
+        rows.map(async (row) => {
+          const { before, patch } = row;
+          const id = before
+            ? (await planner.updateTask(before.id, patch)) && before.id
+            : await planner.createTask(patch);
+          // Snapshot each acknowledgement before a later sync can change it
+          // while the remaining operations in the batch are still saving.
+          const snapshot = id && find(planner, id);
+          return snapshot ? { ...row, snapshot } : null;
         }),
       );
-      const count = results.filter(Boolean).length;
-      if (count !== rows.length) {
-        append("Đã lưu " + count + "/" + rows.length + " việc. Chỉ thử lại phần lỗi bên dưới.");
-      } else if (count === 1) {
-        const { before, patch, undo } = rows[0];
-        const snapshot = find(planner, results[0]);
-        if (!snapshot) return setError("Công việc đã bị xóa trên thiết bị khác.");
-        setSavedId(snapshot.id);
-        const message = (before ? "Đã cập nhật “" : "Đã thêm “") + snapshot.name + "”";
+      const saved = results.filter(Boolean);
+      const partial = saved.length !== rows.length;
+      const summary = partial
+        ? "Đã lưu " + saved.length + "/" + rows.length + " việc. Chỉ thử lại phần lỗi bên dưới."
+        : "Đã lưu " + saved.length + " thay đổi.";
+      if (!saved.length) return append(summary);
+      setSavedIds(saved.map((row) => row.snapshot.id));
+      const [{ before, patch, snapshot }] = saved;
+      const message =
+        rows.length === 1 ? (before ? "Đã cập nhật “" : "Đã thêm “") + snapshot.name + "”" : summary;
+      if (rows.length === 1) {
         append(
           [
             message,
@@ -270,25 +251,42 @@ export default function Chat({
               ),
           ].join(" · "),
         );
-        const revert = async () => {
-          setUndo(null);
-          if (!same(snapshot, find(planner, snapshot.id))) {
-            setError("Việc vừa được chỉnh sửa. Mình giữ lại thay đổi mới nhất.");
-            notify?.("Đã có thay đổi khác. Mình giữ lại bản mới nhất.");
-            return;
-          }
-          const saved = before
-            ? await planner.updateTask(snapshot.id, undo)
-            : await planner.deleteTask(snapshot.id);
-          if (saved) {
-            setSavedId(null);
-            append("Đã hoàn tác.");
-            notify?.("Đã hoàn tác.");
-          }
-        };
-        setUndo(() => revert);
-        notify?.(message, revert);
-      } else append("Đã lưu " + count + " thay đổi.");
+      } else append(summary);
+
+      // Undo only acknowledged changes from this turn. A later edit on
+      // another device takes precedence over the previously saved value.
+      let undone = false;
+      const revert = async () => {
+        if (undone) return;
+        undone = true;
+        setUndo(null);
+        setBusy("Đang hoàn tác…");
+        try {
+          const eligible = saved.filter((row) => same(row.snapshot, find(planner, row.snapshot.id)));
+          const results = await Promise.all(
+            eligible.map(({ before, snapshot, undo }) =>
+              before ? planner.updateTask(snapshot.id, undo) : planner.deleteTask(snapshot.id),
+            ),
+          );
+          const count = results.filter(Boolean).length;
+          const info =
+            count === saved.length
+              ? "Đã hoàn tác."
+              : "Đã hoàn tác " +
+                count +
+                "/" +
+                saved.length +
+                " việc." +
+                (eligible.length < saved.length ? " Các việc đã thay đổi được giữ nguyên." : "");
+          setSavedIds([]);
+          append(info);
+          notify?.(info);
+        } finally {
+          setBusy("");
+        }
+      };
+      setUndo(() => revert);
+      notify?.(message, revert);
     } finally {
       setBusy("");
     }
@@ -300,7 +298,8 @@ export default function Chat({
     setInput("");
     setError("");
     setUndo(null);
-    setSavedId(null);
+    setSavedIds([]);
+    setRetry(null);
     setBusy("Đang xem lịch…");
     append(content, "user");
     const controller = new AbortController();
@@ -318,22 +317,23 @@ export default function Chat({
         body: { messages: [...messages.slice(-9), { role: "user", content }], context },
       });
       if (controller.signal.aborted) return;
-      if (reply.needsClarification) return append(reply.reply);
-      if (reply.project?.kind === "create" && reply.applyImmediately) return await saveProject(reply.project);
+      if (reply.needsClarification || readOnlyChat(content)) return append(reply.reply);
+      if (reply.project?.kind === "create") {
+        if (reply.applyImmediately === false) return append(reply.reply);
+        return await saveProject(reply.project);
+      }
       if (reply.project) return await previewProject(reply.project);
       const rows = [
-        ...(reply.tasks || []).map((patch) => ({ patch, selected: true })),
+        ...(reply.tasks || []).map((patch) => ({ patch })),
         ...(reply.edits || []).map(({ id, patch }) => {
           const before = source.find((t) => t.id === id);
           if (!before || !context.refs.some((t) => t.id === id))
             throw new Error("Việc này đã thay đổi. Hãy thử lại.");
-          return { ...prepareChatEdit(before, patch), selected: true };
+          return prepareChatEdit(before, patch);
         }),
       ];
       if (!rows.length) return append(reply.reply);
-      const newProjects = reply.newProjects || [];
-      if (rows.length === 1 && reply.applyImmediately) return await apply(rows, newProjects);
-      setPreview({ kind: "tasks", rows, newProjects, reply: reply.reply });
+      await apply(rows, reply.newProjects);
     } catch (e) {
       if (!controller.signal.aborted) {
         setError(e.message);
@@ -351,35 +351,8 @@ export default function Chat({
           <ProjectForm projects={projects} busy={busy} submit={previewProject} />
         ) : preview ? (
           <div className={css.panel}>
-            <strong>
-              {preview.kind === "tasks"
-                ? "Xem trước thay đổi"
-                : preview.kind === "rename"
-                  ? "Đổi tên dự án"
-                  : "Tạo dự án"}
-            </strong>
-            {preview.kind === "tasks" ? (
-              <>
-                <span>{preview.reply}</span>
-                {preview.newProjects
-                  ?.filter((name) => selected.some((row) => row.patch.project?.includes(name)))
-                  .map((name) => (
-                    <small key={name}>Tạo dự án “{name}” và gắn vào việc đã chọn</small>
-                  ))}
-                {preview.rows.map((row, index) => (
-                  <Change
-                    key={index}
-                    row={row}
-                    toggle={() =>
-                      setPreview({
-                        ...preview,
-                        rows: preview.rows.map((r, i) => (i === index ? { ...r, selected: !r.selected } : r)),
-                      })
-                    }
-                  />
-                ))}
-              </>
-            ) : preview.kind === "rename" ? (
+            <strong>{preview.kind === "rename" ? "Đổi tên dự án" : "Tạo dự án"}</strong>
+            {preview.kind === "rename" ? (
               <>
                 <b>
                   {preview.from} → {preview.to}
@@ -432,7 +405,7 @@ export default function Chat({
                 </button>
                 <button
                   onClick={() =>
-                    send("Đề xuất sắp xếp lại việc chưa xong cho tuần đang xem, chia đều các buổi còn trống.")
+                    send("Sắp xếp lại việc chưa xong cho tuần đang xem, chia đều các buổi còn trống.")
                   }
                 >
                   <CalendarDays size={18} /> Sắp xếp lại tuần
@@ -452,11 +425,16 @@ export default function Chat({
               ))}
             </div>
             <div className={css.result}>
-              {savedTask && (
-                <button disabled={!!busy} onClick={() => onOpenTask(savedTask, true)}>
-                  <NotebookPen size={15} /> Xem chi tiết
+              {retry && (
+                <button disabled={!!busy} onClick={retry}>
+                  Thử lưu lại
                 </button>
               )}
+              {savedTasks.map((task) => (
+                <button key={task.id} disabled={!!busy} onClick={() => onOpenTask(task, true)}>
+                  <NotebookPen size={15} /> Xem chi tiết{savedTasks.length > 1 ? " · " + task.name : ""}
+                </button>
+              ))}
               {undo && (
                 <button disabled={!!busy} onClick={undo}>
                   <RotateCcw size={15} /> Hoàn tác
@@ -488,12 +466,8 @@ export default function Chat({
           >
             {preview.resume ? "Để sau" : "Hủy"}
           </button>
-          <button
-            className={css.primary}
-            disabled={!!busy || (preview.rows && !selected.length)}
-            onClick={() => (preview.rows ? apply(selected, preview.newProjects) : saveProject())}
-          >
-            {preview.rows ? "Áp dụng (" + selected.length + ")" : preview.resume ? "Tiếp tục" : "Xác nhận"}
+          <button className={css.primary} disabled={!!busy} onClick={() => saveProject()}>
+            {preview.resume ? "Tiếp tục" : "Xác nhận"}
           </button>
         </div>
       ) : (

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 320 50" preserveAspectRatio="none">
+<style>
+@media(prefers-reduced-motion:no-preference){
+ .shine{animation:pulse 2.5s ease-in-out infinite alternate}
+ .bud{animation:nod 3.8s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center bottom}
+
+}
+@keyframes pulse{from{opacity:.33}to{opacity:1}}
+@keyframes nod{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+</style>
+<defs>
+ <g id="laurel">
+  <g fill="none" stroke="#c39a53" stroke-width="1.5" stroke-linecap="round">
+   <path d="M7 12C21 43 83 40 116 37Q125 35 141 37"/>
+   <path d="M35 31C20 30 16 14 29 15Q41 16 32 23Q27 26 27 20M55 36Q82 40 88 29C96 11 65 25 81 29"/>
+   <path d="M31 31Q48 37 45 43Q43 48 38 44"/>
+  </g>
+  <g fill="#c6a15c">
+   <path d="M14 22Q1 19 5 6Q15 9 14 22M23 28Q9 22 4 29Q13 35 23 28M42 32Q32 21 40 10Q47 17 42 32M56 36Q55 21 68 19Q67 31 56 36M74 38Q83 35 91 44Q76 48 74 38M97 37Q107 24 119 29Q107 38 97 37"/>
+   <circle cx="53" cy="19" r="2.3"/><circle cx="25" cy="39" r="1.6"/>
+  </g>
+  <path d="M21 10L23 5L25 10L23 14ZM94 28L98 19L99 28L96 32Z" fill="#b27b35"/>
+ </g>
+ <path id="glow" d="M0-10Q2 0 8 0Q2 1 0 10Q-1 1-8 0Q-1-1 0-10Z" fill="#d6ab54"/>
+</defs>
+<use xlink:href="#laurel"/><use xlink:href="#laurel" transform="translate(320 0) scale(-1 1)"/>
+<g class="shine">
+ <use xlink:href="#glow" x="74" y="12"/><use xlink:href="#glow" x="246" y="12"/>
+ <use xlink:href="#glow" x="160" y="36"/>
+</g>
+<path d="M146 37h2m24 0h2" stroke="#b7893e" stroke-linecap="round" stroke-width="3.2"/>
+</svg>

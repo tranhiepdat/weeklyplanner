@@ -1,0 +1,1217 @@
+/* Stickers have their own pivots. Hit boxes stay still during idle loops. */
+.days button {
+  position: relative;
+}
+.selected-flair {
+  position: absolute;
+  right: -5px;
+  top: -8px;
+  width: 23px;
+  height: 23px;
+  pointer-events: none;
+  background: var(--motif) center/contain no-repeat;
+  filter: drop-shadow(0 1px white);
+  rotate: 14deg;
+}
+.air {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 39%;
+  pointer-events: none;
+  overflow: hidden;
+}
+.air i {
+  position: absolute;
+  top: 10%;
+  left: 13%;
+  width: 18px;
+  height: 18px;
+  background: var(--motif) center/contain no-repeat;
+  filter: drop-shadow(0 1px 0 #fff7);
+}
+.air i:nth-child(2) {
+  top: 32%;
+  left: 86%;
+  scale: 0.7;
+}
+.air i:nth-child(3) {
+  top: 78%;
+  left: 6%;
+  scale: 0.74;
+}
+.air i:nth-child(4) {
+  top: 75%;
+  left: 91%;
+  scale: 0.8;
+}
+.air i:nth-child(5) {
+  top: 6%;
+  left: 62%;
+  scale: 0.68;
+}
+@media (max-width: 599px) {
+  .selected-flair {
+    width: 16px;
+    height: 16px;
+    top: -6px;
+    right: -3px;
+  }
+  .air i {
+    width: 12px;
+    height: 12px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .air i,
+  .priority-sticker,
+  .column-art i,
+  .mood-garden i,
+  .selected-flair,
+  .brand img,
+  .actions h2::before,
+  .mood-garden::before {
+    animation: var(--float) 4.6s ease-in-out infinite;
+  }
+  .brand img,
+  .mood-garden::before {
+    transform-origin: 50% 86%;
+    animation-duration: 6s;
+  }
+  .air i:nth-child(2n),
+  .column-art i:nth-child(2n),
+  .mood-garden i:nth-child(2n) {
+    animation-delay: -1.65s;
+  }
+  .air i:nth-child(3n),
+  .column-art i:nth-child(3n),
+  .mood-garden i:nth-child(3n) {
+    animation-delay: -3s;
+  }
+  .air i:nth-child(5),
+  .selected-flair {
+    animation-delay: -2.5s;
+  }
+  .priority-sticker {
+    animation-duration: 3.6s;
+  }
+  .task:nth-of-type(2n) .priority-sticker {
+    animation-delay: -1.3s;
+  }
+  .priority-sticker i,
+  .star-glint {
+    animation: sparkle 2.1s ease-in-out infinite;
+  }
+  .priority-sticker i:nth-child(2) {
+    animation-delay: -0.5s;
+  }
+  .priority-sticker i:nth-child(3) {
+    animation-delay: -1s;
+  }
+  .urgent svg {
+    transform-origin: 50% 90%;
+    animation: flicker 1.9s ease-in-out infinite;
+  }
+  .important svg,
+  .pin.hot svg {
+    animation: var(--float) 3.3s ease-in-out infinite;
+  }
+  .session-badge .rays {
+    transform-origin: 23px 21px;
+    animation: sunrise 38s linear infinite;
+  }
+  .session-badge .steam {
+    animation: steam 2.7s ease-in-out infinite;
+  }
+  .track i {
+    position: relative;
+    overflow: hidden;
+  }
+  .track i::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 24%, #ffffffb0 46%, transparent 68%);
+    animation: cross 5.2s ease-in-out infinite;
+  }
+  html[data-skin="lunar"]
+    :is(.air i, .priority-sticker, .selected-flair, .brand img, .track i::after, .star-glint, .column-art i) {
+    animation-timing-function: steps(5, end);
+  }
+  .theme-sample > img,
+  .swatch-friend,
+  .checkbox span,
+  button > svg,
+  .sort > svg,
+  button .task-title,
+  button cite,
+  button .tags,
+  .task .priority-sticker:before {
+    transition:
+      transform 0.32s var(--spring),
+      color 0.25s,
+      scale 0.24s var(--spring),
+      rotate 0.24s var(--spring),
+      translate 0.24s var(--spring);
+  }
+  .days,
+  .view-word,
+  .view-stats,
+  .agenda > .board,
+  .mood {
+    animation: slide-in 0.34s var(--spring) backwards;
+  }
+  .days [aria-pressed="true"] b,
+  .mood [aria-pressed="true"] svg,
+  nav [aria-current] svg {
+    animation: claim 0.4s var(--spring);
+  }
+  .board-column {
+    animation: assemble 0.34s var(--spring) backwards;
+  }
+  .board-column:nth-child(2) {
+    animation-delay: 40ms;
+  }
+  .board-column:nth-child(3) {
+    animation-delay: 80ms;
+  }
+  .board-column:nth-child(4) {
+    animation-delay: 120ms;
+  }
+  .modal[open] {
+    animation: appear 0.32s var(--spring) backwards;
+  }
+  .modal[open]::backdrop {
+    animation: veil 0.22s ease-out;
+  }
+  .theme-sample {
+    animation: slide-in 0.38s var(--spring) backwards;
+  }
+  .theme-sample:nth-child(n + 3) {
+    animation-delay: 40ms;
+  }
+  .theme-sample:nth-child(n + 5) {
+    animation-delay: 80ms;
+  }
+  [data-skin="dark"] .modal[open],
+  [data-skin="dark"] .board-column {
+    animation-name: slice;
+  }
+  [data-skin="koi"] .modal[open] {
+    animation-name: surface;
+  }
+  [data-skin="cutie"] .modal[open] {
+    animation-name: taffy;
+  }
+  [data-skin="light"] :is(.modal[open], .board-column) {
+    animation-name: veil;
+  }
+  [data-skin="nature"] .modal[open] {
+    animation-name: unfold;
+  }
+  .refresh:disabled svg {
+    animation: sunrise 1.2s linear infinite;
+  }
+  summary,
+  select,
+  input,
+  textarea,
+  button:enabled:not(.grip) {
+    transition:
+      transform 0.21s var(--spring),
+      background-color 0.18s,
+      box-shadow 0.18s,
+      color 0.18s,
+      border-color 0.18s;
+  }
+  :is(input:not([type="checkbox"]), textarea, select):focus-visible {
+    animation: focus-ring 0.55s ease-out;
+  }
+  :is(button, summary):focus-visible > svg:first-child {
+    animation: claim 0.36s var(--spring);
+  }
+  button:enabled:active:not(.grip, .checkbox),
+  summary:active {
+    transform: scale(0.95);
+    transition-duration: 55ms;
+  }
+  [data-skin="cutie"] button:enabled:active:not(.grip, .checkbox) {
+    transform: scale(1.02, 0.88);
+  }
+  [data-skin="dark"] button:enabled:active:not(.grip, .checkbox) {
+    transform: skewX(-7deg) translateX(3px);
+  }
+  [data-skin="lunar"] button:enabled:active:not(.grip, .checkbox) {
+    transform: translateY(3px);
+  }
+  [data-skin="light"] button:enabled:active:not(.grip, .checkbox) {
+    transform: scale(0.99);
+  }
+  [data-skin="nature"] button:enabled:active:not(.grip, .checkbox) {
+    transform: rotate(-1deg) scale(0.96);
+  }
+  [data-skin="koi"] button:enabled:active:not(.grip, .checkbox) {
+    transform: scale(0.95, 1.04);
+  }
+  .score-pop i:nth-child(3n) {
+    width: 18px;
+    height: 18px;
+    background: var(--motif) center/contain no-repeat;
+  }
+  .score-pop.jackpot i:nth-child(4n) {
+    width: 38px;
+    height: 38px;
+    background: var(--buddy) center/contain no-repeat;
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  button:enabled:hover:not(
+      :active,
+      .task-content,
+      .grip,
+      .checkbox,
+      .done-toggle,
+      [data-active],
+      .verse-line
+    ),
+  summary:hover {
+    transform: translateY(var(--hover-lift));
+  }
+  button:enabled:hover > svg:first-child,
+  .sort:hover > svg,
+  .verse-line:hover cite svg:first-child {
+    scale: 1.14;
+    rotate: var(--hover-turn);
+  }
+  button:enabled:is(.add, .session-title .plain):hover > svg {
+    rotate: 90deg;
+    scale: 1.1;
+  }
+  .refresh:enabled:hover svg {
+    rotate: 145deg;
+  }
+  .verse-line:hover cite {
+    translate: 4px;
+    color: var(--accent);
+  }
+  .verse-line:hover {
+    color: var(--accent);
+  }
+  .theme-sample:hover > img {
+    scale: 1.08;
+  }
+  .theme-sample:hover .swatch-friend,
+  .task:has(.task-content:hover) .priority-sticker:before {
+    scale: 1.18;
+    rotate: var(--hover-turn);
+    translate: 0 -3px;
+  }
+  .task-content:hover .task-title {
+    translate: 2px 0;
+  }
+  .task-content:hover .tags {
+    translate: 2px 1px;
+  }
+  .task .grip:enabled:hover {
+    color: var(--type);
+  }
+  .task .checkbox:enabled:hover span {
+    transform: rotate(var(--hover-turn)) scale(1.15);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--type) 20%, transparent);
+  }
+  .column-empty:enabled:hover {
+    background: color-mix(in srgb, var(--tone) 15%, var(--paper));
+    border-color: var(--tone);
+  }
+  button[data-active]:hover > span:first-child {
+    filter: brightness(1.08);
+  }
+  :is(input, textarea, select):enabled:hover {
+    border-color: var(--accent);
+  }
+  .brand:hover img,
+  .session-title:hover .session-badge {
+    animation: var(--float) 0.98s ease-in-out infinite;
+  }
+}
+
+/* The same controls release different particles, motion paths and ripples. */
+.fx-hover,
+.fx-burst,
+.fx-shift {
+  position: fixed;
+  z-index: 9999;
+  pointer-events: none;
+  user-select: none;
+  line-height: 0;
+  width: 0;
+  height: 0;
+}
+.fx-burst i,
+.fx-hover i,
+.fx-shift i {
+  position: absolute;
+  width: 13px;
+  height: 13px;
+  left: -6px;
+  top: -6px;
+  background: var(--motif) center/contain no-repeat;
+  animation: scatter 0.56s ease-out var(--delay) both;
+}
+.fx-burst i:nth-child(2n) {
+  width: 8px;
+  height: 8px;
+  top: -4px;
+  left: -4px;
+  background: var(--second);
+  border-radius: var(--check-shape);
+}
+.fx-burst::before,
+.fx-burst::after {
+  content: "";
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  left: -16px;
+  top: -16px;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  animation: ring 0.39s ease-out both;
+}
+.fx-burst::after {
+  display: none;
+}
+.fx-burst[data-cue="pin"] i {
+  background: url(/motifs/star.svg) center/contain no-repeat;
+}
+.fx-burst[data-cue="open"] {
+  scale: 1.35;
+}
+.fx-burst[data-cue="back"] i {
+  animation-direction: reverse;
+}
+.fx-hover i {
+  animation-duration: 0.31s;
+  width: 11px;
+  height: 11px;
+}
+.fx-hover i:last-child {
+  scale: 0.57;
+}
+.fx-burst[data-skin="cutie"] i {
+  animation-name: bubbles;
+}
+.fx-burst[data-skin="cutie"]::before {
+  border: 4px dotted #ff68a9;
+}
+.fx-burst[data-skin="dark"]::before {
+  border-radius: 1px;
+  background: var(--second);
+  border: 0;
+  animation: slash 0.28s ease-out both;
+}
+.fx-burst[data-skin="dark"] i {
+  animation-name: jet;
+}
+.fx-burst[data-skin="koi"]::after {
+  display: block;
+  animation-delay: 0.1s;
+  border-color: #42dddf;
+}
+.fx-burst[data-skin="koi"] i {
+  animation-name: droplet;
+}
+.fx-burst[data-skin="nature"] i {
+  animation-name: leaflet;
+}
+.fx-burst[data-skin="nature"]::before {
+  border-radius: 5% 85%;
+}
+.fx-burst[data-skin="lunar"]::before {
+  border-radius: 0;
+  rotate: 45deg;
+  animation-timing-function: steps(4);
+}
+.fx-burst[data-skin="lunar"] i {
+  animation-timing-function: steps(6);
+}
+.fx-burst[data-skin="light"]::before {
+  border-style: double;
+  border-width: 4px;
+  border-color: #ecb549;
+}
+.fx-burst[data-skin="light"] i {
+  animation-name: gild;
+}
+.fx-shift {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.fx-shift::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(118deg, transparent 25%, var(--paper) 48%, var(--second) 60%, transparent 69%);
+  animation: sweep 0.54s ease-out both;
+}
+.fx-shift i {
+  width: clamp(28px, 3.6vw, 60px);
+  height: clamp(28px, 3.6vw, 60px);
+  left: var(--x);
+  top: 23%;
+  animation: rain 0.76s var(--spring) var(--delay) both;
+}
+.fx-shift i:nth-child(2n) {
+  top: 58%;
+  scale: 0.65;
+}
+.fx-shift i:nth-child(3n) {
+  top: 40%;
+  background-image: var(--buddy);
+  scale: 1.5;
+}
+.fx-shift[data-skin="dark"] i {
+  animation-name: zoom-through;
+}
+.fx-shift[data-skin="koi"] i,
+.fx-shift[data-skin="nature"] i {
+  animation-direction: reverse;
+}
+.fx-shift[data-skin="lunar"]:before {
+  animation-timing-function: steps(7);
+}
+@keyframes scatter {
+  0% {
+    opacity: 0;
+    translate: 0 0;
+    scale: 0.4;
+  }
+  25% {
+    opacity: 1;
+    scale: 1.25;
+  }
+  100% {
+    translate: var(--x) var(--y);
+    rotate: 60deg;
+    scale: 0.45;
+    opacity: 0;
+  }
+}
+@keyframes bubbles {
+  0% {
+    opacity: 0;
+    scale: 0.4;
+  }
+  34% {
+    opacity: 1;
+    scale: 1.4 0.95;
+    translate: var(--x) var(--y);
+  }
+  100% {
+    translate: var(--x) calc(var(--y) - 20px);
+    scale: 0.5;
+    opacity: 0;
+  }
+}
+@keyframes jet {
+  0% {
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+    scale: 2 0.65;
+  }
+  100% {
+    translate: calc(var(--x) * 2) calc(var(--y) / 2);
+    scale: 1 0.35;
+    opacity: 0;
+  }
+}
+@keyframes droplet {
+  0% {
+    opacity: 0;
+  }
+  34% {
+    translate: var(--x) calc(var(--y) - 16px);
+    opacity: 1;
+  }
+  100% {
+    translate: var(--x) calc(var(--y) + 12px);
+    scale: 0.38;
+    opacity: 0;
+  }
+}
+@keyframes leaflet {
+  0% {
+    opacity: 0;
+  }
+  44% {
+    opacity: 1;
+    translate: var(--x) var(--y);
+    rotate: 30deg;
+  }
+  100% {
+    opacity: 0;
+    translate: calc(var(--x) + 18px) calc(var(--y) + 26px);
+    rotate: 165deg;
+  }
+}
+@keyframes gild {
+  0% {
+    opacity: 0;
+    translate: var(--x) var(--y);
+    scale: 0;
+  }
+  38% {
+    opacity: 1;
+    scale: 1.25;
+  }
+  100% {
+    opacity: 0;
+    translate: var(--x) calc(var(--y) - 12px);
+    scale: 0.1;
+  }
+}
+@keyframes ring {
+  from {
+    opacity: 0.8;
+    scale: 0.24;
+  }
+  to {
+    opacity: 0;
+    scale: 1.9;
+  }
+}
+@keyframes slash {
+  from {
+    transform: skew(-42deg) scale(0.1, 0.68);
+  }
+  to {
+    transform: skew(-42deg) scale(3, 0.03);
+    opacity: 0;
+  }
+}
+@keyframes sweep {
+  0% {
+    translate: -100%;
+    opacity: 0;
+  }
+  40% {
+    opacity: 0.3;
+  }
+  100% {
+    translate: 100%;
+    opacity: 0;
+  }
+}
+@keyframes rain {
+  0% {
+    translate: -3vw -30vh;
+    opacity: 0;
+    rotate: -50deg;
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    translate: 1vw 14vh;
+    opacity: 0;
+    rotate: 28deg;
+  }
+}
+@keyframes zoom-through {
+  0% {
+    translate: -40vw 4vh;
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    translate: 26vw -4vh;
+    opacity: 0;
+  }
+}
+
+@keyframes rock {
+  0%,
+  57%,
+  100% {
+    rotate: 0deg;
+    translate: 0 0;
+  }
+  65% {
+    rotate: -8deg;
+    translate: 0 -4px;
+  }
+  73% {
+    rotate: 5deg;
+    translate: 0 -2px;
+  }
+  81% {
+    rotate: -3deg;
+  }
+}
+@keyframes sugar {
+  0%,
+  52%,
+  100% {
+    transform: scale(1);
+  }
+  61% {
+    transform: scale(1.12, 0.85);
+  }
+  68% {
+    transform: translateY(-5px) scale(0.95, 1.1) rotate(6deg);
+  }
+  76% {
+    transform: scale(1.05, 0.95);
+  }
+}
+@keyframes boost {
+  0%,
+  49%,
+  80%,
+  100% {
+    translate: 0 0;
+  }
+  55% {
+    translate: -3px 0;
+    rotate: -6deg;
+  }
+  61% {
+    translate: 4px -3px;
+    rotate: 5deg;
+  }
+}
+@keyframes ripple-float {
+  0%,
+  100% {
+    translate: 0 1px;
+    rotate: -4deg;
+  }
+  45% {
+    translate: 2px -5px;
+    rotate: 6deg;
+  }
+}
+@keyframes pixel {
+  0%,
+  45%,
+  100% {
+    translate: 0 0;
+  }
+  50%,
+  62% {
+    translate: 0 -5px;
+  }
+  66%,
+  77% {
+    translate: 0 -2px;
+  }
+}
+@keyframes shimmer {
+  0%,
+  70%,
+  100% {
+    opacity: 1;
+    translate: 0 0;
+  }
+  83% {
+    opacity: 0.72;
+    translate: 0 -3px;
+  }
+}
+@keyframes drift {
+  0%,
+  100% {
+    translate: 0 0;
+    rotate: -7deg;
+  }
+  35% {
+    translate: 4px -4px;
+    rotate: 11deg;
+  }
+  68% {
+    translate: -2px -2px;
+    rotate: 3deg;
+  }
+}
+@keyframes sparkle {
+  0%,
+  60%,
+  100% {
+    opacity: 0.4;
+    transform: scale(0.6);
+  }
+  77% {
+    opacity: 1;
+    transform: scale(1.23) rotate(40deg);
+  }
+}
+@keyframes flicker {
+  0%,
+  57%,
+  100% {
+    transform: scale(1);
+  }
+  66%,
+  84% {
+    transform: scale(0.95, 1.18) rotate(8deg);
+  }
+  73% {
+    transform: scale(1.1, 0.94) rotate(-6deg);
+  }
+}
+@keyframes sunrise {
+  to {
+    rotate: 360deg;
+  }
+}
+@keyframes steam {
+  0%,
+  100% {
+    opacity: 0;
+    translate: 0 3px;
+  }
+  34% {
+    opacity: 1;
+  }
+  80%,
+  100% {
+    translate: 1px -3px;
+  }
+}
+@keyframes cross {
+  0%,
+  65% {
+    translate: -100%;
+  }
+  92%,
+  100% {
+    translate: 100%;
+  }
+}
+@keyframes claim {
+  from {
+    scale: 0.75;
+    rotate: var(--hover-turn);
+  }
+}
+@keyframes slide-in {
+  from {
+    opacity: 0.2;
+    translate: 0 6px;
+  }
+}
+@keyframes assemble {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.95);
+  }
+}
+@keyframes veil {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes slice {
+  from {
+    opacity: 0;
+    transform: skewX(-3deg) translateX(-16px);
+  }
+}
+@keyframes surface {
+  from {
+    opacity: 0.1;
+    translate: 0 28px;
+  }
+}
+@keyframes taffy {
+  from {
+    opacity: 0;
+    scale: 0.9 0.8;
+  }
+}
+@keyframes unfold {
+  from {
+    opacity: 0.1;
+    translate: 0 14px;
+    rotate: -1deg;
+  }
+}
+@keyframes focus-ring {
+  from {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 32%, transparent);
+  }
+  to {
+    box-shadow: 0 0 0 7px transparent;
+  }
+}
+
+/* The little enamel pin holds a different charm for each type of work. */
+.task .pin.hot {
+  position: relative;
+  background: transparent;
+  overflow: visible;
+}
+.pin-sticker {
+  display: block;
+  flex: none;
+  position: relative;
+  width: 32px;
+  height: 32px;
+  pointer-events: none;
+  rotate: 6deg;
+  filter: drop-shadow(0 1px 0 #1b1a4336);
+}
+.pin-sticker svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform-origin: 74% 14%;
+  filter: drop-shadow(1px 1px 0 white) drop-shadow(-1px -1px 0 white);
+}
+.pin-sticker i {
+  position: absolute;
+  inset: auto auto -2px -2px;
+  width: 13px;
+  height: 13px;
+  background: var(--motif) center/contain no-repeat;
+  rotate: -17deg;
+  filter: drop-shadow(0 1px 0 white);
+}
+[data-skin="cutie"] .pin-sticker {
+  --tack: #ff6bbe;
+  rotate: -9deg;
+}
+[data-skin="dark"] .pin-sticker {
+  --tack: #ffeb2e;
+  rotate: 12deg;
+}
+[data-skin="lunar"] .pin-sticker {
+  --tack: #bdff56;
+  rotate: 0deg;
+}
+[data-skin="koi"] .pin-sticker {
+  --tack: #4eeacb;
+  rotate: 4deg;
+}
+[data-skin="nature"] .pin-sticker {
+  --tack: #b1dc55;
+  rotate: -7deg;
+}
+[data-skin="light"] .pin-sticker {
+  --tack: #ffcc60;
+  rotate: 0deg;
+}
+.task.pinned .pin.hot {
+  min-height: 35px;
+  align-self: center;
+}
+.board-wide .task.pinned .pin.hot {
+  align-self: end;
+  min-height: 32px;
+}
+.board-column > .task + .task[data-urgent]:not(.completed) {
+  margin-top: 20px;
+}
+.board-strip .task[data-urgent]:not(.completed) {
+  margin-top: 13px;
+}
+.board-wide .priority-sticker {
+  right: 32px;
+}
+.board-wide .task[data-urgent] .priority-sticker {
+  right: 34px;
+}
+@media (max-width: 1299px) {
+  .pin-sticker {
+    width: 29px;
+    height: 29px;
+  }
+}
+@media (max-width: 599px) {
+  .pin-sticker {
+    width: 27px;
+    height: 27px;
+  }
+}
+.task.finishing .checkbox span {
+  background: var(--type);
+  border-color: transparent;
+  color: white;
+}
+.task.finishing > .task-content .task-title {
+  color: var(--ink);
+}
+.task.finishing {
+  isolation: isolate;
+}
+.task.finishing::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background:
+    linear-gradient(110deg, transparent 16%, #fffe 25%, transparent 35%) 0 0/290% auto,
+    color-mix(in srgb, var(--type) 28%, transparent);
+  z-index: -1;
+}
+.actions .recent-undo {
+  color: var(--accent);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  padding: 0 10px;
+  line-height: 1.2;
+  min-height: 38px;
+  gap: 5px;
+}
+.toast {
+  padding: 8px 10px 8px 15px;
+  gap: 8px;
+}
+.toast > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+.toast > svg {
+  flex: none;
+}
+.toast button {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  min-height: 37px;
+  padding: 0 11px;
+  white-space: nowrap;
+  font-weight: 900;
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: var(--control);
+  text-decoration: none;
+}
+.toast:not(:has(button)) {
+  padding: 14px 18px;
+}
+@media (max-width: 1099px) {
+  .actions .recent-undo span {
+    display: none;
+  }
+  .actions .recent-undo {
+    min-width: 32px;
+    min-height: 34px;
+    padding: 0;
+  }
+}
+@media (max-width: 439px) {
+  .actions:has(.recent-undo) {
+    gap: 4px;
+  }
+  .actions:has(.recent-undo) h2 {
+    font-size: 0.98rem;
+    line-height: 1.1;
+  }
+  .actions:has(.recent-undo) .sort svg:first-child {
+    display: none;
+  }
+  .toast {
+    font-size: 0.8rem;
+    gap: 6px;
+  }
+  .toast button {
+    padding: 0 8px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pin-sticker {
+    animation: stamp-pin 0.42s var(--spring) backwards;
+  }
+  .pin-sticker i {
+    animation: twinkle 2.8s ease-in-out infinite;
+  }
+  .pin.hot:is(:hover, :focus-visible) .pin-sticker {
+    scale: 1.15;
+  }
+  .pin.hot:is(:hover, :focus-visible) .pin-sticker svg {
+    animation-duration: 1.1s;
+  }
+  .pin.hot .pin-sticker[data-type="health"] svg {
+    animation-duration: 2.1s;
+  }
+  .pin.hot .pin-sticker[data-type="vacation"] svg {
+    animation-duration: 5s;
+  }
+  .task.finishing {
+    transform-origin: center;
+    animation: packed 0.56s ease-in both;
+  }
+  .task.finishing::after {
+    animation: roll-ink 0.45s ease-out both;
+  }
+  .task.finishing .checkbox span {
+    animation: stamp-pin 0.32s var(--spring);
+  }
+  [data-skin="cutie"] .task.finishing {
+    animation-name: gumdrop;
+  }
+  [data-skin="dark"] .task.finishing {
+    animation-name: zip-out;
+  }
+  [data-skin="koi"] .task.finishing {
+    animation-name: dive;
+  }
+  [data-skin="nature"] .task.finishing {
+    animation-name: leaf-out;
+  }
+  [data-skin="lunar"] .task.finishing {
+    animation: pixel-out 0.56s steps(7) both;
+  }
+  [data-skin="light"] .task.finishing {
+    animation-name: fade-up;
+  }
+  .toast {
+    animation: toast-arrive 0.32s var(--spring);
+  }
+  .recent-undo {
+    animation: appear 0.3s var(--spring);
+  }
+  body:has(dialog[open]) :is(.top, main) * {
+    animation-play-state: paused;
+  }
+}
+@keyframes toast-arrive {
+  from {
+    opacity: 0.1;
+    translate: 0 9px;
+    scale: 0.95;
+  }
+}
+@keyframes stamp-pin {
+  0% {
+    opacity: 0;
+    scale: 1.7;
+    translate: 0 -8px;
+  }
+  65% {
+    opacity: 1;
+    scale: 0.88;
+    translate: 0 0;
+  }
+}
+@keyframes roll-ink {
+  from {
+    clip-path: inset(0 100% 0 0);
+    background-position: 100% 0;
+  }
+  to {
+    clip-path: inset(0);
+    background-position: 0 0;
+  }
+}
+@keyframes packed {
+  0%,
+  58% {
+    scale: 1;
+  }
+  74% {
+    scale: 1.018;
+    rotate: -0.7deg;
+  }
+  100% {
+    scale: 0.82;
+    rotate: 2deg;
+    opacity: 0;
+    translate: 0 7px;
+  }
+}
+@keyframes gumdrop {
+  0%,
+  55% {
+    scale: 1;
+  }
+  70% {
+    scale: 0.96 1.08;
+  }
+  84% {
+    scale: 1.03 0.88;
+  }
+  100% {
+    scale: 0.75 0.25;
+    opacity: 0;
+  }
+}
+@keyframes zip-out {
+  0%,
+  60% {
+    translate: 0;
+  }
+  74% {
+    translate: -6px 0;
+    transform: skew(-3deg);
+  }
+  100% {
+    translate: 12px 0;
+    clip-path: inset(0 0 0 100%);
+    opacity: 0;
+  }
+}
+@keyframes dive {
+  0%,
+  60% {
+    scale: 1;
+  }
+  70% {
+    translate: 0 -3px;
+  }
+  100% {
+    translate: 0 16px;
+    scale: 0.96 0.7;
+    opacity: 0;
+  }
+}
+@keyframes leaf-out {
+  0%,
+  60% {
+    rotate: 0deg;
+  }
+  74% {
+    rotate: -1.5deg;
+  }
+  100% {
+    translate: -6px 10px;
+    rotate: 4deg;
+    opacity: 0;
+  }
+}
+@keyframes pixel-out {
+  0%,
+  58% {
+    opacity: 1;
+    scale: 1;
+  }
+  100% {
+    scale: 1 0.03;
+    opacity: 0.2;
+  }
+}
+@keyframes fade-up {
+  0%,
+  62% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    translate: 0 -12px;
+  }
+}

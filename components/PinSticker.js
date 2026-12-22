@@ -1,0 +1,87 @@
+// The pin head stays recognizable while the charm changes with the task.
+// All geometry is in the same 40×40 viewBox for crisp rendering at toolbar size.
+const decals = {
+  work: (
+    <>
+      <path d="M12 15v-3q0-4 5-4h6q5 0 5 4v3" fill="none" strokeWidth="3.2" />
+      <rect x="3" y="13" width="33" height="23" rx="5" />
+      <path fill="#a9e7ff" d="M3 18q0-5 5-5h23q5 0 5 5v4l-16 4-17-4Z" />
+      <rect x="16" y="22" width="7" height="7" rx="1.4" fill="#ffde63" />
+    </>
+  ),
+  parttime: (
+    <>
+      <rect x="5" y="9" width="29" height="23" rx="3.8" />
+      <rect x="9" y="13" width="21" height="15" rx="2" fill="#ebdeff" strokeWidth="1.2" />
+      <path d="M3 30h33q0 6-5 6H8q-5 0-5-6Z" fill="#bbaeef" />
+      <path d="M13 20h1m11 0h1m-9 2q2 4 5 0" fill="none" strokeWidth="2.5" />
+    </>
+  ),
+  health: (
+    <>
+      <path d="M20 36Q-3 22 6 11q7-7 14 1 8-8 14 0 8 10-14 24Z" />
+      <path stroke="#fff" strokeWidth="3" fill="none" d="M9 22h6l3-7 4 13 3-6h5" />
+    </>
+  ),
+  chore: (
+    <>
+      <path d="M4 19q-2 0 2-5l6-5 24 8-5 17q-1 3-6 2L6 30q-4-1-3-5Z" fill="#ffdf70" />
+      <path d="M3 22l29 9 2-7L5 15Z" />
+      <path d="M5 16a6 6 0 0 1 7-8q6-8 13 1 9-1 9 8 1 6-6 6-8-6-13-5-7 3-10-2Z" fill="#dcf8ff" />
+      <circle cx="11" cy="5" r="3" fill="#fff" />
+    </>
+  ),
+  family: (
+    <>
+      <path d="M7 15v17q0 3 4 3h17q4 0 4-3V15L20 6Z" fill="#fff0ca" />
+      <path d="m3 17 15-12q2-2 4 0l14 12-4 4L20 11 7 21Z" />
+      <path fill="#fe6b7a" d="M20 31q-10-7-5-10 3-2 5 1 2-3 5-1 5 3-5 10Z" strokeWidth="1.3" />
+    </>
+  ),
+  entertainment: (
+    <>
+      <path d="M4 21q2-13 10-10 5 2 10 0 9-3 12 10 3 13-3 14-3 0-7-6H13q-4 6-7 6-6-1-2-14Z" />
+      <path d="M9 20h8m-4-4v8" fill="none" stroke="#fff" strokeWidth="3.3" />
+      <circle cx="25" cy="22" r="2.4" fill="#ffdf65" />
+      <circle cx="30" cy="17" r="2.4" fill="#ff8fa4" />
+    </>
+  ),
+  vacation: (
+    <>
+      <path d="M3 35q3-8 16-8t16 8Z" fill="#ffdf74" />
+      <path d="M20 30q5-9-1-17" fill="none" stroke="#975832" strokeWidth="4" />
+      <path d="M19 11q-6-7-13-4l5 4q-7 0-9 10l11-6q-4 6-1 9l8-10 13 8q-1-9-9-10l8-5q-9-4-13 4Z" />
+    </>
+  ),
+  neutral: (
+    <>
+      <rect x="6" y="9" width="27" height="27" rx="5" fill="#ffe983" />
+      <path d="M12 17h14m-14 6h10m-10 6h6" fill="none" />
+    </>
+  ),
+};
+
+export function PinSticker({ type }) {
+  return (
+    <span aria-hidden="true" className="pin-sticker" data-type={type}>
+      <svg
+        width="35"
+        height="35"
+        viewBox="0 0 40 40"
+        stroke="#422941"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        fill="var(--type)"
+        strokeWidth="2.25"
+      >
+        {decals[type] || decals.neutral}
+        <g className="tack" transform="translate(32 8) rotate(34)">
+          <path d="M0 4V14" stroke="#442635" strokeWidth="3" />
+          <path d="M-6-6H6V-3L4-2V3L7 6V7H-7V6L-4 3V-2L-6-3Z" fill="var(--tack,#ed5141)" strokeWidth="1.8" />
+          <path d="M-3-4h4" stroke="white" strokeWidth="1.7" />
+        </g>
+      </svg>
+      <i />
+    </span>
+  );
+}

@@ -134,7 +134,7 @@ test("two devices sync completion and remote edits without replacing an open dra
   } finally { await context.close(); }
 });
 
-test("checkbox moves a row immediately, then rolls back on failure and retries once", async ({ page }) => {
+test("checkbox keeps keyboard focus, rolls back on failure and retries once", async ({ page }) => {
   const server = fixture();
   await open(page, server);
   await expect(activeTitles(page)).toHaveText(["Dựng TVC", "Gửi bản nháp", "Đi bộ"]);
@@ -161,6 +161,69 @@ test("checkbox moves a row immediately, then rolls back on failure and retries o
   await check.press("Space");
   await expect.poll(() => server.byId("a").done).toBe(false);
   await expect(activeTitles(page)).toHaveText(["Dựng TVC", "Gửi bản nháp", "Đi bộ"]);
+  healthy(server);
+});
+
+test("early undo cancels the move, later completion keeps focus and leaves time to undo", async ({ page }) => {
+  const server = fixture();
+  await open(page, server);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.clock.pauseAt(new Date("2026-09-07T03:02:00Z"));
+  const check = row(page, "b").getByRole("checkbox");
+  const morning = page.locator('[data-group="0"] [data-row="b"]');
+  const completed = page.locator('.completed-group [data-row="b"]');
+  const undo = button(page.locator(".toast"), "Hoàn tác");
+  await check.press("Space");
+  await expect(check).toBeChecked();
+  await page.clock.runFor(200);
+  await expect(morning).toHaveClass(/finishing/);
+  await expect(morning).toBeVisible();
+  await expect(completed).toHaveCount(0);
+  await undo.press("Enter");
+  await expect(check).not.toBeChecked();
+  await page.clock.runFor(800);
+  await expect(morning).not.toHaveClass(/finishing/);
+  await expect(morning).toBeVisible();
+  await expect(completed).toHaveCount(0);
+  await expect.poll(() => server.byId("b").done).toBe(false);
+
+  await check.press("Space");
+  await page.clock.runFor(800);
+  await expect(completed).toBeVisible();
+  await page.clock.runFor(40);
+  await expect(check).toBeFocused();
+  await page.clock.fastForward(7600);
+  await expect(undo).toBeVisible();
+  await undo.press("Enter");
+  await expect(morning).toBeVisible();
+  await expect(check).not.toBeChecked();
+  await expect.poll(() => server.byId("b").done).toBe(false);
+  healthy(server);
+});
+
+test("recent undo restores successive completions after their toasts disappear", async ({ page }) => {
+  const server = fixture();
+  await open(page, server);
+  const recent = page.locator("button.recent-undo");
+  for (const id of ["b", "c"]) {
+    await row(page, id).locator(".task-title").click();
+    await expect.poll(() => server.byId(id).done).toBe(true);
+    await expect(row(page, id)).toHaveClass(/completed/);
+    await expect(row(page, id)).not.toHaveClass(/finishing/);
+  }
+  await page.clock.fastForward(11000);
+  await expect(page.locator(".toast")).toHaveCount(0);
+  await expect(recent).toBeEnabled();
+  await expect(recent).toHaveAccessibleName(/Đi bộ/);
+  await recent.press("Enter");
+  await expect.poll(() => server.byId("c").done).toBe(false);
+  await expect(row(page, "b").getByRole("checkbox")).toBeChecked();
+  await page.clock.fastForward(11000);
+  await expect(recent).toHaveAccessibleName(/Gửi bản nháp/);
+  await recent.press("Enter");
+  await expect.poll(() => server.byId("b").done).toBe(false);
+  await expect(activeTitles(page)).toHaveText(["Dựng TVC", "Gửi bản nháp", "Đi bộ"]);
+  expect(server.calls("/api/update").map(({ body }) => body.id)).toEqual(["b", "c", "c", "b"]);
   healthy(server);
 });
 
@@ -198,6 +261,8 @@ test("daily plan drafts can be cancelled and a partial commit retries only faile
   await plan.click();
   await expect(row(dialog, "d")).toHaveCount(0);
   await pin("b").click();
+  await expect(row(dialog, "b").locator(".pin-sticker")).toHaveAttribute("data-type", "parttime");
+  await expect(dialog.getByRole("checkbox")).toHaveCount(0);
   await page.keyboard.press("Escape");
   await expect(dialog).toHaveCount(0);
   expect(server.calls("/api/plan")).toHaveLength(0);
@@ -267,13 +332,47 @@ test("calendar and section navigation retain the selected day and saved tab", as
 test.describe("phone", () => {
   test.use(phone);
 
+  test("tapping the body toggles once while the pin, grip and ellipsis act independently", async ({ page }) => {
+    const server = fixture();
+    await open(page, server);
+    const card = row(page, "a");
+    const check = card.getByRole("checkbox");
+    await expect(check).toHaveCount(1);
+    await expect(check).toHaveAccessibleName("Hoàn thành Dựng TVC");
+    await expect(card.locator(".pin-sticker")).toHaveAttribute("data-type", "work");
+    await card.locator(".grip").tap();
+    await card.locator(".pin").tap();
+    await expect.poll(() => server.byId("a").planTier).toBe("optional");
+    await expect(card.locator(".pin")).toHaveAttribute("aria-pressed", "false");
+    await expect(card.locator(".pin-sticker")).toHaveCount(0);
+    await card.locator(".more").tap();
+    const editor = page.getByRole("dialog", { name: "Sửa công việc" });
+    await expect(titleField(editor)).toHaveValue("Dựng TVC");
+    await page.keyboard.press("Escape");
+    await expect(editor).toHaveCount(0);
+    expect(server.calls("/api/update")).toHaveLength(0);
+
+    const targets = [".task-title", ".project-tag", ".urgent", ".type-tag"];
+    for (const [index, target] of targets.entries()) {
+      const done = index % 2 === 0;
+      await card.evaluate(el => el.scrollIntoView({ block: "center" }));
+      await card.locator(target).tap();
+      await expect.poll(() => server.byId("a").done).toBe(done);
+      await expect(check).toBeChecked({ checked: done });
+      await expect(page.locator('.completed-group [data-row="a"]')).toHaveCount(done ? 1 : 0);
+      await expect(page.getByRole("dialog")).toHaveCount(0);
+      expect(server.calls("/api/update")).toHaveLength(index + 1);
+    }
+    healthy(server);
+  });
+
   test("create, reschedule and delete from a native dialog", async ({ page }) => {
     const server = fixture();
     await open(page, server);
     const dialog = page.getByRole("dialog");
     await button(page, "Thêm việc").click();
     await titleField(dialog).fill("Kiểm tra màu");
-    for (const label of [evening, "Parttime", "🔴 Khẩn", "🟡 Quan trọng", "KUN", "Ghim"]) {
+    for (const label of [evening, "Part-time", "🔴 Khẩn", "🟡 Quan trọng", "KUN", "Ghim"]) {
       await button(dialog, label).click();
     }
     await button(dialog, "Thêm việc").click();
@@ -281,9 +380,9 @@ test.describe("phone", () => {
     await expect(button(page, "Sửa Kiểm tra màu")).toBeVisible();
     expect(server.calls("/api/create")[0].body).toMatchObject({
       date: today, session: evening, planTier: "must", project: ["KUN"],
-      taskType: "💻 Parttime", priority: [urgent, important], clientRequestId: expect.any(String),
+      taskType: "💻 Part-time", priority: [urgent, important], clientRequestId: expect.any(String),
     });
-    await button(page, "Thao tác Kiểm tra màu").click();
+    await button(page, "Sửa Kiểm tra màu").click();
     await button(dialog, "Dời sang hôm sau").click();
     await button(dialog, "Lưu thay đổi").click();
     await expect(dialog).toHaveCount(0);
@@ -301,13 +400,13 @@ test.describe("phone", () => {
     healthy(server);
   });
 
-  test("failed edit keeps its draft and legacy Personal is presented as Parttime", async ({ page }) => {
+  test("failed edit keeps its draft and legacy Personal is presented as Part-time", async ({ page }) => {
     const server = fixture();
     await open(page, server);
-    await expect(row(page, "b").locator(".type-tag")).toHaveText("Parttime");
+    await expect(row(page, "b").locator(".type-tag")).toHaveText("Part-time");
     await button(page, "Sửa Gửi bản nháp").click();
     const dialog = page.getByRole("dialog");
-    await expect(button(dialog, "Parttime")).toHaveAttribute("aria-pressed", "true");
+    await expect(button(dialog, "Part-time")).toHaveAttribute("aria-pressed", "true");
     await titleField(dialog).fill("Gửi bản cuối");
     server.failWrite = true;
     await button(dialog, "Lưu thay đổi").click();

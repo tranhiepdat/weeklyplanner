@@ -183,6 +183,9 @@
 }
 
 .column[data-high="true"] .bar {
+  background: color-mix(in srgb, var(--accent) 73%, var(--paper));
+}
+.column[data-starred="true"] .bar {
   background: var(--accent);
 }
 .column[data-active="true"] .bar {
@@ -266,9 +269,6 @@
   color: var(--muted);
   white-space: nowrap;
   font-size: 0.72rem;
-}
-.caption svg {
-  color: var(--accent);
 }
 .metrics {
   justify-content: space-between;
@@ -414,5 +414,100 @@
   to {
     transform: scaleY(1);
     opacity: 1;
+  }
+}
+
+/* The day board has a horizontal summary below its four columns. The
+   standalone statistics page keeps the larger chart and controls. */
+@media (min-width: 1100px) {
+  :global(.view-plan) .panel {
+    display: grid;
+    grid-template-columns: minmax(222px, 1.04fr) minmax(232px, 1.2fr) minmax(200px, 1fr);
+    grid-template-areas: "heading range breakdown" "summary chart breakdown" "metrics chart breakdown" "insight chart breakdown" "insight caption breakdown";
+    grid-template-rows: auto auto auto 1fr auto;
+    gap: 4px clamp(13px, 1.6vw, 32px);
+    align-content: start;
+  }
+  :global(.view-plan) .heading {
+    grid-area: heading;
+  }
+  :global(.view-plan) .heading h2 {
+    font-size: 1.2rem;
+  }
+  :global(.view-plan) .periods button {
+    min-width: 0;
+    padding-inline: clamp(6px, 0.58vw, 12px);
+    font-size: 0.73rem;
+  }
+  :global(.view-plan) .range {
+    grid-area: range;
+    margin: 0;
+  }
+  :global(.view-plan) .summary {
+    grid-area: summary;
+    align-items: center;
+  }
+  :global(.view-plan) .summary span {
+    font-size: 0.78rem;
+  }
+  :global(.view-plan) .summary strong {
+    font-size: 2.35rem;
+  }
+  :global(.view-plan) .metrics {
+    grid-area: metrics;
+    margin: 0;
+  }
+  :global(.view-plan) .metrics button {
+    font-size: 0.76rem;
+    gap: 4px;
+  }
+  :global(.view-plan) .chart {
+    grid-area: chart;
+    align-self: start;
+    height: 105px;
+    margin: 30px 0 24px;
+  }
+  :global(.view-plan) .caption {
+    grid-area: caption;
+    font-size: 0.75rem;
+    margin: 0;
+    align-self: start;
+  }
+  :global(.view-plan) .insight {
+    grid-area: insight;
+    align-self: start;
+    font-size: 0.78rem;
+    margin: 0;
+    padding: 9px;
+    gap: 5px;
+    border-radius: var(--control);
+  }
+  :global(.view-plan) .breakdown {
+    grid-area: breakdown;
+    align-self: start;
+    margin: 0;
+    padding: 6px 0 0 clamp(12px, 1.3vw, 28px);
+    border-top: none;
+    border-left: 1px solid var(--line);
+  }
+  :global(.view-plan) .breakdown dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 15px;
+    font-size: 0.77rem;
+  }
+  :global(.view-plan) .breakdown dt {
+    line-height: 1.15;
+  }
+}
+@media (min-width: 1100px) and (max-width: 1310px) {
+  :global(.view-plan) .metrics svg {
+    display: none;
+  }
+  :global(.view-plan) .breakdown dl {
+    gap: 10px;
+    font-size: 0.72rem;
+  }
+  :global(.view-plan) .breakdown dt {
+    gap: 4px;
   }
 }

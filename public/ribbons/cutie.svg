@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 320 50" preserveAspectRatio="none">
+<style>
+@media(prefers-reduced-motion:no-preference){
+ .shine{animation:pulse 2.5s ease-in-out infinite alternate}
+ .bud{animation:nod 3.8s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center bottom}
+
+}
+@keyframes pulse{from{opacity:.33}to{opacity:1}}
+@keyframes nod{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+</style>
+<defs>
+ <g id="heart" class="bud" stroke="#fff7ed" stroke-width="2.7" stroke-linejoin="round">
+  <path d="M0 11C-27-7-6-18 0-7C7-18 26-7 0 11Z" fill="#ff689c"/>
+  <path d="M-8-3Q-8-6-6-6" stroke-linecap="round" fill="none"/>
+ </g>
+ <path id="icing" d="M0 20Q17 4 32 23Q51 14 65 29Q82 24 98 36Q159 53 223 35Q234 21 251 29Q267 17 281 23Q301 5 320 19V50H0Z"/>
+</defs>
+<use xlink:href="#icing" fill="#ffbb66" transform="translate(0 6) scale(1 .88)"/>
+<use xlink:href="#icing" fill="#ffabd1" stroke="#ea789e" stroke-width="1.7"/>
+<path d="M0 37Q10 31 16 42Q24 48 31 38Q38 30 44 42Q49 50 55 43Q65 34 70 50H0ZM240 50Q247 34 256 43Q262 49 271 41Q280 32 287 42Q293 50 302 40Q310 29 320 38V50Z" fill="#ffe095"/>
+<g fill="none" stroke-linecap="round" stroke-width="3.5">
+ <path d="M10 27l6 2m26 0l5-3m193 10l5-2m63-6l5 2" stroke="#fff5a3"/>
+ <path d="M26 32l3-4m33 7l5-2m216 0l4-4" stroke="#a1f6ee"/>
+ <path d="M3 31l2 3m48-4l-2 4m214 1l7 1m23-9l4 2" stroke="#af73ec"/>
+</g>
+<use xlink:href="#heart" transform="translate(24 17) rotate(-17)"/><use xlink:href="#heart" transform="translate(78 26) rotate(15) scale(.59)"/>
+<use xlink:href="#heart" transform="translate(283 16) rotate(17) scale(1.16)"/>
+<path class="shine" d="M49 5L51 11L57 13L51 15L49 21L47 15L41 13L47 11ZM254 13L256 18L261 20L256 22L254 27L252 22L247 20L252 18Z" fill="#ffca4e" stroke="#fff" stroke-width="1.6"/>
+</svg>

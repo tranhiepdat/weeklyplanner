@@ -89,6 +89,7 @@ export function ThemePicker({ theme, change }) {
         >
           <img alt="" src={key === "light" ? "/img/jesus-water.jpg" : "/scenes/" + key + ".svg"} />
           <span>
+            <img className="swatch-friend" alt="" src={"/buddies/" + key + ".svg"} />
             {title}
             {key === theme && <Check size={16} />}
           </span>
@@ -114,7 +115,7 @@ export function Header({ tab, selectTab, theme, onTheme, chat, demo }) {
     <header className="top">
       <div className="wrap top-inner">
         <button className="brand" onClick={() => selectTab("plan")}>
-          <img alt="" src="/apple.svg" width="40" height="40" />
+          <img alt="" src={"/buddies/" + theme + ".svg"} width="44" height="44" />
           Weekly Planner{demo && <small>Demo</small>}
         </button>
         <nav aria-label="Điều hướng">
@@ -174,18 +175,28 @@ export function Banner({ verse, open, dayTasks, weekTasks, theme, selected, toda
         <img alt="" src={theme === "light" ? "/img/jesus-water.jpg" : "/scenes/" + theme + ".svg"} />
       </div>
       <div className="banner-inner">
-        <button className="verse-line" onClick={open} title={verse.vi || verse.en}>
-          <BookHeart size={17} />
-          <span>{verse.vi || verse.en}</span>
-          <ChevronRight size={14} />
-        </button>
         <h1>
           {dayNames[dayIndex(selected)]}, {Number(selected.slice(8))} tháng {Number(selected.slice(5, 7))}
         </h1>
+        <button className="verse-line" onClick={open}>
+          <span className="quote">“{verse.vi || verse.en}”</span>
+          <cite>
+            <BookHeart size={14} />
+            {(verse.vi && verse.refVi) || verse.ref || "Lời Chúa"}
+            <ChevronRight size={13} />
+          </cite>
+        </button>
         <div className="progress-set">
           <Progress name={selected === today ? "Hôm nay" : "Trong ngày"} items={dayTasks} />
           <Progress name="Cả tuần" items={weekTasks} />
         </div>
+      </div>
+      <div className="air" aria-hidden="true">
+        <i />
+        <i />
+        <i />
+        <i />
+        <i />
       </div>
       <div className="twinkles" aria-hidden="true">
         <i>✦</i>
@@ -198,6 +209,12 @@ export function Banner({ verse, open, dayTasks, weekTasks, theme, selected, toda
 export function Calendar({ date, today, days, weekTasks, onDate }) {
   return (
     <div className="calendar">
+      <div className="page-clips" aria-hidden="true">
+        <i />
+        <i />
+        <i />
+        <i />
+      </div>
       <div className="cal-top">
         <CalendarDays size={19} />
         <h2>
@@ -213,7 +230,7 @@ export function Calendar({ date, today, days, weekTasks, onDate }) {
           <ChevronRight size={20} />
         </button>
       </div>
-      <div className="days">
+      <div className="days" key={days[0]}>
         {days.map((key, i) => {
           const list = weekTasks.filter((t) => t.date === key);
           return (
@@ -226,6 +243,7 @@ export function Calendar({ date, today, days, weekTasks, onDate }) {
             >
               <span>{i === 6 ? "CN" : "T" + (i + 2)}</span>
               <b>{Number(key.slice(8))}</b>
+              {key === date && <i aria-hidden="true" className="selected-flair" />}
               <span className="dots">
                 {list.length > 0 &&
                   (list.every((t) => t.done) ? (

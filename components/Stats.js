@@ -109,20 +109,22 @@ function Chart({ stats, metric, period, selectedDate, onChoose }) {
         }}
       >
         {!!average && <div className={styles.mean} style={{ bottom: `${(100 * average) / max}%` }} />}
-        {buckets.map(({ date }, i) => {
+        {buckets.map(({ date, starred }, i) => {
           const value = values[i];
           const above = metric === "score" && average != null && value > average;
+          const showStar = metric === "score" && starred;
           const tick = period === "week" ? WEEKDAYS[i] : yearly || i % 5 === 0 ? i + 1 : "";
           return (
             <button
               type="button"
               key={date}
               aria-pressed={selected === i}
-              aria-label={label(i) + (above ? ", trên trung bình" : "")}
+              aria-label={label(i) + (showStar ? ", đạt sao" : above ? ", trên trung bình" : "")}
               tabIndex={i === selected ? 0 : -1}
               className={styles.column}
               data-active={i === active}
               data-high={above}
+              data-starred={showStar}
               onPointerEnter={(event) => {
                 if (event.pointerType === "mouse") setHover(i);
               }}
@@ -138,7 +140,7 @@ function Chart({ stats, metric, period, selectedDate, onChoose }) {
                   aria-hidden="true"
                 >
                   {period === "week" && <b>{number(value)}</b>}
-                  {above && (
+                  {showStar && (
                     <Star
                       size={11}
                       fill="currentColor"
@@ -162,10 +164,8 @@ function Chart({ stats, metric, period, selectedDate, onChoose }) {
       </div>
       <div className={styles.caption}>
         <strong>{label(active)}</strong>
-        {metric === "score" && !!average && (
-          <span>
-            <Star size={11} fill="currentColor" /> Trên TB
-          </span>
+        {metric === "score" && average != null && values[active] > average && (
+          <span>{buckets[active].starred ? "Đạt sao" : "Trên trung bình"}</span>
         )}
       </div>
     </>
@@ -280,13 +280,17 @@ export default function Stats({ tasks, moods, today, selectedDate, onDate }) {
         <details>
           <summary>Cách tính điểm</summary>
           <p>
-            Điểm tính theo ngày lên lịch của việc đã xong. Công việc, Parttime và Gia đình được 8 điểm, Sức
+            Điểm tính theo ngày lên lịch của việc đã xong. Công việc, Part-time và Gia đình được 8 điểm, Sức
             khỏe 7, Việc nhà hoặc chưa phân loại 6, Giải trí và Du lịch 5.
           </p>
-          <p>Việc gấp được cộng 8 điểm, việc quan trọng được cộng 5. Nếu có cả hai, chỉ cộng 8.</p>
+          <p>Việc quan trọng được cộng 8 điểm, việc khẩn được cộng 5 điểm. Nếu có cả hai, chỉ cộng 8 điểm.</p>
           <p>
             Trung bình tính cả ngày nghỉ từ ngày có việc đầu tiên đến hôm nay. Cột năm thể hiện điểm trung
             bình mỗi ngày trong tháng.
+          </p>
+          <p>
+            Cột đậm hơn khi điểm vượt trung bình kỳ đang xem. Để nhận sao, điểm phải đạt ít nhất 150% mức
+            trung bình đó và cao hơn ít nhất 20 điểm. Khi xem năm, cả hai mốc đều tính theo điểm/ngày.
           </p>
         </details>
       </div>
