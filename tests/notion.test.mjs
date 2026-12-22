@@ -2,8 +2,6 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createNotionClient, queryAll, richText, plainText } from "../lib/notion.js";
 import { taskQuery, taskFromPage, taskPatchProperties } from "../lib/tasks.js";
-import { goalProperties, changedGoalProperties, dedupeGoals, mergeMilestoneDraft } from "../lib/goals.js";
-import { readLegacyGoals, mergeLegacyGoals, importBackupBlocks } from "../lib/goal-import.js";
 import { planJobs } from "../pages/api/plan.js";
 process.env.NOTION_API_KEY = "test-only";
 
@@ -40,60 +38,52 @@ test("delta reads overlap rounded Notion timestamps; invalid cursors fail",()=>{
   assert.throws(()=>taskQuery("invalid"),/cursor/);assert.equal(taskQuery().mode,"snapshot");
 });
 
-test("task mapping exposes empty tier/order/link as null and joins all title fragments",()=>{
-  const page={id:"t",properties:{Task:{title:[{plain_text:"one"},{plain_text:" two"}]},Done:{checkbox:true},Goal:{relation:[{id:"p"}]}}};
-  const t=taskFromPage(page,new Map([["p","stable-uid"]]));
-  assert.equal(t.name,"one two");assert.equal(t.goalId,"stable-uid");assert.equal(t.planTier,null);assert.equal(t.planOrder,null);
-  page.properties.Goal.relation=[];assert.equal(taskFromPage(page).goalId,null);
+test("task mapping preserves project tags, task categories and nullable planning fields", async () => {
+  const page = { id: "t", properties: {
+    Task: { title: [{ plain_text: "one" }, { plain_text: " two" }] }, Done: { checkbox: true },
+    Project: { multi_select: [{ name: "Design" }, { name: "FX" }] },
+    "Task Type": { select: { name: "🧍 Personal" } },
+  } };
+  const t = taskFromPage(page);
+  assert.equal(t.name, "one two");
+  assert.deepEqual(t.project, ["Design", "FX"]);
+  assert.equal(t.taskType, "🧍 Personal");
+  assert.equal(t.planTier, null);
+  assert.equal(t.planOrder, null);
+  const props = await taskPatchProperties({ project: t.project, taskType: "💻 Parttime" });
+  assert.deepEqual(props.Project, page.properties.Project);
+  assert.equal(props["Task Type"].select.name, "💻 Parttime");
 });
 
-test("goal linkage can be explicitly cleared and plan fields validated",async()=>{
-  assert.deepEqual((await taskPatchProperties({goalId:null})).Goal,{relation:[]});
-  assert.deepEqual((await taskPatchProperties({planTier:null,planOrder:null})),{Plan:{select:null},"Plan Order":{number:null}});
-  await assert.rejects(taskPatchProperties({planTier:"bad"}),/tier/);
-  await assert.rejects(taskPatchProperties({done:"yes"}),/done/);
-  await assert.rejects(taskPatchProperties({planOrder:NaN}),/order/);
+test("validate plan fields, task dates and multi-select fields", async () => {
+  assert.deepEqual(await taskPatchProperties({ planTier: null, planOrder: null, session: null }), {
+    Plan: { select: null }, "Plan Order": { number: null }, "Buổi": { select: null },
+  });
+  await assert.rejects(taskPatchProperties({ planTier: "bad" }), /tier/);
+  await assert.rejects(taskPatchProperties({ done: "yes" }), /done/);
+  await assert.rejects(taskPatchProperties({ planOrder: NaN }), /order/);
+  await assert.rejects(taskPatchProperties({ session: {} }), /session/);
+  await assert.rejects(taskPatchProperties({ date: "2026-02-29" }), /date/);
+  await assert.rejects(taskPatchProperties({ project: "Design" }), /project/);
+  assert.equal((await taskPatchProperties({ date: "2028-02-29" }))["Due Date"].date.start, "2028-02-29");
 });
 
-test("batch merges tier and order per task and rejects oversized requests",()=>{
-  assert.deepEqual(planJobs({tiers:[{id:"a",tier:"must"}],orders:[{id:"a",order:0}]}),[{id:"a",patch:{planTier:"must",planOrder:0}}]);
-  assert.throws(()=>planJobs({orders:Array.from({length:26},(_,i)=>({id:String(i),order:i}))}),/25/);
+test("batch merges session, tier and order per task, rejects malformed and oversized requests", () => {
+  assert.deepEqual(planJobs({
+    tiers: [{ id: "a", tier: "must" }], orders: [{ id: "a", order: 0 }], sessions: [{ id: "a", session: "🌅 Sáng" }],
+  }), [{ id: "a", patch: { planTier: "must", planOrder: 0, session: "🌅 Sáng" } }]);
+  assert.deepEqual(planJobs({ sessions: [{ id: "a", session: "" }] }), [{ id: "a", patch: { session: null } }]);
+  assert.throws(() => planJobs({ orders: Array.from({ length: 26 }, (_, i) => ({ id: String(i), order: i })) }), /25/);
+  assert.throws(() => planJobs({ sessions: [{ id: "a" }] }), /Missing/);
+  assert.throws(() => planJobs({ sessions: [null] }), /Invalid/);
+  assert.throws(() => planJobs({ sessions: "morning" }), /Invalid/);
 });
 
-test("goal patch updates one milestone checkbox without clobbering others",()=>{
-  const old={uid:"g",title:"Goal",status:"active",milestones:[{id:"m1",text:"First",done:false},{id:"m2",text:"Second",done:true}]};
-  const next={...old,milestones:[{...old.milestones[0],done:true},old.milestones[1]]};
-  assert.deepEqual(changedGoalProperties(next,old),{"Milestone 1 Done":{checkbox:true}});
-  assert.equal(goalProperties(old)["Milestone 2 Done"].checkbox,true);
+test("long Notion rich text remains lossless and below per-item limits", () => {
+  const input = "Việt Nam 🧭 ".repeat(400);
+  assert.equal(plainText(richText(input)), input);
+  assert.ok(richText(input).rich_text.every(t => t.text.content.length <= 1900));
 });
-
-test("legacy cookies and local goals merge by UID, preserve same-title distinct goals",()=>{
-  const a={id:"a",uid:"u",title:"Same",updatedAt:"2026-09-01"}, b={...a,updatedAt:"2026-09-02"}, c={...a,id:"c",uid:"v"};
-  const raw=Buffer.from(JSON.stringify([a])).toString("base64url");
-  const legacy=readLegacyGoals({cookies:{wp_goals_0:raw.slice(0,20),wp_goals_1:raw.slice(20)}});
-  assert.deepEqual(legacy.goals,[a]);
-  assert.deepEqual(mergeLegacyGoals(legacy.goals,[b,c]).map(g=>g.uid),["u","v"]);
-  assert.equal(dedupeGoals([a,b])[0].updatedAt,b.updatedAt);
-  assert.equal(readLegacyGoals({cookies:{wp_goals_0:"truncated"}}).corrupt,true);
-});
-
-test("backups and long Notion rich text remain lossless and below per-item limits",()=>{
-  const input="Việt Nam 🧭 ".repeat(400);
-  assert.equal(plainText(richText(input)),input);assert.ok(richText(input).rich_text.every(t=>t.text.content.length<=1900));
-  const payload={input,links:{task:"g"}};
-  const blocks=importBackupBlocks(payload);
-  assert.deepEqual(JSON.parse(blocks.map(b=>plainText(b.paragraph)).join("")),payload);
-});
-
-
-test("an open milestone text draft preserves a remote done toggle and a remote addition",()=>{
-  const baseline=[{id:"a",text:"Before",done:false}];
-  const latest=[{id:"a",text:"Before",done:true},{id:"b",text:"Remote new",done:false}];
-  const merged=mergeMilestoneDraft([{...baseline[0],text:"After"}],baseline,latest);
-  assert.deepEqual(merged,[{id:"a",text:"After",done:true},latest[1]]);
-  assert.throws(()=>mergeMilestoneDraft([{...baseline[0],text:"After"}],baseline,[]),/Milestone/);
-});
-
 
 test("slow Notion reads do not block writes and concurrency is bounded", async () => {
   const releases = []; let active = 0, peak = 0;

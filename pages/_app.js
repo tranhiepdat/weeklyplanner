@@ -1,9 +1,22 @@
-import GoalsPanel from "../components/GoalsPanel";
+import Head from "next/head";
+import "@fontsource-variable/nunito";
+import "@fontsource-variable/baloo-2";
+import "../styles/planner.css";
 import { PlannerProvider } from "../components/PlannerProvider";
 
 export default function App({ Component, pageProps }) {
-  return <PlannerProvider>
-    <GoalsPanel />
-    <Component {...pageProps} />
-  </PlannerProvider>;
+  return (
+    <>
+      <Head>
+        <title>Weekly Planner · Đạt</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+        <link rel="icon" href="/apple.svg" type="image/svg+xml" />
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+        <link rel="manifest" href="/manifest.json" />
+      </Head>
+      <PlannerProvider>
+        <Component {...pageProps} />
+      </PlannerProvider>
+    </>
+  );
 }

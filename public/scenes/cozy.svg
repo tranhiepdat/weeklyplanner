@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 620 200">
+<style>
+@media(prefers-reduced-motion:no-preference) {
+ .bee {animation: buzz 3s ease-in-out infinite}
+ .eyes {animation: blink 5s infinite;transform-origin:371px 84px}
+ .fruit {animation: tilt 4s ease-in-out infinite;transform-origin:368px 51px}
+}
+@keyframes buzz{50%{transform:translate(10px,-5px)}}
+@keyframes blink{0%,92%,96%,100%{transform:scaleY(1)}94%{transform:scaleY(.07)}}
+@keyframes tilt{50%{transform:rotate(9deg)}}
+</style>
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#ffecad"/><stop offset="1" stop-color="#fffadf"/></linearGradient>
+ <pattern id="cloth" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(19)"><rect width="18" height="18" fill="#fff7d4"/><path d="M4 0v18M0 4h18" stroke="#fa7560" stroke-width="9" opacity=".45"/></pattern>
+ <g id="apple">
+ <path fill="#ed5742" d="M0-10C-25-22-19 17-6 15Q0 13 4 15C20 18 24-21 0-10Z"/>
+ <path d="M1-7Q-2-13 2-19" stroke="#603725" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+ <path fill="#67832f" d="M0-13Q6-24 14-19Q12-11 0-13"/>
+ <path d="M-10-1q0-5 4-5" fill="none" stroke="#ffe49c" stroke-linecap="round" stroke-width="3"/>
+ </g>
+ <g id="leaf" fill="#72913a"><path d="M0 0Q-4-16 18-13Q17 0 0 0Z"/><path d="M0 0l10-8" stroke="#a3bd55" stroke-width="2"/></g>
+ <g id="sprig" fill="#85a53f"><path d="M-3 0Q-32-20-25-27Q-17-34-5-13Q-13-42-4-44Q8-48 5-18Q13-35 21-30Q28-23 5 0Z"/></g>
+ <g id="daisy"><path d="M-2-4C-12-18 11-18 4-5C18-14 20 6 6 2C17 12 0 20 0 6C-7 18-19 6-6 3C-21 2-12-12-2-4Z" fill="#fffef0"/><circle r="4" fill="#ffb432"/></g>
+ <g id="glint" fill="#fffdf2"><path d="M0-12Q1 0 10 0Q1 1 0 12Q-1 1-10 0Q-1-1 0-12Z"/></g>
+ <g id="cloud" fill="#fff9df"><path d="M0 0Q0-16 21-15Q37-53 63-20Q80-28 86-9Q103-12 105 0Z"/></g>
+</defs>
+<path fill="url(#sky)" d="M0 0h620v200H0z"/>
+<use xlink:href="#cloud" transform="translate(44 42) scale(.85)"/><use xlink:href="#cloud" transform="translate(210 75) scale(.7)"/>
+<path fill="#e3db86" d="M0 139Q102 43 262 127Q469 56 620 92V200H0Z"/>
+<path fill="#bfd26d" d="M0 120Q115 77 284 152Q495 48 620 64V200H0Z"/>
+<path fill="#abc45b" d="M0 152Q175 173 301 136Q518 82 620 137V200H0Z"/>
+<g stroke="#fff1bc" stroke-width="9" stroke-linejoin="round">
+<path d="M40 116Q194 135 284 127M40 140Q194 162 284 152" fill="none"/>
+<path d="M122 101v60m41-54v60m42-55v56m45-54v50" stroke-width="16" stroke-linecap="round"/>
+</g>
+<path d="M0 156Q171 138 331 165Q443 132 620 146V200H0Z" fill="#d7df77"/>
+<path d="M0 180Q172 146 279 174Q482 154 620 175V200H0Z" fill="#c8d45a"/>
+<g fill="#c78642"><path d="M556 155Q593 130 570 49L605 37Q591 138 619 166L543 168Z"/><path d="M583 105Q550 109 503 65L516 60Q554 91 589 91Z"/></g>
+<g fill="#91ac3c"><circle cx="602" cy="16" r="82"/><circle cx="521" cy="30" r="58"/><circle cx="461" cy="0" r="54"/><circle cx="548" cy="12" r="53"/></g>
+<path fill="#aec94e" d="M354 0Q387 54 449 35Q458 74 499 47Q530 81 566 50Q579 74 620 54V0Z"/>
+<use xlink:href="#leaf" x="548" y="22"/><use xlink:href="#leaf" x="576" y="62"/><use xlink:href="#leaf" x="505" y="58"/><use xlink:href="#leaf" x="452" y="21"/>
+<use xlink:href="#apple" x="477" y="40"/><use xlink:href="#apple" transform="translate(588 26) scale(1.2) rotate(22)"/><use xlink:href="#apple" transform="translate(537 80) scale(.72) rotate(16)"/>
+<use xlink:href="#sprig" x="560" y="167"/><use xlink:href="#sprig" x="602" y="162"/>
+<use xlink:href="#daisy" x="565" y="141"/><use xlink:href="#daisy" x="608" y="113"/>
+<ellipse fill="#9fab44" opacity=".65" cx="368" cy="184" rx="175" ry="12"/>
+<!-- tabby tail and dark chocolate kitten -->
+<path d="M445 160Q493 176 498 142Q501 115 483 119" fill="none" stroke="#382830" stroke-width="20" stroke-linecap="round"/>
+<g stroke="#34242a" stroke-width="4.5" stroke-linejoin="round">
+<path fill="#392b30" d="M301 76Q298 53 305 22Q312 11 348 45Q371 37 397 43Q428 12 435 25Q444 50 439 77C476 159 275 161 301 76Z"/>
+<path d="M309 60Q308 48 312 33L332 50ZM413 49L429 34L432 61Z" stroke="none" fill="#f3a29a"/>
+<g class="eyes"><g fill="#fff7d6" stroke="none"><ellipse cx="341" cy="82" rx="14" ry="17"/><ellipse cx="401" cy="82" rx="14" ry="17"/></g>
+<g fill="#39292b" stroke="none"><ellipse cx="344" cy="84" rx="8.5" ry="12"/><ellipse cx="398" cy="84" rx="8.5" ry="12"/></g>
+<g fill="#fff" stroke="none"><circle cx="346" cy="79" r="3"/><circle cx="400" cy="79" r="3"/></g></g>
+<path stroke="#fff0cb" d="M361 97q4 8 10-1q5 9 11 1" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+<path d="M366 89q5-3 10 0q-5 10-10 0" fill="#ffb1a5" stroke="none"/>
+<g stroke="none" fill="#f09686"><ellipse cx="319" cy="99" rx="10" ry="5"/><ellipse cx="423" cy="99" rx="10" ry="5"/></g>
+<path d="M305 91l-23-7m21 15l-22 2m158-11 21-7m-22 16 21 3" stroke-linecap="round" stroke-width="3" fill="none"/>
+</g>
+<g class="fruit"><use xlink:href="#apple" transform="translate(367 36) rotate(-12) scale(1.5)"/></g>
+<!-- picnic basket -->
+<path d="M236 173L210 200H548L481 162Z" fill="url(#cloth)"/>
+<g stroke="#844d29" stroke-width="3.6">
+<path d="M281 128L293 175Q295 185 313 185H436Q448 185 450 173L460 128Z" fill="#f2b54d"/>
+<path d="M287 148H454M293 166H451M310 135L316 185M343 133L345 185M376 134V185M405 132L402 184M435 133L428 184" opacity=".5" fill="none"/>
+<rect x="271" y="119" rx="9" width="201" height="17" fill="#ffd171"/>
+</g>
+<path d="M356 118Q403 112 465 119L414 172Z" fill="url(#cloth)" stroke="#945338" stroke-linejoin="round" stroke-width="3"/>
+<use xlink:href="#apple" transform="translate(288 105) rotate(-29) scale(1.38)"/>
+<use xlink:href="#apple" transform="translate(456 109) rotate(35) scale(1.1)"/>
+<g fill="#392b30"><rect x="315" y="109" width="34" height="34" rx="16"/><rect x="395" y="109" width="34" height="34" rx="16"/></g>
+<path d="M326 133v6m9-6v6m71-6v6m10-6v6" stroke="#766061" stroke-width="2.5" stroke-linecap="round"/>
+<use xlink:href="#apple" transform="translate(262 161) rotate(13) scale(1.65)"/>
+<use xlink:href="#apple" transform="translate(493 173) rotate(23) scale(1.3)"/>
+<use xlink:href="#sprig" x="223" y="189"/><use xlink:href="#sprig" x="109" y="203"/>
+<use xlink:href="#daisy" x="221" y="163"/><use xlink:href="#daisy" x="197" y="187"/><use xlink:href="#daisy" x="134" y="179"/>
+<use xlink:href="#sprig" x="580" y="202"/><use xlink:href="#daisy" x="573" y="179"/><use xlink:href="#daisy" x="540" y="166"/>
+<use xlink:href="#glint" x="184" y="56"/><use xlink:href="#glint" x="275" y="46"/><use xlink:href="#glint" x="511" y="98"/>
+<g stroke="#c48429" stroke-width="4" stroke-linecap="round"><path d="M279 66l-11-3m27-15-3-9m-3 20-14-12"/></g>
+<g class="bee"><g transform="translate(214 43) rotate(18)" stroke="#693925" stroke-width="2.4">
+ <path d="M0-5Q-15-29-17-15Q-17-6-4-3Q-27-7-17 2Q-6 7 1-3" fill="#fffef5"/><ellipse rx="13" ry="9" fill="#ffca47"/><path d="M-6-7v14M0-9V9" stroke-width="4"/><circle cx="7" cy="-2" r="1"/></g></g>
+<path d="M187 52C148 102 115 30 143 43C171 56 123 93 85 77" fill="none" stroke="#b98142" stroke-width="1.8" stroke-dasharray="4 5" stroke-linecap="round"/>
+</svg>
