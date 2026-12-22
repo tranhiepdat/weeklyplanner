@@ -1,18 +1,34 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
+const skins = ["cozy", "cutie", "dark", "koi", "lunar", "cosmic", "light", "nature"];
+const actions = [
+  "tap",
+  "select",
+  "tab",
+  "open",
+  "back",
+  "lift",
+  "drop",
+  "pin",
+  "undo",
+  "remove",
+  "send",
+  "add",
+  "save",
+  "done",
+  "win",
+  "theme",
+];
+
 class Param {
+  value = 1;
   events = [];
-  value = 0;
-  setValueAtTime(v, t) {
-    this.events.push(["set", v, t]);
+  setValueAtTime(value, time) {
+    this.events.push(["set", value, time]);
   }
-  linearRampToValueAtTime(v, t) {
-    this.events.push(["linear", v, t]);
-  }
-  exponentialRampToValueAtTime(v, t) {
-    assert.ok(v > 0);
-    this.events.push(["exponential", v, t]);
+  exponentialRampToValueAtTime(value, time) {
+    this.events.push(["ramp", value, time]);
   }
 }
 
@@ -27,13 +43,12 @@ class Node {
 }
 
 class Voice extends Node {
-  frequency = new Param();
+  playbackRate = new Param();
   start(time) {
     this.startTime = time;
   }
-  stop(time) {
-    if (time == null) this.stopped = true;
-    else this.endTime = time;
+  stop() {
+    this.stopped = true;
   }
 }
 
@@ -46,9 +61,10 @@ async function fixture(t, webkit = false) {
     destination = {};
     sources = [];
     gains = [];
-    filters = [];
-    buffers = 0;
-    constructor() {
+    buffers = [];
+    resumes = 0;
+    constructor(options) {
+      this.options = options;
       contexts.push(this);
     }
     createGain() {
@@ -56,26 +72,19 @@ async function fixture(t, webkit = false) {
       this.gains.push(node);
       return node;
     }
-    createBiquadFilter() {
-      const filter = Object.assign(new Node(), { frequency: new Param(), Q: new Param() });
-      this.filters.push(filter);
-      return filter;
-    }
-    createOscillator() {
-      const source = new Voice();
-      this.sources.push(source);
-      return source;
-    }
     createBufferSource() {
-      const source = this.createOscillator();
-      source.type = "noise";
-      return source;
+      const voice = new Voice();
+      this.sources.push(voice);
+      return voice;
     }
-    createBuffer(_, length) {
-      this.buffers++;
-      return { getChannelData: () => new Float32Array(length) };
+    createBuffer(channels, length, rate) {
+      const data = new Float32Array(length);
+      const buffer = { channels, sampleRate: rate, duration: length / rate, getChannelData: () => data };
+      this.buffers.push(buffer);
+      return buffer;
     }
     async resume() {
+      this.resumes++;
       this.state = "running";
     }
   }
@@ -85,57 +94,173 @@ async function fixture(t, webkit = false) {
     if (old) globalThis.window = old;
     else delete globalThis.window;
   });
-  const sound = await import("../lib/sound.js?" + encodeURIComponent(t.name));
-  return { ...sound, contexts };
+  const api = await import("../lib/sound.js?" + encodeURIComponent(t.name));
+  function play(action) {
+    const ctx = contexts[0];
+    const from = ctx?.sources.length ?? 0;
+    if (ctx) ctx.currentTime += 1;
+    api.sound(action);
+    return contexts[0]?.sources.slice(from) ?? [];
+  }
+  return { ...api, contexts, play };
 }
 
-test("soundCount tracks every attempted cue, hover never starts audio and stays throttled", async (t) => {
-  const { sound, tune, soundCount, contexts } = await fixture(t);
-  sound("hover");
-  tune("cutie", 0);
-  sound("tap");
-  assert.equal(soundCount(), 2);
+test("hover, ambient, error and unknown actions stay silent even after activation", async (t) => {
+  const { sound, soundCount, contexts, play } = await fixture(t);
+  const silent = ["hover", "ambient", "error", "unknown", "constructor"];
+  silent.forEach(sound);
   assert.equal(contexts.length, 0);
-  tune("cozy", 0.55);
+  sound();
+  assert.ok(contexts[0].sources.length > 0);
+  for (const action of silent) assert.equal(play(action).length, 0);
+  assert.equal(soundCount(), 11);
+});
+
+test("priming is silent, gesture gated and idempotent, and can wake a suspended audio clock", async (t) => {
+  const { primeSound, soundCount, contexts, tune, sound } = await fixture(t, true);
+  tune("light", 0);
+  primeSound();
+  sound("save");
+  tune("light", 0.25);
   window.navigator = { userActivation: { hasBeenActive: false } };
-  sound("open");
+  primeSound();
+  sound("tap");
   assert.equal(contexts.length, 0);
   window.navigator.userActivation.hasBeenActive = true;
-  sound();
-  const ctx = contexts[0],
-    initial = ctx.sources.length;
-  assert.ok(initial > 0);
-  sound("hover");
-  assert.equal(ctx.sources.length, initial);
-  ctx.currentTime += 0.3;
-  sound("hover");
-  sound("hover");
-  assert.equal(ctx.sources.length, 2 * initial);
-  assert.equal(soundCount(), 7);
+  primeSound();
+  primeSound();
+  const ctx = contexts[0];
+  assert.equal(ctx.options.latencyHint, "interactive");
+  assert.equal(ctx.sources.length, 0);
+  assert.equal(ctx.buffers.length, 0);
+  assert.equal(soundCount(), 2);
+  ctx.state = "interrupted";
+  primeSound();
+  sound("tap");
+  assert.equal(ctx.resumes, 1);
+  assert.equal(ctx.state, "running");
   assert.equal(contexts.length, 1);
+  assert.equal(ctx.sources[0].startTime, ctx.currentTime);
 });
 
-test("all themes have distinct signatures and schedule their notes on the audio clock", async (t) => {
-  const { sound, tune, contexts } = await fixture(t, true);
+test("idle warmup never stalls a press, ignores stale requests and skips already-rendered samples", async (t) => {
+  const { tune, sound, primeSound, contexts } = await fixture(t);
+  const pending = [];
+  window.requestIdleCallback = (callback) => pending.push(callback);
+  const run = (time) => pending.shift()({ timeRemaining: () => time });
+  primeSound();
+  primeSound();
+  const ctx = contexts[0];
+  assert.equal(pending.length, 1);
+  assert.equal(ctx.buffers.length, 0);
+  run(1);
+  assert.equal(ctx.buffers.length, 0);
+  primeSound();
+  tune("light", 0.55);
+  run(10);
+  assert.equal(ctx.buffers.length, 0);
+  primeSound();
+  run(10);
+  assert.equal(ctx.buffers.length, 1);
+  assert.equal(ctx.sources.length, 0);
+  sound("done");
+  assert.equal(ctx.buffers[0], ctx.sources[0].buffer);
+  primeSound();
+  assert.equal(pending.length, 0);
+});
+
+test("each skin has a distinct physical contact and a delayed release, scheduled on the audio clock", async (t) => {
+  const { tune, play, contexts } = await fixture(t);
   const signatures = new Set();
-  for (const theme of ["cozy", "cutie", "dark", "koi", "lunar", "cosmic", "light", "nature"]) {
-    tune(theme, 0.55);
-    const first = contexts[0]?.sources.length || 0;
-    sound("done");
-    const voices = contexts[0].sources.slice(first);
-    assert.ok(voices.length >= 5);
-    assert.ok(voices.some((v) => v.startTime > 0));
-    assert.ok(voices.every((v) => v.endTime > v.startTime && v.endTime < 1.5));
-    signatures.add(JSON.stringify(voices.map((v) => [v.type, v.frequency.events, v.startTime])));
+  for (const skin of skins) {
+    tune(skin, 0.55);
+    const voices = play("done");
+    const ctx = contexts[0];
+    assert.equal(voices.length, 4);
+    assert.equal(voices[0].startTime, ctx.currentTime);
+    const offsets = voices.map((v) => Math.round(1000 * (v.startTime - ctx.currentTime)));
+    assert.ok(offsets[2] > 40 && offsets[3] < 100);
+    signatures.add(
+      JSON.stringify(
+        voices.map((voice, i) => [ctx.buffers.indexOf(voice.buffer), voice.playbackRate.value, offsets[i]]),
+      ),
+    );
   }
-  assert.equal(signatures.size, 8);
-  assert.ok(contexts[0].sources.some((v) => v.type === "noise" && v.loop));
-  sound("win");
-  assert.equal(contexts[0].buffers, 1);
+  assert.equal(signatures.size, skins.length);
   assert.equal(contexts.length, 1);
 });
 
-test("mute silences active and future notes, and unmuting does not replay them", async (t) => {
+test("saving, adding, checking and moving have distinct attacks, materials and release timing", async (t) => {
+  const { tune, play, contexts } = await fixture(t);
+  for (const skin of skins) {
+    tune(skin, 0.55);
+    const signatures = new Set();
+    for (const action of actions) {
+      const voices = play(action);
+      const ctx = contexts[0];
+      assert.ok(voices.length >= 1 && voices.length <= 5, action);
+      assert.equal(voices[0].startTime, ctx.currentTime);
+      assert.ok(voices.every((v) => v.startTime + v.buffer.duration / 0.58 < ctx.currentTime + 0.62));
+      assert.ok(voices.reduce((sum, v) => sum + v.output.gain.value, 0) < 0.8);
+      signatures.add(
+        JSON.stringify(
+          voices.map((v) => [
+            ctx.buffers.indexOf(v.buffer),
+            Math.round(1000 * (v.startTime - ctx.currentTime)),
+          ]),
+        ),
+      );
+    }
+    assert.equal(signatures.size, actions.length, skin);
+  }
+});
+
+test("bounded, non-looping one-shots reuse a small cache with smooth edges and damped tails", async (t) => {
+  const { tune, play, contexts } = await fixture(t);
+  for (let pass = 0; pass < 2; pass++) {
+    for (const skin of skins) {
+      tune(skin, 1);
+      for (const cue of actions) play(cue);
+    }
+    assert.equal(contexts[0].buffers.length, 8);
+  }
+  const { buffers, sources } = contexts[0];
+  let bytes = 0;
+  for (const buffer of buffers) {
+    const samples = buffer.getChannelData(0);
+    bytes += samples.byteLength;
+    assert.equal(buffer.channels, 1);
+    assert.equal(buffer.sampleRate, 24000);
+    assert.ok(buffer.duration > 0.05 && buffer.duration < 0.23);
+    assert.ok(samples[0] === 0 && samples.at(-1) === 0);
+    let peak = 0,
+      energy = 0,
+      tail = 0,
+      edge = 0;
+    for (let i = 0; i < samples.length; i++) {
+      const sample = samples[i];
+      peak = Math.max(peak, Math.abs(sample));
+      energy += sample * sample;
+      if (i > samples.length * 0.8) tail += sample * sample;
+      if (i) edge += (sample - samples[i - 1]) ** 2;
+    }
+    assert.ok(peak > 0.82 && peak < 0.9);
+    assert.ok(energy > 1 && tail / energy < 0.002);
+    // Catch unfiltered noise or an accidental high-frequency carrier.
+    assert.ok(edge / energy < 0.65);
+  }
+  assert.ok(bytes < 130000);
+  for (const voice of sources) {
+    assert.ok(!voice.loop);
+    const rate = voice.playbackRate;
+    assert.ok(rate.value > 0.58 && rate.value < 1.6);
+    assert.ok(rate.events.every(([, value]) => value > 0.5 && value < 1.6));
+    voice.onended?.();
+  }
+  assert.ok(sources.every((v) => v.disconnected && v.output.disconnected));
+});
+
+test("mute and skin changes cancel active and delayed layers, unmuting never replays them", async (t) => {
   const { sound, tune, contexts } = await fixture(t);
   tune("light", 0.6);
   sound("win");
@@ -153,103 +278,49 @@ test("mute silences active and future notes, and unmuting does not replay them",
   assert.equal(ctx.sources.length, total);
   sound("select");
   assert.ok(ctx.sources.length > total);
+  tune("dark", 2);
+  assert.equal(master.value, 1);
+  assert.ok(ctx.sources.every((v) => v.stopped && v.disconnected));
+  tune("dark", NaN);
+  assert.equal(master.value, 0);
 });
 
-test("UI cues stay bounded and clean up on completion", async (t) => {
-  const { sound, tune, contexts } = await fixture(t);
-  tune("nature", 1);
-  for (const cue of [
-    "tap",
-    "open",
-    "back",
-    "lift",
-    "drop",
-    "pin",
-    "select",
-    "add",
-    "undo",
-    "error",
-    "theme",
-    "win",
-    "win",
-  ]) {
-    if (contexts[0]) contexts[0].currentTime += 0.5;
-    const n = contexts[0]?.sources.length || 0;
-    sound(cue);
-    const sources = contexts[0].sources;
-    assert.ok(sources.length > n);
-    assert.ok(sources.filter((v) => !v.disconnected).length <= 24);
-  }
-  for (const source of contexts[0].sources) source.onended?.();
-  assert.ok(contexts[0].sources.every((v) => v.disconnected && v.output.disconnected));
-  contexts[0].state = "suspended";
-  const before = contexts[0].sources.length;
-  sound("hover");
-  assert.equal(contexts[0].sources.length, before);
-  sound("tap");
-  assert.equal(contexts[0].state, "running");
-});
-
-test("only soft sine partials and filtered air play, with rounded attacks and decays to silence", async (t) => {
-  const { sound, tune, contexts } = await fixture(t);
-  for (const theme of ["cozy", "cutie", "dark", "koi", "lunar", "cosmic", "light", "nature"]) {
-    tune(theme, 1);
-    for (const cue of ["tap", "pin", "done", "win"]) {
-      if (contexts[0]) contexts[0].currentTime += 2;
-      const first = contexts[0]?.sources.length || 0;
-      sound(cue);
-      const { sources, filters } = contexts[0];
-      assert.ok(sources.length > first);
-      assert.equal(filters.filter((f) => f.type === "lowpass").length, 2);
-      assert.ok(filters.every((f) => f.frequency.value < 1350));
-      for (const voice of sources.slice(first)) {
-        assert.ok(["noise", "sine"].includes(voice.type));
-        const frequencies = voice.frequency.events.map((event) => event[1]);
-        assert.ok(frequencies.every((f) => f > 0 && f < 1350));
-        if (frequencies.length) assert.ok(Math.max(...frequencies) / Math.min(...frequencies) < 1.3);
-        const events = (voice.type === "noise" ? voice.output.output : voice.output).gain.events;
-        assert.equal(events[0][1], 0);
-        assert.ok(events[3][2] - voice.startTime >= 0.011);
-        assert.ok(events[3][1] < 0.05);
-        assert.equal(events.at(-1)[1], 0);
-      }
-    }
-  }
-});
-
-test("soft hover never suppresses taps, but rapid taps and overlapping reward flourishes are throttled", async (t) => {
-  const { sound, soundCount, contexts } = await fixture(t);
+test("bursts are bounded, confirmations survive taps, and undo cancels a pending reward", async (t) => {
+  const { sound, contexts } = await fixture(t);
   sound("tap");
   const ctx = contexts[0];
-  const tapPeak = ctx.sources[0].output.gain.events[3][1];
-  ctx.currentTime = 0.3;
-  sound("hover");
-  assert.ok(ctx.sources[3].output.gain.events[3][1] < tapPeak * 0.2);
-  sound("tap");
-  const played = ctx.sources.length;
-  assert.equal(played, 9);
-  for (let i = 0; i < 25; i++) {
-    ctx.currentTime += 0.003;
+  const count = ctx.sources.length;
+  for (let i = 0; i < 20; i++) {
+    ctx.currentTime += 0.002;
     sound("tap");
   }
+  assert.equal(ctx.sources.length, count);
+  sound("save");
+  assert.ok(ctx.sources.length > count);
+  ctx.currentTime += 0.3;
+  sound("done");
+  const reward = ctx.sources.slice(-4);
+  const played = ctx.sources.length;
+  sound("done");
+  sound("select");
   assert.equal(ctx.sources.length, played);
-  sound("done");
-  const notes = ctx.sources.length;
-  assert.ok(notes > played);
-  ctx.currentTime += 0.16;
-  sound("tap");
-  sound("done");
-  assert.equal(ctx.sources.length, notes);
-  assert.equal(soundCount(), 31);
+  sound("undo");
+  assert.ok(reward.filter((v) => v.startTime > ctx.currentTime).every((v) => v.stopped));
+  for (let i = 0; i < 200; i++) {
+    ctx.currentTime += 0.015;
+    sound(actions[i % actions.length]);
+    assert.ok(ctx.sources.filter((v) => !v.disconnected).length <= 12);
+  }
 });
 
-test("optional sound never blocks interaction when audio is unavailable", async (t) => {
-  const { sound, soundCount } = await fixture(t);
+test("audio failures and browsers without Web Audio do not block actions", async (t) => {
+  const { sound, primeSound, soundCount } = await fixture(t);
   window.AudioContext = class {
     constructor() {
       throw new Error("blocked");
     }
   };
+  assert.doesNotThrow(primeSound);
   assert.doesNotThrow(() => sound("select"));
   delete window.AudioContext;
   assert.doesNotThrow(() => sound("hover"));

@@ -91,6 +91,18 @@ export function PlannerProvider({ children, request, cacheKey = CACHE_KEY }) {
     return () => clearTimeout(timer);
   }, [cacheKey, state.tasks, state.pendingCount, state.serverLoaded, state.isDemo]);
 
+  // The optimistic overlay and recoverable drafts only live in this tab.
+  const unsaved = state.pendingCount > 0 || state.errors.length > 0;
+  useEffect(() => {
+    if (!unsaved) return;
+    const warn = (event) => {
+      event.preventDefault();
+      event.returnValue = true;
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [unsaved]);
+
   const value = useMemo(() => ({ ...state, ...store, today }), [state, store, today]);
   return (
     <PlannerContext.Provider value={value}>
@@ -132,7 +144,7 @@ export function usePlanner() {
   return planner;
 }
 
-export function PlannerSyncNotice() {
+export function PlannerSyncNotice({ onEdit }) {
   const p = usePlanner();
   if (!p.syncError && !p.errors.length && !p.pendingCount) return null;
   return (
@@ -142,11 +154,23 @@ export function PlannerSyncNotice() {
           {p.syncError} <button onClick={() => p.sync({ full: true })}>Thử đồng bộ lại</button>
         </div>
       )}
-      {p.errors.map((e) => (
-        <div key={e.id} role="alert">
-          {e.message} <button onClick={() => p.retryError(e.id)}>Thử lưu lại</button>
-        </div>
-      ))}
+      {p.errors.map((e) => {
+        const task = e.draft && p.tasks.find((t) => t.id === e.draft.id);
+        const name = e.draft?.patch.name || task?.name || e.createName;
+        return (
+          <div key={e.id} role="alert">
+            {name && <>Chưa lưu “{name}”. </>}
+            {e.message}{" "}
+            {!e.conflict && (!e.draft || task) && (
+              <button onClick={() => p.retryError(e.id)}>Thử lưu lại</button>
+            )}
+            {task && onEdit && <button onClick={() => onEdit(task, true)}>Mở bản nháp</button>}
+            {(e.createName || (e.draft && !task)) && (
+              <button onClick={() => p.discardError(e.id)}>Bỏ qua</button>
+            )}
+          </div>
+        );
+      })}
       {p.pendingCount > 0 && <span>Đang lưu {p.pendingCount} thay đổi…</span>}
     </div>
   );

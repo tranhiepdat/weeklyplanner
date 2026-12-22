@@ -234,3 +234,86 @@ test("retrying a failed batch after a remote deletion still saves the remaining 
   assert.deepEqual(batches[1], [{ id: "a", order: 1 }]);
   assert.deepEqual(store.getSnapshot().tasks, [task({ planOrder: 1 })]);
 });
+
+test("a slow task does not stall independent saves or remove another pending edit", async () => {
+  const slow = deferred(), writes = [];
+  const { store } = fixture({ cache: snapshot([task(), task({ id: "b" })]), handle: async (_, { body }) => {
+    writes.push(body);
+    if (body.name === "Slow") await slow.promise;
+    return { task: task(body) };
+  } });
+  const first = store.updateTask("a", { name: "Slow" });
+  const second = store.updateTask("a", { name: "Latest" });
+  const independent = store.updateTask("b", { name: "Fast" });
+  await turn();
+  assert.deepEqual(writes.map(w => w.name), ["Slow", "Fast"]);
+  assert.equal(await independent, true);
+  assert.equal(store.getSnapshot().pendingCount, 2);
+  assert.deepEqual(store.getSnapshot().tasks.map(t => t.name), ["Latest", "Fast"]);
+  slow.resolve();
+  await Promise.all([first, second]);
+  assert.deepEqual(writes.map(w => w.name), ["Slow", "Fast", "Latest"]);
+  assert.equal(store.getSnapshot().pendingCount, 0);
+  assert.deepEqual(store.getSnapshot().tasks.map(t => t.name), ["Latest", "Fast"]);
+});
+
+test("only three independent writes start at once and overlapping batches reserve every task", async () => {
+  const gate = deferred(), starts = [];
+  const tasks = ["a","b","c","d","e"].map(id => task({ id }));
+  const { store } = fixture({ cache: snapshot(tasks), handle: async (url, { body }) => {
+    starts.push(body.id || "batch");
+    await gate.promise;
+    if (url === "/api/plan") return { results: body.orders.map(({ id }) => ({ id, ok: true })) };
+    return { task: task(body) };
+  } });
+  const batch = store.planBatch([{ id: "a", planOrder: 0 }, { id: "b", planOrder: 0 }]);
+  const edits = tasks.map(t => store.updateTask(t.id, { name: "Edit" }));
+  await turn();
+  assert.deepEqual(starts, ["batch", "c", "d"]);
+  gate.resolve();
+  await Promise.all([batch, ...edits]);
+  assert.equal(starts.length, 6);
+  assert.equal(store.getSnapshot().pendingCount, 0);
+});
+
+test("the retryable editor draft contains only fields not superseded by newer edits", async () => {
+  const gate = deferred(), bodies = [];
+  const original = task({ project: ["KUN"] });
+  let actual = original;
+  const { store } = fixture({ cache: snapshot([original]), handle: async (url, { body }) => {
+    bodies.push(body);
+    if (bodies.length === 1) return gate.promise;
+    const { expected, ...patch } = body;
+    actual = { ...actual, ...patch };
+    return { task: actual };
+  } });
+  const first = store.updateTask("a", { name: "Old", project: ["Mây"] }, original);
+  const next = store.updateTask("a", { name: "New" });
+  await turn();
+  gate.reject(new Error("offline"));
+  assert.equal(await first, false);
+  assert.equal(await next, true);
+  const [failure] = store.getSnapshot().errors;
+  assert.deepEqual(failure.draft, { id: "a", patch: { project: ["Mây"] } });
+  assert.equal(await store.retryError(failure.id), true);
+  assert.deepEqual(bodies.at(-1), { id: "a", project: ["Mây"], expected: { project: ["KUN"] } });
+  assert.deepEqual(store.getSnapshot().tasks[0], { ...original, name: "New", project: ["Mây"] });
+  assert.equal(store.getSnapshot().errors.length, 0);
+});
+
+test("a conflict exposes the latest row and preserves the draft without a blind retry", async () => {
+  const original = task();
+  const current = task({ name: "Remote", done: true });
+  const { store, requests } = fixture({ cache: snapshot([original]), handle: () => {
+    throw Object.assign(new Error("Review before saving"), { current });
+  } });
+  assert.equal(await store.updateTask("a", { name: "Local" }, original), false);
+  const [error] = store.getSnapshot().errors;
+  assert.equal(error.conflict, true);
+  assert.equal(error.draft.patch.name, "Local");
+  assert.deepEqual(store.getSnapshot().tasks, [current]);
+  await store.retryError(error.id);
+  assert.equal(requests.length, 1);
+  store.discardError(error.id);
+  assert.equal(store.getSnapshot().errors.length, 0);
+});

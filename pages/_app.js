@@ -1,6 +1,4 @@
 import Head from "next/head";
-import "@fontsource-variable/nunito";
-import "@fontsource-variable/baloo-2";
 import "@fontsource-variable/manrope";
 import "@fontsource-variable/lora";
 import "@fontsource-variable/oxanium";

@@ -8,7 +8,7 @@
 .banner h1 {
   font-size: 1rem;
   letter-spacing: 0;
-  font-weight: 800;
+  font-weight: 700;
   margin: 0 0 5px;
   color: var(--ink);
 }
@@ -17,7 +17,7 @@ button.verse-line {
   font-size: 1.21rem;
   line-height: 1.32;
   max-width: 100%;
-  font-weight: 850;
+  font-weight: 700;
   color: var(--ink);
   padding: 0;
 }
@@ -35,7 +35,7 @@ button.verse-line {
   font-size: 0.78rem;
   margin-top: 5px;
   font-style: normal;
-  font-weight: 800;
+  font-weight: 700;
   color: color-mix(in srgb, var(--ink) 80%, var(--accent));
 }
 .banner .progress-set {
@@ -55,11 +55,8 @@ button.verse-line {
 .banner .scenery img {
   object-position: 61% 50%;
 }
-.page-clips,
 .actions .refresh,
-.plan-day span,
-.column-art,
-.mood-garden {
+.plan-day span {
   display: none;
 }
 .session-title svg.session-badge {
@@ -72,7 +69,7 @@ button.verse-line {
 }
 .session-title h3,
 .done-toggle strong {
-  font-weight: 900;
+  font-weight: 700;
 }
 .session-title .plain {
   background: var(--soft);
@@ -91,21 +88,10 @@ button.verse-line {
 .task .tags svg {
   flex: none;
 }
-.swatch-friend {
-  margin-right: auto;
-}
-.theme-sample span img.swatch-friend {
-  width: 30px;
-  height: 30px;
-  aspect-ratio: 1;
-}
 .theme-sample span {
   justify-content: flex-start;
   padding: 5px 8px;
   gap: 6px;
-}
-.theme-sample span img {
-  margin: 0;
 }
 .theme-sample span svg {
   margin-left: auto;
@@ -124,7 +110,7 @@ button.verse-line {
 }
 @media (min-width: 1100px) {
   .wrap {
-    width: min(95.8%, 1920px);
+    width: min(94%, 1640px);
   }
   .top-inner {
     height: 68px;
@@ -205,23 +191,6 @@ button.verse-line {
   .days b {
     font-size: 1.35rem;
   }
-  .page-clips {
-    display: flex;
-    position: absolute;
-    inset: -9px 10% auto;
-    gap: 5%;
-  }
-  .page-clips i {
-    width: 9px;
-    height: 20px;
-    border-radius: 8px;
-    background: var(--muted);
-    border: 2px solid var(--paper);
-    box-shadow: 0 2px 0 color-mix(in srgb, var(--ink) 40%, transparent);
-  }
-  .page-clips i:nth-child(2) {
-    margin-right: auto;
-  }
   .agenda > .refresh {
     display: none;
   }
@@ -234,12 +203,6 @@ button.verse-line {
     display: flex;
     align-items: center;
     gap: 10px;
-  }
-  .actions h2::before {
-    content: "";
-    height: 30px;
-    width: 29px;
-    background: var(--motif) center/contain no-repeat;
   }
   .actions .refresh {
     display: flex;
@@ -260,9 +223,6 @@ button.verse-line {
   .agenda .actions .add {
     margin-left: 1px;
     padding-inline: 18px;
-  }
-  .agenda .sync-notice {
-    margin-bottom: 10px;
   }
   .view-plan aside {
     margin-top: 23px;
@@ -285,43 +245,6 @@ button.verse-line {
     font-size: clamp(1.05rem, 1.6vw, 1.55rem);
     min-width: 0;
   }
-  .view-plan .mood-garden {
-    display: block;
-    position: absolute;
-    inset: auto 0 0;
-    height: calc(100% - 113px);
-    min-height: 72px;
-    background: var(--ribbon) center bottom/100% clamp(48px, 4.5vw, 86px) no-repeat;
-    z-index: -1;
-  }
-  .mood-garden:before {
-    content: "";
-    position: absolute;
-    inset: auto 9% 14% auto;
-    width: 44%;
-    height: 88%;
-    background: var(--buddy) center bottom/contain no-repeat;
-  }
-  .mood-garden i {
-    position: absolute;
-    left: 20%;
-    top: 28%;
-    width: 22px;
-    height: 22px;
-    background: var(--motif) center/contain no-repeat;
-    rotate: -18deg;
-  }
-  .mood-garden i:nth-child(2) {
-    left: 36%;
-    top: 10%;
-    scale: 0.72;
-    rotate: 18deg;
-  }
-  .mood-garden i:nth-child(3) {
-    left: 13%;
-    top: 8%;
-    scale: 0.5;
-  }
 }
 .board-wide {
   --gutter: clamp(10px, 1.07vw, 22px);
@@ -338,8 +261,8 @@ button.verse-line {
 .board-column,
 .board-strip {
   --tone: var(--accent);
-  --lane-bg: color-mix(in srgb, var(--tone) 5%, var(--paper));
-  --lane-line: color-mix(in srgb, var(--tone) 43%, var(--paper));
+  --lane-bg: color-mix(in srgb, var(--tone) 3%, var(--paper));
+  --lane-line: var(--line);
   background: var(--lane-bg);
   border: 1px solid var(--lane-line);
   border-radius: var(--lane-radius);
@@ -360,28 +283,27 @@ button.verse-line {
 }
 .board-column {
   min-height: 255px;
-  padding-bottom: clamp(32px, 3.1vw, 62px);
+  padding-bottom: 2px;
 }
 .board-column > .session-title {
   width: calc(100% + 2 * var(--inset));
   margin: 0 calc(-1 * var(--inset)) 14px;
   padding: 6px var(--inset);
-  min-height: 55px;
+  min-height: 51px;
   gap: 7px;
   border-radius: var(--lane-head);
-  color: color-mix(in srgb, var(--ink) 78%, var(--tone));
-  background-color: color-mix(in srgb, var(--tone) 22%, var(--paper));
-  background-image: var(--lane-pattern);
-  border-bottom: 1px dashed var(--lane-line);
+  color: var(--ink);
+  background: color-mix(in srgb, var(--tone) 7%, var(--paper));
+  border-bottom: 1px solid var(--line);
 }
 .board-column .session-title .session-badge {
-  width: clamp(35px, 2.95vw, 47px);
+  width: 29px;
   height: auto;
 }
 .board-column > .session-title :is(h3, strong) {
   font-family: var(--heading);
-  font-weight: 800;
-  font-size: clamp(1.04rem, 1.3vw, 1.48rem);
+  font-weight: 700;
+  font-size: clamp(0.94rem, 1.12vw, 1.16rem);
   line-height: 1.15;
   letter-spacing: -0.02em;
 }
@@ -389,7 +311,7 @@ button.verse-line {
   font-size: 0.7rem;
   color: inherit;
   margin: 0;
-  font-weight: 800;
+  font-weight: 700;
 }
 .board-column > .session-title .bubble {
   background: var(--paper);
@@ -405,7 +327,6 @@ button.verse-line {
 .board-column > .session-title .plain {
   background: var(--paper);
   border: 1px solid var(--lane-line);
-  box-shadow: 0 2px var(--lane-line);
 }
 .board-column > .done-toggle:disabled {
   opacity: 1;
@@ -416,7 +337,7 @@ button.verse-line {
   border-color: var(--lane-line);
   min-height: 88px;
   gap: 6px;
-  font-weight: 800;
+  font-weight: 700;
   font-size: 0.84rem;
   text-align: center;
 }
@@ -466,47 +387,12 @@ button.verse-line {
   border-color: var(--tone);
   background: color-mix(in srgb, var(--paper) 91%, transparent);
   color: var(--ink);
-  font-weight: 900;
+  font-weight: 700;
   pointer-events: none;
 }
 .completed-group.drop-target .complete-drop {
   background: color-mix(in srgb, var(--finish) 31%, var(--paper));
   box-shadow: inset 0 0 0 5px var(--paper);
-}
-.board-column .column-art {
-  display: block;
-  position: absolute;
-  inset: auto 0 0;
-  height: clamp(34px, 3.45vw, 66px);
-  pointer-events: none;
-  border-radius: var(--lane-base);
-  overflow: hidden;
-  background: var(--ribbon) center bottom/100% 100% no-repeat;
-}
-.board-column:nth-child(even) .column-art {
-  transform: scaleX(-1);
-}
-.board-column .column-art i {
-  display: block;
-  position: absolute;
-  top: 30%;
-  left: 17%;
-  width: 12px;
-  height: 12px;
-  background: var(--motif) center/contain no-repeat;
-}
-.board-column .column-art i:nth-child(2) {
-  left: 85%;
-  top: 10%;
-  scale: 0.75;
-}
-.board-column .column-art i:nth-child(3) {
-  left: 43%;
-  top: 42%;
-  scale: 0.5;
-}
-.board-column:nth-child(3) .column-art i:first-child {
-  left: 66%;
 }
 .board-column .task {
   margin-bottom: 11px;
@@ -672,10 +558,6 @@ button.verse-line {
     min-height: 28px;
     width: 28px;
     min-width: 28px;
-  }
-  .theme-sample span img.swatch-friend {
-    width: 23px;
-    height: 23px;
   }
   .theme-sample span {
     font-size: 0.75rem;

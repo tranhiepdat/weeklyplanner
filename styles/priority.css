@@ -13,13 +13,11 @@
   isolation: isolate;
 }
 html[data-skin] .task:is([data-urgent], [data-important]):not(.completed) {
-  background-color: color-mix(in srgb, var(--priority-color) 13%, var(--paper));
-  border-color: color-mix(in srgb, var(--priority-color) 88%, var(--ink));
+  background-color: color-mix(in srgb, var(--priority-color) 5%, var(--paper));
+  border-color: color-mix(in srgb, var(--priority-color) 40%, var(--line));
 }
 html[data-skin] .task:is([data-urgent], [data-important]):not(.completed, .flying) {
-  box-shadow:
-    inset 3px 0 var(--priority-color),
-    0 3px color-mix(in srgb, var(--priority-color) 20%, transparent);
+  box-shadow: inset 3px 0 var(--priority-color);
 }
 .priority-stripes {
   position: absolute;
@@ -28,7 +26,8 @@ html[data-skin] .task:is([data-urgent], [data-important]):not(.completed, .flyin
   border-radius: inherit;
   overflow: hidden;
   pointer-events: none;
-  --period: 36px;
+  --period: 28px;
+  mask-image: linear-gradient(90deg, #000, #0003 66%, #0002);
 }
 .priority-stripes::before {
   content: "";
@@ -42,27 +41,20 @@ html[data-skin] .task:is([data-urgent], [data-important]):not(.completed, .flyin
       transparent 34% 50%
     )
     0 0 / var(--period) var(--period);
-  opacity: 0.19;
-}
-.task.completed .priority-stripes::before {
-  opacity: 0.1;
-}
-:is([data-skin="lunar"], [data-skin="cosmic"]) .priority-stripes {
-  --glint: #fff2;
-}
-:is([data-skin="lunar"], [data-skin="cosmic"]) .task:not(.completed) .priority-stripes::before {
   opacity: 0.14;
 }
+.task.completed .priority-stripes::before {
+  opacity: 0.065;
+}
+/* The pattern rests until the user interacts with its card. */
 @media (prefers-reduced-motion: no-preference) {
-  .priority-stripes::before {
-    animation: priority-flow 3.8s linear infinite;
+  .task:is(:focus-within, :active) .priority-stripes::before {
+    animation: priority-flow 0.48s var(--ease);
   }
-  .task.completed .priority-stripes::before {
-    animation-duration: 6s;
-  }
-  .task.lifted .priority-stripes::before,
-  body:has(dialog[open]) main .priority-stripes::before {
-    animation-play-state: paused;
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .board:not(.dragging) .task:hover .priority-stripes::before {
+    animation: priority-flow 0.48s var(--ease);
   }
 }
 @keyframes priority-flow {
@@ -78,22 +70,19 @@ html[data-skin] .task:is([data-urgent], [data-important]):not(.completed, .flyin
 }
 @media (hover: hover) {
   :is(button:enabled, summary, .sort):hover {
-    outline: 2px solid color-mix(in srgb, var(--accent) 70%, var(--ink));
+    outline: 1px solid color-mix(in srgb, var(--accent) 27%, transparent);
     outline-offset: 1px;
   }
   .board:not(.dragging) .task:not(.finishing):hover {
-    outline: 2px solid var(--card-accent);
+    outline: 1px solid color-mix(in srgb, var(--card-accent) 53%, transparent);
     outline-offset: 1px;
   }
   .task button:enabled:hover,
   .task .checkbox:enabled:has(+ label:hover) {
-    outline: 2px solid var(--card-accent);
+    outline: 1px solid color-mix(in srgb, var(--card-accent) 53%, transparent);
     outline-offset: -2px;
-    background-color: color-mix(in srgb, var(--card-accent) 13%, var(--paper));
+    background-color: color-mix(in srgb, var(--card-accent) 8%, var(--paper));
     color: var(--ink);
-  }
-  .task > .plain:enabled:hover:not(:active) {
-    transform: none;
   }
 }
 :is(button:enabled, summary):focus-visible,
@@ -113,21 +102,4 @@ html[data-skin] .task:is([data-urgent], [data-important]):not(.completed, .flyin
   outline: 2px solid var(--ink);
   background-color: var(--paper);
   color: var(--ink);
-}
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .board:not(.dragging) .task:not(.finishing):hover .priority-stripes::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(112deg, transparent 41%, var(--glint, #fff5) 50%, transparent 59%);
-    animation: priority-glint 0.46s ease-out both;
-  }
-}
-@keyframes priority-glint {
-  from {
-    transform: translateX(-100%);
-  }
-  to {
-    transform: translateX(100%);
-  }
 }

@@ -1,14 +1,6 @@
 import dynamic from "next/dynamic";
 import { memo, useMemo, useRef, useState, useEffect, useCallback } from "react";
-import {
-  ChevronDown,
-  ClipboardList,
-  Plus,
-  RefreshCw,
-  Undo2,
-  Sparkles,
-  ArrowDownWideNarrow,
-} from "lucide-react";
+import { ChevronDown, ClipboardList, Plus, RefreshCw, Undo2, Check, ArrowDownWideNarrow } from "lucide-react";
 import { usePlanner, PlannerSyncNotice } from "../components/PlannerProvider";
 import { requestJson } from "../lib/planner-store";
 import {
@@ -63,7 +55,6 @@ export default function Home() {
   const [modal, show] = useState(null);
   const [toast, tell] = useState(null);
   const [history, setHistory] = useState([]);
-  const [pop, burst] = useState(null);
   const [remoteProjects, setProjects] = useState([]);
   const projectRequest = useRef(0);
   const wide = useWide();
@@ -97,11 +88,6 @@ export default function Home() {
     const timeout = setTimeout(() => tell(null), toast.undo ? 10000 : 2700);
     return () => clearTimeout(timeout);
   }, [toast, modal]);
-  useEffect(() => {
-    if (!pop) return;
-    const timeout = setTimeout(() => burst(null), 1100);
-    return () => clearTimeout(timeout);
-  }, [pop]);
   useEffect(() => {
     const previous = lastToday.current;
     setDate((prev) => (prev === previous ? today : prev));
@@ -174,7 +160,6 @@ export default function Home() {
         notify("Việc này đã thay đổi. Hãy kiểm tra lại.");
         return;
       }
-      burst(null);
       sound("undo");
       const saved = toggleTask(entry.id, !entry.value);
       notify("Đã hoàn tác · " + current.name);
@@ -191,12 +176,9 @@ export default function Home() {
       const value = !task.done;
       const scored = task.date && task.date <= today;
       const win = value && scored && dayTasks.every((t) => t.id === task.id || t.done);
-      const node = document.querySelector('[data-row="' + CSS.escape(task.id) + '"] .checkbox');
-      const r = node?.getBoundingClientRect();
-      if (value && r && scored)
-        burst({ x: r.x + 10, y: r.y, points: taskBaseScore(task), win, key: performance.now() });
+      const focused =
+        document.activeElement?.closest(".checkbox")?.closest("[data-row]")?.dataset.row === task.id;
       sound(win ? "win" : value ? "done" : "undo");
-      if (navigator.vibrate && !matchMedia("(prefers-reduced-motion: reduce)").matches) navigator.vibrate(10);
       const entry = { id: task.id, name: task.name, date: task.date, value };
       setHistory((list) => [entry, ...list.filter((item) => item.id !== task.id)].slice(0, 5));
       const saved = toggleTask(task.id, value);
@@ -217,7 +199,7 @@ export default function Home() {
             notify("Chưa lưu được thay đổi. Hãy thử lại.");
         }
       });
-      if (document.activeElement === node)
+      if (focused)
         requestAnimationFrame(() =>
           document
             .querySelector('[data-row="' + CSS.escape(task.id) + '"] .checkbox')
@@ -243,8 +225,6 @@ export default function Home() {
       selected={selected}
       today={today}
       theme={theme}
-      win={pop?.win}
-      reacting={!!pop}
     />
   );
   return (
@@ -258,6 +238,7 @@ export default function Home() {
         onTheme={() => show({ kind: "themes", title: "Chọn giao diện" })}
         chat={chat}
       />
+      <PlannerSyncNotice onEdit={editor} />
       <main className={"wrap view-" + tab} key={tab}>
         {showPlan && banner}
         <div className="workspace">
@@ -312,7 +293,6 @@ export default function Home() {
                   <Plus size={18} strokeWidth={3} /> <span>Thêm việc</span>
                 </button>
               </div>
-              <PlannerSyncNotice />
               {planner.status === "loading" && (
                 <div className="loading" role="status">
                   Đang tải công việc…
@@ -373,31 +353,14 @@ export default function Home() {
               close={close}
               projects={projects}
               refreshProjects={refreshProjects}
-              notify={notify}
             />
           )}
           {modal.kind === "planning" && <PlanDay items={dayTasks} close={close} notify={notify} />}
         </Modal>
       )}
-      {pop && (
-        <div
-          key={pop.key}
-          className={"score-pop" + (pop.win ? " jackpot" : "")}
-          style={{ left: pop.x, top: pop.y }}
-          aria-hidden="true"
-        >
-          +{pop.points}
-          {Array.from({ length: pop.win ? 28 : 10 }, (_, i) => (
-            <i
-              key={i}
-              style={{ "--angle": i * 137 + "deg", "--jump": (pop.win ? 120 + i * 7 : 30 + i * 4) + "px" }}
-            />
-          ))}
-        </div>
-      )}
       {toast && !modal && (
         <div className="toast" role="status">
-          <Sparkles size={17} />
+          <Check size={17} />
           <span>{toast.message}</span>
           {toast.undo && (
             <button

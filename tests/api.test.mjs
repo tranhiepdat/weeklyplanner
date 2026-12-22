@@ -64,6 +64,37 @@ async function call(handler,body={},method="POST",query={}) {
   await handler({method,body,query,cookies:{}},res);return {status,data,headers};
 }
 
+test("an editor save uses one membership read for schema and conflicts, even on cold start", async () => {
+  const n = memoryNotion();
+  global.fetch = n.fetcher;
+  const page = n.task();
+  page.properties.Done.checkbox = true;
+  page.properties.Project = { multi_select: [{ name: "KUN" }] };
+  const edit = {
+    id: page.id, name: "First cut", planOrder: 42, project: ["Mây"],
+    expected: { name: "Task", planOrder: null, project: ["KUN"] },
+  };
+  const first = await call(updateHandler, edit, "PATCH");
+  assert.equal(first.status, 200);
+  assert.equal(first.data.task.done, true);
+  assert.deepEqual(n.requests.map(r => [r.method, r.path]), [
+    ["GET", `/pages/${page.id}`], ["PATCH", `/pages/${page.id}`],
+  ]);
+  assert.deepEqual(Object.keys(n.requests[1].body.properties).sort(), ["Plan Order", "Project", "Task"]);
+  // A lost response can be retried safely. A different edit cannot overwrite
+  // the newer fields, even if both saves are inside the same Notion minute.
+  const retry = await call(updateHandler, edit, "PATCH");
+  assert.deepEqual(retry.data, first.data);
+  const stale = await call(updateHandler, { ...edit, name: "Other cut" }, "PATCH");
+  assert.equal(stale.status, 409);
+  assert.deepEqual(stale.data.current, first.data.task);
+  assert.equal(n.requests.filter(r => r.method === "PATCH").length, 1);
+  const staleTags = await call(updateHandler, { id: page.id, project: [], expected: { project: ["KUN"] } }, "PATCH");
+  assert.equal(staleTags.status, 409);
+  assert.deepEqual(staleTags.data.current.project, ["Mây"]);
+  assert.equal(n.requests.filter(r => r.method === "PATCH").length, 1);
+});
+
 test("task creation is idempotent and sync reads only tasks, preserving historical relations", async () => {
   const n = memoryNotion();
   global.fetch = n.fetcher;

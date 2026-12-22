@@ -46,9 +46,9 @@
   .task > .checkbox svg {
     transition:
       opacity 0.15s,
-      scale 0.23s var(--spring);
+      scale 0.23s var(--ease);
   }
   .task > .checkbox:enabled:is(:active, :has(+ label:active)) span {
-    transform: scale(0.87);
+    transform: scale(0.94);
   }
 }

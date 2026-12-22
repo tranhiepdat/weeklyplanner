@@ -22,8 +22,7 @@
   padding: 0;
   transition:
     background 0.18s,
-    color 0.18s,
-    transform 0.18s;
+    color 0.18s;
 }
 
 .panel button:focus-visible,
@@ -37,10 +36,6 @@
   opacity: 0.35;
   cursor: default;
 }
-.panel button:enabled:active {
-  transform: scale(0.95);
-}
-
 .heading,
 .range,
 .summary,
@@ -59,7 +54,7 @@
 .breakdown h3 {
   margin: 0;
   line-height: 1.25;
-  font-weight: 900;
+  font-weight: 750;
 }
 .heading h2 {
   font-size: clamp(1.2rem, 6cqw, 1.43rem);
@@ -116,7 +111,7 @@
 }
 .summary strong {
   font-size: clamp(2.3rem, 14cqw, 3rem);
-  font-weight: 900;
+  font-weight: 750;
   letter-spacing: -0.05em;
   color: var(--ink);
   line-height: 1;
@@ -133,7 +128,7 @@
 .summary b {
   color: var(--ink);
   font-size: 0.95rem;
-  font-weight: 900;
+  font-weight: 750;
 }
 .todayAward {
   display: flex;
@@ -147,7 +142,7 @@
   background: #fff1bc;
   color: #643f15;
   font-size: 0.76rem;
-  font-weight: 900;
+  font-weight: 750;
 }
 .todayAward svg {
   flex: none;
@@ -231,7 +226,7 @@
 }
 .bar b {
   bottom: calc(100% + 7px);
-  font-weight: 900;
+  font-weight: 750;
 }
 .tick {
   top: calc(100% + 9px);
@@ -239,7 +234,7 @@
 }
 .column[data-active="true"] .tick {
   color: var(--ink);
-  font-weight: 900;
+  font-weight: 750;
 }
 .chart[data-period="month"] .bar {
   width: 74%;
@@ -305,7 +300,7 @@
 .metrics button[aria-pressed="true"] {
   background: var(--soft);
   color: var(--ink);
-  font-weight: 900;
+  font-weight: 750;
 }
 .metrics button[aria-pressed="true"] svg {
   color: var(--accent);
@@ -321,7 +316,7 @@
   line-height: 1.45;
 }
 .insight strong {
-  font-weight: 900;
+  font-weight: 750;
 }
 .insight svg {
   flex: none;
@@ -358,7 +353,7 @@
 }
 .breakdown dd {
   margin: 0;
-  font-weight: 900;
+  font-weight: 750;
 }
 .breakdown details {
   font-size: 0.76rem;
@@ -420,7 +415,7 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .bar {
-    animation: rise 0.3s cubic-bezier(0.2, 0.8, 0.4, 1.15) calc(var(--i) * 8ms) backwards;
+    animation: rise .22s var(--ease) backwards;
   }
 }
 @keyframes rise {

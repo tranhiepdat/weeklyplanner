@@ -1,13 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 620 200">
 <style>
-@media(prefers-reduced-motion:no-preference) {
- .bee {animation: buzz 3s ease-in-out infinite}
- .eyes {animation: blink 5s infinite;transform-origin:371px 84px}
- .fruit {animation: tilt 4s ease-in-out infinite;transform-origin:368px 51px}
+@media (prefers-reduced-motion: no-preference) {
+ .eyes{animation:blink 1.7s ease;transform-origin:371px 84px}
+ .sticker{animation:reveal .75s ease}
 }
-@keyframes buzz{50%{transform:translate(10px,-5px)}}
-@keyframes blink{0%,92%,96%,100%{transform:scaleY(1)}94%{transform:scaleY(.07)}}
-@keyframes tilt{50%{transform:rotate(9deg)}}
+@keyframes blink{0%,68%,78%,100%{transform:scaleY(1)}73%{transform:scaleY(.08)}}
+@keyframes reveal{from{opacity:.4}to{opacity:1}}
 </style>
 <defs>
  <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#ffecad"/><stop offset="1" stop-color="#fffadf"/></linearGradient>

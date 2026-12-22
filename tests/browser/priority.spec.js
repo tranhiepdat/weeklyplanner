@@ -70,7 +70,9 @@ async function open(page, reducedMotion = "reduce") {
   return updates;
 }
 
-test("red, yellow and orange priorities move continuously below the controls", async ({ page }) => {
+test("red, yellow and orange priorities stay still at rest and move once on interaction", async ({
+  page,
+}) => {
   const updates = await open(page, "no-preference");
   await expect(stripe(page, "ordinary")).toHaveCount(0);
   const active = stripe(page, "both");
@@ -85,15 +87,19 @@ test("red, yellow and orange priorities move continuously below the controls", a
     const style = await layer.evaluate(pattern);
     expect(style.color).toBe(color);
     expect(style.background).toContain("repeating-linear-gradient");
-    expect(style.iterations).toBe("infinite");
+    expect(style.animation).toBe("none");
     expect(style.opacity).toBeGreaterThan(0);
   }
   const before = await active.evaluate(pattern);
-  await expect.poll(async () => (await active.evaluate(pattern)).transform).not.toBe(before.transform);
+  await card(page, "both").locator(".important").hover();
+  const hover = await active.evaluate(pattern);
+  expect(hover.animation).toContain("priority-flow");
+  expect(hover.iterations).toBe("1");
+  await expect.poll(async () => (await active.evaluate(pattern)).transform).toBe("none");
   const finished = await stripe(page, "finished").evaluate(pattern);
   expect(finished.opacity).toBeGreaterThan(0);
   expect(finished.opacity).toBeLessThan(before.opacity);
-  expect(finished.iterations).toBe("infinite");
+  expect(finished.animation).toBe("none");
 
   // The label under the decoration must still receive the click exactly once.
   await card(page, "both").locator(".important").click();

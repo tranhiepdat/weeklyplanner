@@ -90,7 +90,6 @@ export function PinSticker({ type }) {
     return (
       <span aria-hidden="true" className="pin-sticker stamp" data-type={type}>
         <Icon strokeWidth={theme === "lunar" || theme === "dark" ? 2.5 : 1.7} />
-        <i />
       </span>
     );
   }
@@ -113,7 +112,6 @@ export function PinSticker({ type }) {
           <path d="M-3-4h4" stroke="white" strokeWidth="1.7" />
         </g>
       </svg>
-      <i />
     </span>
   );
 }

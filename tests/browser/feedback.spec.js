@@ -40,6 +40,12 @@ async function openPlanner(page, tasks = []) {
     if (path === "/api/verse") return route.fulfill({ json: verse });
     if (path === "/api/mood") return route.fulfill({ json: { moods: {} } });
     if (path === "/api/projects") return route.fulfill({ json: { projects: [] } });
+    if (path === "/api/update") {
+      const patch = route.request().postDataJSON();
+      const task = tasks.find((t) => t.id === patch.id);
+      Object.assign(task, patch);
+      return route.fulfill({ json: { ok: true, task } });
+    }
     errors.push(path);
     return route.fulfill({ status: 404, json: { error: "Unexpected endpoint" } });
   });
@@ -102,57 +108,69 @@ for (const width of [390, 1440]) {
   });
 }
 
-// Observe insertions, including elements that disappear before the test runner
-// could see them via a locator. Keep event history separate from the live DOM.
+// Record very short animations, including those whose target disappears
+// immediately when a dialog closes. Capture any legacy particle insertions.
 async function observeEffects(page) {
   await page.evaluate(() => {
     window.feedback = [];
-    const selector = ".fx-burst, .fx-shift";
-    const record = (el) =>
-      window.feedback.push({
-        kind: el.matches(".fx-burst") ? "burst" : "shift",
-        skin: el.dataset.skin,
-      });
+    const native = Element.prototype.animate;
+    Element.prototype.animate = function (frames, options) {
+      if (options?.id === "control-release") {
+        window.feedback.push({
+          control: this.className,
+          tag: this.tagName,
+          frames,
+          duration: options.duration,
+        });
+      }
+      return native.apply(this, arguments);
+    };
+    const particles = ".fx-burst,.fx-hover,.fx-shift,.score-pop";
     new MutationObserver((records) => {
-      for (const mutation of records) {
-        for (const node of mutation.addedNodes) {
-          if (!(node instanceof Element)) continue;
-          if (node.matches(selector)) record(node);
-          node.querySelectorAll(selector).forEach(record);
+      for (const { addedNodes } of records) {
+        for (const node of addedNodes) {
+          if (node instanceof Element && (node.matches(particles) || node.querySelector(particles))) {
+            window.feedback.push({ tag: "particle" });
+          }
         }
       }
-    }).observe(document.documentElement, { subtree: true, childList: true });
+    }).observe(document.body, { childList: true, subtree: true });
   });
 }
 
 const effects = (page) => page.evaluate(() => window.feedback);
 const sample = (page, skin) => page.locator(`.theme-sample[data-skin="${skin}"]`);
 
-test("every skin has press feedback and a transition, including keyboard activation", async ({ page }) => {
+test("mouse and keyboard presses morph the button in place, without particles or idle loops", async ({
+  page,
+}) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  const errors = await openPlanner(page);
+  const errors = await openPlanner(page, sampleTasks());
   await observeEffects(page);
   const palette = page.locator(".palette");
+  const resting = await palette.boundingBox();
+  await palette.hover();
+  expect(await effects(page)).toEqual([]);
+  expect(await palette.boundingBox()).toEqual(resting);
   await palette.press("Enter");
-  await expect.poll(() => effects(page)).toContainEqual({ kind: "burst", skin: "cozy" });
-  await page.keyboard.press("Escape");
-  await expect(page.getByRole("dialog")).toHaveCount(0);
-  let current = "cozy";
-  for (const next of ["cutie", "dark", "koi", "lunar", "cosmic", "light", "nature", "cozy"]) {
-    const start = (await effects(page)).length;
-    await palette.click();
-    await expect
-      .poll(async () => (await effects(page)).slice(start))
-      .toContainEqual({ kind: "burst", skin: current });
-    const beforeChange = (await effects(page)).length;
-    await sample(page, next).click();
-    await expect(page.locator("html")).toHaveAttribute("data-skin", next);
-    await expect
-      .poll(async () => (await effects(page)).slice(beforeChange).some((e) => e.kind === "shift"))
-      .toBe(true);
-    current = next;
+  await sample(page, "cosmic").click();
+  await expect(page.locator("html")).toHaveAttribute("data-skin", "cosmic");
+  await page.locator('[data-row="job-1"] .task-title').click();
+  await expect(page.locator('.completed-group [data-row="job-1"]')).toBeVisible();
+  const seen = await effects(page);
+  expect(seen.map((e) => e.tag)).toEqual(["BUTTON", "BUTTON"]);
+  expect(seen[0].control).toContain("palette");
+  expect(seen[1].control).toContain("theme-sample");
+  for (const record of seen) {
+    expect(record.frames[0].borderRadius).toBeTruthy();
+    expect(record.frames[0].boxShadow).toContain("inset");
+    expect(record.duration).toBeLessThan(300);
   }
-  await expect(page.locator(".fx-burst, .fx-shift")).toHaveCount(0);
+  expect(
+    await page.evaluate(
+      () => document.getAnimations().filter((a) => a.effect.getTiming().iterations === Infinity).length,
+    ),
+  ).toBe(0);
   expect(errors).toEqual([]);
 });
 
