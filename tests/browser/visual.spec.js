@@ -240,6 +240,11 @@ test("desktop keeps four columns on an empty day and adds a task in the chosen s
   await expect(columns).toHaveCount(4);
   await expect(columns.locator(".column-empty")).toHaveCount(4);
   await expect(columns.locator(".done-summary")).toHaveCount(0);
+  // The four lanes enter in sequence. Measure the resting layout without
+  // waiting on the infinite character animations inside each lane.
+  await columns.evaluateAll((cols) =>
+    Promise.allSettled(cols.flatMap((col) => col.getAnimations().map((animation) => animation.finished))),
+  );
   const boxes = await columns.evaluateAll((cols) =>
     cols.map((col) => {
       const { left, top, right } = col.getBoundingClientRect();
