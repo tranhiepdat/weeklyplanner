@@ -525,3 +525,91 @@ test("a pending creation is visible immediately and retries with the same reques
   expect(server.tasks.filter(t => t.name === "Gửi file")).toHaveLength(1);
   healthy(server);
 });
+
+test("the toast steps backwards through check and reopen of the same task", async ({ page }) => {
+  const server = fixture();
+  await open(page, server);
+  const check = row(page, "b").getByRole("checkbox");
+  const undo = button(page.locator(".toast"), "Hoàn tác");
+  await check.press("Space");
+  await expect(check).toBeChecked();
+  await check.press("Space");
+  await expect(check).not.toBeChecked();
+  await undo.click();
+  await expect(check).toBeChecked();
+  await expect(undo).toBeVisible();
+  await expect(page.locator(".toast")).toContainText("Gửi bản nháp");
+  await undo.click();
+  await expect(check).not.toBeChecked();
+  await expect(undo).toHaveCount(0);
+  await expect(page.locator(".recent-undo")).toHaveCount(0);
+  await expect.poll(() => server.calls("/api/update").map(r => r.body.done)).toEqual([true, false, true, false]);
+  healthy(server);
+});
+
+test("Ctrl and Command Z reverse a session move and an earlier pin", async ({ page }) => {
+  const server = fixture();
+  await open(page, server);
+  await page.getByLabel("Sắp xếp", { exact: true }).selectOption("session");
+  await row(page, "b").locator(".pin").click();
+  await expect.poll(() => server.byId("b").planTier).toBe("must");
+  await row(page, "c").locator(".grip").press("ArrowRight");
+  await expect.poll(() => server.byId("c").session).toBe(office);
+  const undo = page.locator(".recent-undo");
+  await expect(undo).toHaveAccessibleName(/vị trí.*Đi bộ/);
+  await page.keyboard.press("Control+z");
+  await expect.poll(() => server.byId("c").session).toBe(morning);
+  await expect(undo).toHaveAccessibleName(/ghim.*Gửi bản nháp/);
+  await page.keyboard.press("Meta+z");
+  await expect.poll(() => server.byId("b").planTier).toBeNull();
+  await expect(undo).toHaveCount(0);
+  expect(server.calls("/api/plan")).toHaveLength(4);
+  expect(server.calls("/api/update")).toHaveLength(0);
+  healthy(server);
+});
+
+test("undo is scoped to the selected day and never intercepts text edits inside a dialog", async ({ page }) => {
+  const server = fixture();
+  await open(page, server);
+  await row(page, "b").getByRole("checkbox").click();
+  await expect.poll(() => server.byId("b").done).toBe(true);
+  const calendar = page.locator(".calendar");
+  await button(calendar, "Thứ Ba 2026-09-08").click();
+  await expect(page.locator(".recent-undo, .toast button")).toHaveCount(0);
+  await page.keyboard.press("Control+z");
+  await button(calendar, "Hôm nay").click();
+  await expect(page.locator(".recent-undo")).toHaveAccessibleName(/Gửi bản nháp/);
+  await button(page, "Sửa Dựng TVC").click();
+  const name = titleField(page.getByRole("dialog"));
+  await name.press("End");
+  await name.pressSequentially("!");
+  await expect(name).toHaveValue("Dựng TVC!");
+  await name.press("Control+z");
+  await expect(name).toHaveValue("Dựng TVC");
+  await page.keyboard.press("Escape");
+  await expect(row(page, "b").getByRole("checkbox")).toBeChecked();
+  expect(server.calls("/api/update")).toHaveLength(1);
+  healthy(server);
+});
+
+test("a failed undo can be attempted again without replaying an older action", async ({ page }) => {
+  const server = fixture();
+  await open(page, server);
+  for (const id of ["b", "c"]) {
+    await row(page, id).getByRole("checkbox").click();
+    await expect.poll(() => server.byId(id).done).toBe(true);
+  }
+  server.failWrite = true;
+  const recent = page.locator(".recent-undo");
+  await recent.click();
+  await expect(button(page, "Thử lưu lại")).toBeVisible();
+  await expect(recent).toHaveAccessibleName(/Đi bộ/);
+  server.failWrite = false;
+  await recent.click();
+  await expect.poll(() => server.byId("c").done).toBe(false);
+  await expect(button(page, "Thử lưu lại")).toHaveCount(0);
+  await expect(recent).toHaveAccessibleName(/Gửi bản nháp/);
+  expect(server.byId("b").done).toBe(true);
+  expect(server.calls("/api/update").map(r => r.body.id)).toEqual(["b", "c", "c", "c"]);
+  healthy(server);
+});

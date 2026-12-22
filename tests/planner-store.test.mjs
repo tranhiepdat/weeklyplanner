@@ -317,3 +317,118 @@ test("a conflict exposes the latest row and preserves the draft without a blind 
   store.discardError(error.id);
   assert.equal(store.getSnapshot().errors.length, 0);
 });
+
+function boardFixture() {
+  const tasks = [task(), task({ id: "b", name: "Two", planTier: null })];
+  const server = {
+    tasks, fail: new Set(), writes: [],
+    async request(url, { body } = {}) {
+      if (url.startsWith("/api/tasks")) return snapshot(tasks.map(t => ({ ...t })));
+      server.writes.push(body);
+      if (server.delay) await server.delay;
+      if (url === "/api/update") {
+        if (server.fail.delete(body.id)) throw new Error("offline");
+        return { task: { ...Object.assign(tasks.find(t => t.id === body.id), body) } };
+      }
+      const updates = new Map();
+      const set = (id, patch) => updates.set(id, { ...updates.get(id), ...patch });
+      for (const { id, tier } of body.tiers) set(id, { planTier: tier });
+      for (const { id, order } of body.orders) set(id, { planOrder: order });
+      for (const { id, session } of body.sessions) set(id, { session });
+      return { results: [...updates].map(([id, patch]) => {
+        if (server.fail.delete(id)) return { id, ok: false, error: "offline" };
+        Object.assign(tasks.find(t => t.id === id), patch);
+        return { id, ok: true, patch };
+      }) };
+    },
+  };
+  const store = createPlannerStore({ request: server.request, cache: snapshot(tasks.map(t => ({ ...t }))) });
+  const toggle = (id, done) => store.changeBoard("toggle", [{ id, done }]);
+  const undo = () => store.undoBoard(store.getSnapshot().history[0]?.key);
+  return { server, store, toggle, undo };
+}
+
+test("multi-step undo keeps repeated completions separate, including while requests are pending", async () => {
+  const { server, store, toggle, undo } = boardFixture();
+  const slow = deferred();
+  server.delay = slow.promise;
+  const jobs = [toggle("a", true), toggle("a", false), toggle("a", true)];
+  assert.equal(store.getSnapshot().history.length, 3);
+  for (const done of [false, true, false]) {
+    jobs.push(undo());
+    assert.equal(store.getSnapshot().tasks[0].done, done);
+  }
+  assert.equal(undo(), undefined);
+  assert.equal(store.getSnapshot().pendingCount, 6);
+  slow.resolve();
+  await Promise.all(jobs.map(job => job.saved));
+  assert.deepEqual(server.writes.map(w => w.done), [true, false, true, false, true, false]);
+  assert.equal(store.getSnapshot().history.length, 0);
+  assert.equal(server.tasks[0].done, false);
+});
+
+test("a remote change invalidates prior toggles for that task, retaining other actions and newer edits", async () => {
+  const { server, store, toggle, undo } = boardFixture();
+  await toggle("b", true).saved;
+  await toggle("a", true).saved;
+  const last = toggle("a", false);
+  await last.saved;
+  server.tasks[0].done = true;
+  server.tasks[1].name = "Remote name";
+  await store.sync({ full: true });
+  assert.equal(store.undoBoard(last.entry.key), undefined);
+  assert.equal(store.getSnapshot().history.length, 1);
+  assert.equal(store.getSnapshot().history[0].name, "Remote name");
+  await undo().saved;
+  assert.equal(server.tasks[1].name, "Remote name");
+  assert.equal(server.tasks[1].done, false);
+  assert.equal(server.tasks[0].done, true);
+  assert.equal(undo(), undefined);
+});
+
+test("a day change or removal invalidates undo, as does moving a ranked item to another session", async () => {
+  const { server, store, toggle, undo } = boardFixture();
+  await store.changeBoard("move", [{ id: "a", planOrder: 7 }]).saved;
+  await toggle("b", true).saved;
+  server.tasks[0].session = "🌅 Sáng";
+  server.tasks[1].date = "2026-09-08";
+  await store.sync({ full: true });
+  assert.equal(undo(), undefined);
+  await toggle("a", true).saved;
+  server.tasks.shift();
+  await store.sync({ full: true });
+  assert.equal(undo(), undefined);
+  assert.equal(server.writes.length, 3);
+});
+
+test("failed undos remain reversible and retry does not add another undo entry", async () => {
+  const { server, store, toggle, undo } = boardFixture();
+  await toggle("a", true).saved;
+  await toggle("a", false).saved;
+  server.fail.add("a");
+  assert.equal(await undo().saved, false);
+  assert.equal(store.getSnapshot().history.length, 2);
+  assert.equal(store.getSnapshot().tasks[0].done, false);
+  assert.equal(await store.retryError(store.getSnapshot().errors[0].id), true);
+  assert.equal(store.getSnapshot().history.length, 1);
+  assert.equal(store.getSnapshot().tasks[0].done, true);
+  await undo().saved;
+  assert.equal(store.getSnapshot().history.length, 0);
+  assert.equal(store.getSnapshot().tasks[0].done, false);
+});
+
+test("a partial reorder or reversal only leaves applied changes in history", async () => {
+  const { store, server, undo } = boardFixture();
+  const patches = [{ id: "a", planOrder: 5 }, { id: "b", planOrder: 8 }];
+  server.fail.add("b");
+  assert.equal(await store.changeBoard("move", patches).saved, false);
+  await undo().saved;
+  assert.deepEqual(server.writes.at(-1).orders, [{ id: "a", order: 2 }]);
+  await store.changeBoard("move", patches).saved;
+  server.fail.add("a");
+  assert.equal(await undo().saved, false);
+  assert.equal(await undo().saved, true);
+  assert.deepEqual(server.writes.at(-1).orders, [{ id: "a", order: 2 }]);
+  assert.equal(store.getSnapshot().errors.length, 0);
+  assert.equal(store.getSnapshot().history.length, 0);
+});

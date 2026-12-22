@@ -4,14 +4,12 @@ import {
   CircleCheck,
   Coffee,
   Ellipsis,
-  Flame,
   GripVertical,
   MoonStar,
   Pin,
   Plus,
   Sun,
   Clock3,
-  Flag,
   CalendarX2,
 } from "lucide-react";
 import {
@@ -28,6 +26,7 @@ import {
 import { taskBaseScore } from "../lib/analytics";
 import { useFinishing } from "../lib/useFinishing";
 import { sound } from "../lib/sound";
+import { Charm, FinishSeal } from "./Charms";
 import { PinSticker } from "./PinSticker";
 import { SessionBadge } from "./SessionBadge";
 import { TaskCheck } from "./TaskCheck";
@@ -378,13 +377,13 @@ export function Board({
           <span className="type-tag">{LABELS[kind] || task.taskType || "Khác"}</span>
           {urgent && (
             <span className="urgent">
-              <Flame size={12} fill="currentColor" />
+              <Charm urgent />
               Khẩn
             </span>
           )}
           {important && (
             <span className="important">
-              <Flag size={11} fill="currentColor" />
+              <Charm />
               Quan trọng
             </span>
           )}
@@ -411,6 +410,7 @@ export function Board({
         }
         style={{ "--type": "var(--" + (TYPES[kind] || "neutral") + ")" }}
       >
+        {leaving && <FinishSeal />}
         {(urgent || important) && <span className="priority-stripes" aria-hidden="true" />}
         {handle && (
           <button

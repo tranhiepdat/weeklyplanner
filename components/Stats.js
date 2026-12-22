@@ -5,11 +5,13 @@ import {
   ChevronRight,
   CircleCheck,
   Heart,
-  Sparkles,
+  ChartNoAxesCombined,
+  TrendingDown,
+  MoveHorizontal,
   Star,
   TrendingUp,
 } from "lucide-react";
-import { categories, periodStats, shiftPeriod } from "../lib/analytics.js";
+import { categories, periodStats, shiftPeriod, TYPICAL_MIN_DAYS, TYPICAL_WINDOW } from "../lib/analytics.js";
 import styles from "./Stats.module.css";
 
 const PERIODS = { week: "Tuần", month: "Tháng", year: "Năm" };
@@ -26,46 +28,86 @@ function rangeLabel(stats, period) {
   return `${shortDate(stats.start)} – ${shortDate(stats.end)}, ${stats.end.slice(0, 4)}`;
 }
 
-function Comparison({ comparison, date, today }) {
-  const { earned, average, days } = comparison;
-  const label = date === today ? "Hôm nay" : "Ngày " + shortDate(date);
-  if (date > today) return <span>Chưa tới ngày này.</span>;
-  if (average == null)
-    return <span>{earned ? `${label} bạn đạt ${earned} điểm.` : "Hoàn thành một việc để nhận điểm."}</span>;
-  if (average === earned)
-    return (
-      <span>
-        {label} bạn đạt mức trung bình của {days} ngày trước.
-      </span>
-    );
-  const higher = earned > average;
+const LEVELS = { below: "Thấp hơn bình thường", normal: "Bình thường", above: "Cao hơn bình thường" };
+const rangeText = ({ low, high }) => number(low) + "–" + number(high);
+
+function Comparison({ bucket, yearly, today }) {
+  const { reference, score, level, activeDays, date } = bucket;
+  const Icon =
+    { below: TrendingDown, normal: MoveHorizontal, above: TrendingUp }[level] || ChartNoAxesCombined;
+  const when = yearly
+    ? "Tháng " + Number(date.slice(5, 7))
+    : date === today
+      ? "Hôm nay"
+      : "Ngày " + shortDate(date);
+  const label = yearly ? "tháng này" : "ngày này";
+  const diff = score != null && reference?.average != null ? score - reference.average : null;
   return (
-    <span>
-      {label} bạn đạt <strong>{earned} điểm</strong>, {higher ? "cao" : "thấp"} hơn{" "}
-      {number(Math.abs(earned - average))} điểm so với trung bình {days} ngày trước.
-    </span>
+    <div className={styles.insight} data-level={level}>
+      <Icon size={18} aria-hidden="true" />
+      <div>
+        {!reference ? (
+          <strong>{yearly ? "Chưa tới tháng này" : "Chưa tới ngày này"}</strong>
+        ) : !reference.range ? (
+          <>
+            <strong>Đang xác định mức bình thường</strong>
+            <p>
+              {reference.days}/{TYPICAL_MIN_DAYS} ngày có điểm trong {TYPICAL_WINDOW} ngày trước {label}.
+            </p>
+          </>
+        ) : (
+          <>
+            <strong>
+              <i className={styles.sample} aria-hidden="true" />
+              Bình thường · {rangeText(reference.range)} điểm{yearly ? "/ngày" : ""}
+            </strong>
+            {score == null ? (
+              <p>{when} chưa có việc hoàn thành.</p>
+            ) : !level ? (
+              <p>
+                {when} mới có {activeDays}/{TYPICAL_MIN_DAYS} ngày có điểm để so sánh.
+              </p>
+            ) : (
+              <p>
+                {when}{" "}
+                {diff === 0
+                  ? "bằng"
+                  : (diff > 0 ? "cao hơn " : "thấp hơn ") + number(Math.abs(diff)) + " điểm so với"}{" "}
+                trung bình {number(reference.average)} điểm của {reference.days} ngày có điểm trước đó.
+              </p>
+            )}
+          </>
+        )}
+      </div>
+    </div>
   );
 }
 
-function Chart({ stats, metric, period, selectedDate, onChoose }) {
+function Chart({ stats, metric, period, selectedDate, onChoose, today, children }) {
   const [hover, setHover] = useState(null);
   const yearly = period === "year";
   const { buckets } = stats;
-  const values = buckets.map((b) => (metric === "score" ? b.average : b[metric]));
-  const max = metric === "mood" ? 5 : Math.max(0.1, ...values);
-  const average = metric === "score" ? stats.average : metric === "mood" ? stats.mood : null;
+  const scores = metric === "score";
+  const values = buckets.map((b) => b[metric]);
+  const max =
+    metric === "mood"
+      ? 5
+      : Math.max(0.1, ...values, ...(scores ? buckets.map((b) => b.reference?.range?.high ?? 0) : []));
+  const average = scores ? stats.average : metric === "mood" ? stats.mood : null;
   const selected = buckets.findIndex((b) =>
     yearly ? selectedDate.startsWith(b.date.slice(0, 7)) : selectedDate === b.date,
   );
   const active = hover != null && buckets[hover] ? hover : selected;
   const empty = !values.some(Boolean);
+  const hasRange = scores && buckets.some((b) => b.reference?.range);
   function label(index) {
     const bucket = buckets[index];
     const date = yearly ? `Tháng ${index + 1}` : shortDate(bucket.date);
     const value = values[index];
     if (metric === "mood") return `${date} · ${value ? number(value) + "/5" : "Chưa ghi tâm trạng"}`;
     if (metric === "done") return `${date} · ${value ? value + " việc đã xong" : "Chưa có việc đã xong"}`;
-    return `${date} · ${value == null ? "Chưa có điểm" : number(value) + (yearly ? " điểm/ngày" : " điểm")}`;
+    if (value == null) return date + " · Chưa có điểm";
+    return date + " · " + number(value) + (yearly ? " điểm/ngày · " + bucket.activeDays + " ngày" : " điểm");
   }
   function focusColumn(event, index) {
     const move = { ArrowLeft: index - 1, ArrowRight: index + 1, Home: 0, End: buckets.length - 1 };
@@ -108,10 +150,13 @@ function Chart({ stats, metric, period, selectedDate, onChoose }) {
           }
         }}
       >
-        {!!average && <div className={styles.mean} style={{ bottom: `${(100 * average) / max}%` }} />}
-        {buckets.map(({ date, starred }, i) => {
+        {!!average && !hasRange && !(scores && yearly) && (
+          <div className={styles.mean} style={{ bottom: `${(100 * average) / max}%` }} />
+        )}
+        {buckets.map(({ date, starred, reference, level, average: calendarAverage }, i) => {
           const value = values[i];
-          const above = metric === "score" && average != null && value > average;
+          const range = scores && reference?.range;
+          const above = scores && (range ? level === "above" : average != null && calendarAverage > average);
           const showStar = metric === "score" && starred;
           const tick = period === "week" ? WEEKDAYS[i] : yearly || i % 5 === 0 ? i + 1 : "";
           return (
@@ -119,11 +164,16 @@ function Chart({ stats, metric, period, selectedDate, onChoose }) {
               type="button"
               key={date}
               aria-pressed={selected === i}
-              aria-label={label(i) + (showStar ? ", đạt sao" : above ? ", trên trung bình" : "")}
+              aria-label={
+                label(i) +
+                (showStar ? ", đạt sao" : above && !range ? ", trên trung bình" : "") +
+                (scores && level ? ", " + LEVELS[level] + ", khoảng " + rangeText(range) + " điểm" : "")
+              }
               tabIndex={i === selected ? 0 : -1}
               className={styles.column}
               data-active={i === active}
               data-high={above}
+              data-level={(scores && level) || undefined}
               data-starred={showStar}
               onPointerEnter={(event) => {
                 if (event.pointerType === "mouse") setHover(i);
@@ -133,6 +183,16 @@ function Chart({ stats, metric, period, selectedDate, onChoose }) {
               onClick={() => onChoose(date)}
               onKeyDown={(event) => focusColumn(event, i)}
             >
+              {range && (
+                <span
+                  className={styles.band}
+                  aria-hidden="true"
+                  style={{
+                    bottom: `${(100 * range.low) / max}%`,
+                    height: `${(100 * (range.high - range.low)) / max}%`,
+                  }}
+                />
+              )}
               {!!value && (
                 <span
                   className={styles.bar}
@@ -165,10 +225,13 @@ function Chart({ stats, metric, period, selectedDate, onChoose }) {
       </div>
       <div className={styles.caption}>
         <strong>{label(active)}</strong>
-        {metric === "score" && (buckets[active].starred || values[active] > average) && (
-          <span>{buckets[active].starred ? "Đạt sao" : "Trên trung bình"}</span>
+        {scores && buckets[active].level && (
+          <span data-level={buckets[active].level}>{LEVELS[buckets[active].level]}</span>
         )}
+        {scores && !buckets[active].level && buckets[active].starred && <span>Đạt sao</span>}
       </div>
+      {children}
+      {scores && <Comparison bucket={buckets[active]} yearly={yearly} today={today} />}
     </>
   );
 }
@@ -180,8 +243,9 @@ export default function Stats({ tasks, moods, today, selectedDate, onDate }) {
     () => periodStats(tasks, selectedDate, period, today, moods),
     [tasks, selectedDate, period, today, moods],
   );
-  const { comparison, todayAward } = stats;
-  const value = metric === "score" ? stats.earned : metric === "done" ? stats.done || null : stats.mood;
+  const { todayAward } = stats;
+  const value =
+    metric === "score" ? stats.earned || null : metric === "done" ? stats.done || null : stats.mood;
   const unit = metric === "score" ? "điểm" : metric === "done" ? "việc" : "/ 5";
   function navigate(delta) {
     const date = shiftPeriod(selectedDate, period, delta);
@@ -227,8 +291,8 @@ export default function Stats({ tasks, moods, today, selectedDate, onDate }) {
         </div>
         {metric === "score" && (
           <span>
-            <small>Trung bình</small>
-            <b>{number(stats.average)}</b> điểm/ngày
+            <small>Trung bình cả kỳ</small>
+            <b>{number(stats.average || null)}</b> điểm/ngày
           </span>
         )}
         {metric === "done" && <span>Đã hoàn thành</span>}
@@ -240,29 +304,21 @@ export default function Stats({ tasks, moods, today, selectedDate, onDate }) {
         period={period}
         metric={metric}
         selectedDate={selectedDate}
+        today={today}
         onChoose={(date) => {
           onDate(date);
           if (period === "year") setPeriod("month");
         }}
-      />
-      <div className={styles.metrics} role="group" aria-label="Chỉ số">
-        {Object.entries(METRICS).map(([key, [label, Icon]]) => (
-          <button type="button" key={key} aria-pressed={metric === key} onClick={() => setMetric(key)}>
-            <Icon size={14} strokeWidth={2.5} />
-            {label}
-          </button>
-        ))}
-      </div>
-      {metric === "score" && (
-        <div className={styles.insight}>
-          {comparison.average != null && comparison.earned > comparison.average ? (
-            <TrendingUp size={18} />
-          ) : (
-            <Sparkles size={17} />
-          )}
-          <Comparison comparison={comparison} date={selectedDate} today={today} />
+      >
+        <div className={styles.metrics} role="group" aria-label="Chỉ số">
+          {Object.entries(METRICS).map(([key, [label, Icon]]) => (
+            <button type="button" key={key} aria-pressed={metric === key} onClick={() => setMetric(key)}>
+              <Icon size={14} strokeWidth={2.5} />
+              {label}
+            </button>
+          ))}
         </div>
-      )}
+      </Chart>
       <div className={styles.breakdown}>
         <h3>Điểm theo nhóm</h3>
         {!!stats.earned && (
@@ -280,7 +336,7 @@ export default function Stats({ tasks, moods, today, selectedDate, onDate }) {
                 <i style={{ background: `var(--${key})` }} />
                 {label}
               </dt>
-              <dd>{stats.cats[key]}</dd>
+              <dd>{stats.cats[key] || "–"}</dd>
             </div>
           ))}
         </dl>
@@ -292,20 +348,30 @@ export default function Stats({ tasks, moods, today, selectedDate, onDate }) {
           </p>
           <p>Việc quan trọng được cộng 8 điểm, việc khẩn được cộng 5 điểm. Nếu có cả hai, chỉ cộng 8 điểm.</p>
           <p>
-            Trung bình tính cả ngày nghỉ từ ngày có việc đầu tiên đến hôm nay. Cột năm thể hiện điểm trung
-            bình mỗi ngày trong tháng.
+            Trung bình cả kỳ tính cả ngày nghỉ từ ngày có việc đầu tiên đến hôm nay. Trong biểu đồ năm, mỗi
+            cột là trung bình của những ngày có điểm trong tháng.
           </p>
           <p>
-            Cột đậm hơn khi điểm vượt trung bình kỳ đang xem. Sao vàng so với trung bình tối đa 28 ngày trước
-            đó. Ngày đầu tiên dùng tuần đầu khi đã có thêm một ngày ghi nhận.
+            Dải màu thể hiện mức bình thường của riêng bạn. Mỗi cột dùng các ngày có điểm trong{" "}
+            {TYPICAL_WINDOW} ngày trước ngày hoặc tháng đó. Cần ít nhất {TYPICAL_MIN_DAYS} ngày có điểm để tạo
+            dải. Cột tháng cũng cần {TYPICAL_MIN_DAYS} ngày có điểm để được xếp mức.
           </p>
           <p>
-            Bạn nhận sao khi đạt ít nhất 150% mức trung bình hoặc đạt từ 300 điểm, đồng thời cao hơn trung
-            bình ít nhất 20 điểm. Vượt trung bình từ 50 điểm cũng nhận sao.
+            Lấy điểm trung bình của những ngày ấy, cộng và trừ độ lệch tuyệt đối trung bình, ít nhất 5 điểm
+            mỗi phía. Cột vượt dải có màu đậm. Khi chưa có dải, cột đậm chỉ mức cao hơn trung bình cả kỳ.
           </p>
           <p>
-            Ở biểu đồ năm, sao trên cột so sánh điểm mỗi ngày của tháng với trung bình mỗi ngày của năm. Sao
-            cạnh điểm hôm nay vẫn tính riêng cho hôm nay.
+            Sao vàng dành cho điểm vượt dải, đạt ít nhất 150% trung bình hoặc 300 điểm và cao hơn trung bình
+            ít nhất 20 điểm. Vượt dải và hơn trung bình từ 50 điểm cũng được sao. Khi chưa có dải, chỉ xét các
+            mốc điểm này.
+          </p>
+          <p>
+            Sao ngày dùng trung bình các ngày có điểm trong {TYPICAL_WINDOW} ngày trước. Riêng ngày đầu tiên,
+            cần thêm ngày có điểm trong 7 ngày đầu và dùng trung bình các ngày có điểm trong tuần đó.
+          </p>
+          <p>
+            Sao tháng so sánh trung bình cả tháng với cả năm, kể cả ngày nghỉ, và cần ít nhất hai ngày có điểm
+            trong tháng. Sao cạnh điểm hôm nay vẫn tính riêng cho hôm nay.
           </p>
         </details>
       </div>

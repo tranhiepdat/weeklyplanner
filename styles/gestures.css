@@ -1,0 +1,478 @@
+/* A gesture belongs to its control. Never animate layout, create scattered nodes
+   or leave a loop running between interactions. */
+[data-skin="cozy"] {
+  --gesture: knead;
+  --stamp: seal-press;
+  --shine: #efab41;
+}
+[data-skin="cutie"] {
+  --gesture: jelly;
+  --stamp: seal-pop;
+  --shine: #ee5d9d;
+}
+[data-skin="dark"] {
+  --gesture: dash;
+  --stamp: seal-boost;
+  --shine: #085cf2;
+}
+[data-skin="cosmic"] {
+  --gesture: orbit;
+  --stamp: seal-orbit;
+  --shine: #ffdb87;
+}
+[data-skin="lunar"] {
+  --gesture: pixel;
+  --stamp: seal-pixel;
+  --shine: #61ffe9;
+  --timing: steps(7, end);
+}
+[data-skin="koi"] {
+  --gesture: tide;
+  --stamp: seal-drift;
+  --shine: #118f86;
+}
+[data-skin="nature"] {
+  --gesture: unfurl;
+  --stamp: seal-sprout;
+  --shine: #378845;
+}
+[data-skin="light"] {
+  --gesture: gild;
+  --stamp: seal-engrave;
+  --shine: #b8873d;
+}
+.charm-detail,
+.pin-sticker .tack,
+.session-badge :is(.steam, .rays, .star-glint) {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@keyframes knead {
+  35% {
+    transform: scale(1.12, 0.87) rotate(-6deg);
+  }
+  70% {
+    transform: scale(0.97, 1.06) rotate(4deg);
+  }
+}
+@keyframes jelly {
+  22% {
+    transform: scale(0.79, 1.13);
+  }
+  52% {
+    transform: scale(1.17, 0.93) rotate(-7deg);
+  }
+  82% {
+    transform: scale(0.96, 1.03);
+  }
+}
+@keyframes dash {
+  30% {
+    transform: skewX(-12deg) translateX(-2px);
+  }
+  69% {
+    transform: skewX(-4deg) translateX(3px);
+  }
+}
+@keyframes orbit {
+  45% {
+    transform: translate(1px, -2px) rotate(18deg) scale(1.12);
+  }
+  80% {
+    transform: rotate(-3deg);
+  }
+}
+@keyframes pixel {
+  32% {
+    transform: translateY(-3px);
+  }
+  55% {
+    transform: translateY(-3px) scaleX(1.15);
+  }
+  76% {
+    transform: translateY(1px) scaleY(0.9);
+  }
+}
+@keyframes tide {
+  40% {
+    transform: rotate(-16deg) translateX(-2px);
+  }
+  75% {
+    transform: rotate(9deg) translateX(2px);
+  }
+}
+@keyframes unfurl {
+  35% {
+    transform: rotate(12deg) scale(0.96);
+  }
+  72% {
+    transform: rotate(-9deg) scale(1.14);
+  }
+}
+@keyframes gild {
+  40% {
+    transform: scale(0.85);
+    opacity: 0.68;
+  }
+  74% {
+    transform: scale(1.14);
+  }
+}
+@keyframes glint {
+  45% {
+    scale: 1.24;
+    opacity: 0.72;
+  }
+}
+@keyframes curl {
+  50% {
+    translate: 0 -3px;
+    opacity: 0.5;
+  }
+}
+@keyframes tick {
+  45% {
+    transform: rotate(-40deg);
+  }
+}
+@keyframes touch-light {
+  0% {
+    box-shadow: inset 0 -2px 0 transparent;
+  }
+  43% {
+    box-shadow:
+      inset 0 -3px 0 color-mix(in srgb, var(--shine) 65%, transparent),
+      inset 0 -12px 12px -11px color-mix(in srgb, var(--shine) 45%, transparent);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(button, summary):focus-visible,
+  .sort:focus-within {
+    animation: touch-light 0.39s var(--ease);
+  }
+  .task .pin-sticker svg {
+    animation: var(--gesture) 0.54s var(--timing, var(--ease));
+  }
+  .task:not(.completed) .tags .charm {
+    animation: set-pin 0.32s var(--timing, var(--ease));
+  }
+  .task .tags .important .charm {
+    animation-delay: 0.1s;
+  }
+  .task .pin-sticker .tack {
+    animation: tick 0.41s var(--ease);
+  }
+  .session-badge .steam,
+  .session-title:focus-within .steam {
+    animation: curl 0.86s ease 2;
+  }
+  .session-badge .rays {
+    animation: tick 1.12s ease;
+  }
+  .session-badge .star-glint {
+    animation: glint 0.7s ease 0.22s 2;
+  }
+  .session-badge.line-badge {
+    animation: set-pin 0.45s var(--timing, var(--ease));
+  }
+  .pin:enabled:active .tack {
+    animation: none;
+  }
+  .checkbox[aria-checked="true"] span {
+    animation: check-snap 0.36s var(--timing, var(--ease));
+  }
+  .task.finishing .checkbox span::after {
+    content: "";
+    inset: -4px;
+    position: absolute;
+    border: 2px solid var(--type);
+    border-radius: inherit;
+    animation: check-ring 0.48s ease-out both;
+  }
+  .task.finishing .checkbox span {
+    position: relative;
+  }
+  .task.finishing :is(.pin, .more) {
+    opacity: 0.16;
+  }
+  .task.finishing {
+    animation-timing-function: var(--timing, ease-in);
+  }
+  .task.completed .points {
+    animation: var(--gesture) 0.42s var(--timing, var(--ease));
+  }
+  .task .tags .charm-detail {
+    animation: glint 0.56s ease-out 0.23s;
+  }
+  .task > button:enabled:active svg:not(.charm),
+  .theme-option .listen:active svg {
+    animation: var(--gesture) 0.42s var(--timing, var(--ease));
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html[data-skin] :is(button:enabled:not(.checkbox, .grip, .done-toggle), summary, .sort):hover {
+    animation: touch-light 0.41s var(--timing, var(--ease));
+  }
+  html[data-skin] .done-toggle:enabled:hover {
+    animation: touch-light 0.41s var(--timing, var(--ease));
+  }
+  html[data-skin]
+    :is(button:enabled, summary, .sort):hover
+    > :is(svg:first-child, img, .palette-sticker, .assistant-sticker, .pin-sticker),
+  html[data-skin] .task:not(.finishing):hover .tags .charm,
+  html[data-skin] .session-title:has(.plain:hover) .session-badge {
+    animation: var(--gesture) 0.47s var(--timing, var(--ease)) 0.01s;
+  }
+  .task:not(.finishing):hover .charm-detail,
+  .pin:hover .tack {
+    animation: curl 0.45s ease;
+  }
+  html[data-skin] .days button:hover b,
+  .mood button:enabled:hover > * {
+    animation: var(--gesture) 0.4s var(--timing, var(--ease));
+  }
+  html[data-skin] .checkbox:enabled:is(:hover, :has(+ label:hover)) span {
+    animation: var(--gesture) 0.4s var(--timing, var(--ease));
+  }
+}
+/* Receipt of completion, from first stroke to the hand-off at 740 ms. */
+.finish-seal,
+.finish-seal .ink-fill,
+.finish-seal .ink-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+}
+.finish-seal {
+  overflow: hidden;
+  z-index: 2;
+  isolation: isolate;
+}
+.finish-seal .ink-fill {
+  background: linear-gradient(
+    95deg,
+    color-mix(in srgb, var(--type) 9%, transparent),
+    color-mix(in srgb, var(--shine) 23%, transparent)
+  );
+  box-shadow: inset 0 -3px color-mix(in srgb, var(--type), var(--shine));
+  transform-origin: left;
+  animation: ink-trail 0.55s var(--timing, var(--ease)) both;
+}
+.finish-seal .ink-sheen {
+  width: 38%;
+  background: linear-gradient(110deg, transparent 21%, #fff6 50%, transparent 74%);
+  animation: sheen 0.53s var(--timing, ease-in-out) 0.05s both;
+}
+.seal-medal {
+  position: absolute;
+  right: 3px;
+  top: 50%;
+  translate: 0 -50%;
+  border-radius: 50%;
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  background: var(--paper);
+  color: var(--shine);
+  box-shadow: 0 2px 7px #23192b29;
+  animation: var(--stamp) 0.6s var(--timing, var(--ease)) 0.08s both;
+}
+.seal-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  animation: turn-ring 0.63s ease-out both;
+}
+.seal-lines circle:first-child {
+  stroke-dasharray: 100;
+  animation: draw-seal 0.4s ease-out 0.16s both;
+}
+.seal-medal .charm {
+  width: 29px;
+  height: 29px;
+  animation: var(--gesture) 0.49s var(--timing, var(--ease)) 0.12s both;
+}
+/* The card's highlight is a print, a wave, a beam or a growing leaf.
+   Only animate the clipped mark, leaving the text and drag handles in place. */
+[data-skin="cozy"] .ink-fill {
+  border-block: 2px dashed #cb762c7a;
+}
+[data-skin="cutie"] .ink-fill {
+  background:
+    radial-gradient(circle, #fffb 1.5px, transparent 2px) 0 0/14px 14px,
+    linear-gradient(95deg, #ffb9cf12, #f48dd480);
+  border-radius: 0 48% 48% 0;
+}
+[data-skin="dark"] .ink-fill {
+  background: repeating-linear-gradient(-55deg, #67dfff36 0 8px, transparent 8px 16px);
+  transform: skew(-14deg);
+}
+[data-skin="lunar"] .ink-fill {
+  background: repeating-linear-gradient(0deg, transparent 0 3px, #73f9ff27 3px 5px);
+  border-right: 4px solid #65ffed;
+}
+[data-skin="koi"] .ink-fill {
+  background: repeating-radial-gradient(ellipse at 10% 50%, #50c5c135 0 8px, transparent 9px 18px);
+}
+[data-skin="nature"] .ink-fill {
+  border-radius: 28% 0 40% 0;
+  background: linear-gradient(135deg, #8ccc4333, #5cbe9b33);
+  transform-origin: bottom left;
+  animation-name: grow-fill;
+}
+[data-skin="cosmic"] .ink-fill {
+  background:
+    radial-gradient(ellipse at 98% 50%, #ecb6ff70, transparent 60%),
+    linear-gradient(70deg, transparent, #8e79ed44);
+}
+[data-skin="light"] .ink-fill {
+  inset: 4px;
+  border: 3px double #c39648;
+  box-shadow: none;
+}
+@keyframes grow-fill {
+  from {
+    transform: scale(0.05, 0.1);
+  }
+}
+@keyframes check-snap {
+  0% {
+    scale: 0.68;
+  }
+  55% {
+    scale: 1.21;
+  }
+  80% {
+    scale: 0.96;
+  }
+}
+@keyframes check-ring {
+  0% {
+    scale: 0.54;
+    opacity: 1;
+  }
+  100% {
+    scale: 1.54;
+    opacity: 0;
+  }
+}
+@keyframes ink-trail {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes sheen {
+  from {
+    transform: translateX(-110%);
+  }
+  to {
+    transform: translateX(310%);
+  }
+}
+@keyframes turn-ring {
+  from {
+    rotate: -120deg;
+  }
+}
+@keyframes draw-seal {
+  from {
+    stroke-dashoffset: 100;
+  }
+}
+@keyframes seal-press {
+  0% {
+    scale: 1.46;
+    rotate: -24deg;
+    opacity: 0;
+  }
+  36% {
+    scale: 0.91;
+    opacity: 1;
+  }
+  65% {
+    scale: 1.05;
+    rotate: 7deg;
+  }
+}
+@keyframes seal-pop {
+  0% {
+    scale: 0;
+  }
+  40% {
+    scale: 1.17 0.95;
+  }
+  61% {
+    scale: 0.91 1.1;
+  }
+  82% {
+    scale: 1.06 0.99;
+  }
+}
+@keyframes seal-boost {
+  0% {
+    transform: translateX(-55px) skewX(-22deg);
+    opacity: 0;
+  }
+  42% {
+    transform: translateX(5px) skewX(7deg);
+  }
+}
+@keyframes seal-pixel {
+  0% {
+    scale: 0.33;
+    opacity: 0.2;
+  }
+  24% {
+    scale: 1.13;
+  }
+  56% {
+    scale: 0.9;
+  }
+  78% {
+    scale: 1.06;
+  }
+}
+@keyframes seal-orbit {
+  from {
+    transform: rotate(-93deg) translateX(-17px) scale(0.15);
+    opacity: 0;
+  }
+  65% {
+    transform: rotate(10deg) translateX(1px) scale(1.12);
+  }
+}
+@keyframes seal-drift {
+  0% {
+    transform: translate(-25px, 18px) rotate(-55deg);
+    opacity: 0;
+  }
+  56% {
+    transform: translateY(-4px) rotate(9deg);
+  }
+}
+@keyframes seal-sprout {
+  0% {
+    transform: translateY(20px) scale(0.33) rotate(33deg);
+    opacity: 0;
+  }
+  58% {
+    transform: translateY(-6px) rotate(-7deg);
+  }
+}
+@keyframes seal-engrave {
+  0% {
+    scale: 0.76;
+    opacity: 0;
+  }
+  68% {
+    scale: 1.06;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .finish-seal {
+    display: none;
+  }
+}

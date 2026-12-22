@@ -228,3 +228,79 @@ test("twenty long tasks stay inside four desktop columns with no horizontal scro
   }
   expect(errors).toEqual([]);
 });
+
+test("priority charms and completion seals follow the theme, then leave no effects behind", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const errors = await openPlanner(page, sampleTasks().slice(0, 3));
+  const row = page.locator('[data-row="job-0"]');
+  await expect(row.locator(".urgent .charm")).toHaveAttribute("data-charm", "cozy-urgent");
+  await page.locator(".palette").click();
+  await sample(page, "lunar").click();
+  await expect(row.locator(".important .charm")).toHaveAttribute("data-charm", "lunar-important");
+  const names = await row.evaluate(
+    (el) =>
+      new Promise((resolve) => {
+        const observer = new MutationObserver(() => {
+          if (!el.querySelector(".finish-seal")) return;
+          observer.disconnect();
+          resolve(
+            [...el.querySelectorAll(".finish-seal *")].map((node) => getComputedStyle(node).animationName),
+          );
+        });
+        observer.observe(el, { childList: true, subtree: true });
+        el.querySelector(".task-title").click();
+      }),
+  );
+  expect(names).toEqual(expect.arrayContaining(["ink-trail", "sheen", "seal-pixel", "draw-seal"]));
+  await expect(row).toHaveClass(/completed/);
+  await expect(page.locator(".finish-seal")).toHaveCount(0);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await row.locator(".task-title").click();
+  await expect(row).not.toHaveClass(/completed/);
+  await row.locator(".task-title").click();
+  await expect(row).toHaveClass(/completed/);
+  await expect(page.locator(".finish-seal")).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test("theme sound previews keep the current skin and the hover switch works independently", async ({
+  page,
+}) => {
+  const errors = await openPlanner(page);
+  await page.evaluate(() => {
+    window.attacks = [];
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (...args) {
+      window.attacks.push(this.buffer.length);
+      return start.apply(this, args);
+    };
+  });
+  await page.locator(".palette").click();
+  await expect(page.locator(".listen:disabled")).toHaveCount(8);
+  await page.keyboard.press("Escape");
+  await page.locator(".tools button[aria-label^='Âm lượng']").click();
+  await page.locator(".palette").click();
+  const listen = page.getByRole("button", { name: "Nghe thử Koi Pond" });
+  await expect(listen).toBeEnabled();
+  const count = () => page.evaluate(() => window.attacks.length);
+  const before = await count();
+  await listen.click();
+  await expect.poll(count).toBeGreaterThan(before + 2);
+  await expect(page.locator("html")).toHaveAttribute("data-skin", "cozy");
+  await expect(page.getByRole("dialog")).toBeVisible();
+  const option = page.getByRole("checkbox", { name: "Âm khi rê chuột" });
+  await option.uncheck();
+  const quiet = await count();
+  await sample(page, "cutie").hover();
+  expect(await count()).toBe(quiet);
+  await option.check();
+  await expect(page.locator("html")).toHaveAttribute("data-hover-sound", "on");
+  // Allow the preview chord to decay before an intentional pointer entry.
+  await page.waitForTimeout(650);
+  const taps = await count();
+  await sample(page, "cosmic").hover();
+  await expect.poll(count).toBeGreaterThan(taps);
+  expect(errors).toEqual([]);
+});

@@ -26,8 +26,10 @@ Mở [localhost:3000](http://localhost:3000). Bản **Demo** có lịch mẫu, l
 - Kéo tay nắm bên trái để đổi thứ tự hoặc chuyển buổi. Dùng phím lên/xuống để xếp trong nhóm, trái/phải để chuyển buổi. **Thủ công** cho phép kéo tự do. **Loại việc** và **Ưu tiên** giữ nguyên nhóm của việc khi kéo.
 - Nút bảng kẹp mở **Lập kế hoạch ngày**. Bạn có thể thử nhiều thay đổi rồi lưu cùng lúc hoặc đóng để hủy.
 - Từ 1.100 px, lịch ngày có bốn cột. Có thể kéo việc vào phần thân của cột **Đã xong**. Trên màn hình nhỏ, nhóm này nằm cuối danh sách. Mỗi buổi có số việc đã xong, tổng số và tỉ lệ hoàn thành. Việc đã xong giữ màu theo loại.
-- Khi tích xong, ứng dụng lưu ngay và giữ thẻ tại chỗ 0,56 giây để bạn thấy dấu tích trước khi chuyển. Bấm **Hoàn tác** trong thông báo 10 giây hoặc nút mũi tên bên cạnh phần sắp xếp. Nút này nhớ tối đa 5 việc vừa đổi trạng thái trong phiên, hiển thị thao tác gần nhất cho ngày đang xem.
-- Trên điện thoại, **Giao diện** và **Hỏi AI** nằm ở thanh dưới, luôn dùng được khi cuộn danh sách. Nút bảng màu cho phép đổi giữa Cozy, Cutie, Electric Blue, Star Cosmic, Koi Pond, Lunar Arcade, Sacred và Nature. Minh họa SVG chuyển động một lần khi hiện lên. Nút đổi độ bo góc và sắc độ khi bấm. Âm thanh thay đổi theo giao diện và thao tác, rê chuột luôn im lặng. Sticker ghim phụ thuộc cả loại việc và giao diện. Nút loa chuyển các mức âm lượng và tắt tiếng. Ứng dụng tôn trọng tùy chọn giảm chuyển động của hệ điều hành.
+- Khi tích xong, ứng dụng lưu ngay và giữ thẻ tại chỗ 0,74 giây. Dấu tích, vệt màu và huy hiệu xuất hiện lần lượt trước khi thẻ chuyển xuống dưới. Bật giảm chuyển động của hệ điều hành để chuyển thẻ ngay.
+- Bấm **Hoàn tác** trong thông báo 10 giây, dùng mũi tên cạnh bộ sắp xếp hoặc nhấn **Ctrl+Z** / **⌘Z** ngoài khung nhập liệu. Bạn có thể hoàn tác nhiều lần các thao tác tích xong, mở lại, ghim, bỏ ghim, kéo đổi thứ tự và chuyển buổi trên bảng. Lịch sử giữ tối đa 30 thao tác trong phiên. Mỗi lần hoàn tác áp dụng cho thay đổi gần nhất còn hợp lệ ở ngày đang xem.
+- Trên điện thoại, **Giao diện** và **Hỏi AI** nằm ở thanh dưới. Có tám lựa chọn gồm Cozy, Cutie, Electric Blue, Star Cosmic, Koi Pond, Lunar Arcade, Sacred và Nature. Hình minh họa, sticker ưu tiên, hiệu ứng và âm sắc thay đổi theo giao diện. Sticker ghim thể hiện loại việc.
+- Trong **Giao diện**, bấm biểu tượng loa trên từng hình để nghe thử âm hoàn thành. Có thể tắt riêng **Âm khi rê chuột**. Trình duyệt cần một lần tương tác để cho phép phát âm. Bấm loa ở đầu trang để đổi âm lượng hoặc tắt mọi âm thanh.
 
 ## Điểm và thống kê
 
@@ -43,10 +45,11 @@ Chỉ tính việc đã xong theo **ngày lên lịch**. Việc thiếu ngày ho
 Quan trọng cộng 8 điểm, Khẩn cộng 5 điểm. Nếu có cả hai, chỉ cộng 8 điểm. Ghim không thêm điểm. Sức khỏe có dòng riêng. Gia đình, Giải trí, Du lịch và việc chưa phân loại gộp trong Chăm sóc. Nhãn Personal và Parttime cũ hiển thị và tính điểm như Part-time. Tên nhãn trong Notion chỉ thay đổi khi bạn sửa loại việc.
 
 - Chọn **Tuần**, **Tháng** hoặc **Năm**. Rê chuột, chạm, vuốt ngang hoặc dùng phím mũi tên để đọc từng cột. Chọn một tháng trong biểu đồ năm để xem chi tiết.
-- Trung bình kỳ tính từ ngày có việc đầu tiên, bao gồm ngày nghỉ, đến hết hôm nay trong phạm vi kỳ. Cột trên trung bình có màu đậm hơn. Tâm trạng chỉ lấy trung bình những ngày đã ghi.
-- Sao vàng và nhận xét theo ngày so với tối đa 28 ngày trước đó, không tính chính ngày đang xem. Riêng ngày đầu tiên, khi có thêm ngày ghi nhận trong 7 ngày đầu, lấy trung bình từ ngày đầu đến ngày ghi nhận cuối cùng trong 7 ngày đó để xét sao. Không có dữ liệu so sánh thì chưa có sao.
-- Bạn nhận sao khi vượt trung bình ít nhất 20 điểm và đạt ít nhất 150% mức trung bình hoặc 300 điểm. Vượt trung bình từ 50 điểm cũng nhận sao. Chẳng hạn, 308 điểm so với 280 được sao, còn 308 so với 305 thì chưa.
-- Ở chế độ năm, sao trên cột so sánh điểm trung bình mỗi ngày của tháng với điểm trung bình mỗi ngày của cả năm. Sao bên cạnh điểm hôm nay vẫn dùng mức trung bình của những ngày trước.
+- Trung bình kỳ tính từ ngày có việc đầu tiên đến hết hôm nay trong kỳ, kể cả ngày nghỉ. Tâm trạng chỉ lấy trung bình những ngày đã ghi.
+- **Bình thường** là khoảng điểm cá nhân. Với mỗi ngày, ứng dụng lấy các ngày có điểm trong 28 ngày trước đó. Khi đã có ít nhất 7 ngày có điểm, dải bình thường bằng trung bình cộng trừ độ lệch tuyệt đối trung bình, với biên tối thiểu 5 điểm mỗi phía và cận dưới từ 0. Nhận xét cho biết điểm thấp hơn, trong khoảng hay cao hơn bình thường. Ngày trống hoặc tương lai không được xếp mức.
+- Trong chế độ năm, mỗi cột là trung bình của các ngày có điểm trong tháng. Dải so sánh dùng 28 ngày trước đầu tháng, và tháng cần ít nhất 7 ngày có điểm để được xếp mức. Cách hiển thị lấy cảm hứng từ [Vitals của Apple](https://support.apple.com/en-us/120142). Công thức trên được thiết kế riêng cho điểm công việc.
+- Cột vượt dải được tô đậm. Khi chưa đủ dữ liệu, màu đậm cho biết ngày vượt trung bình kỳ. Để nhận sao, bạn cần vượt cả dải nếu đã có, đồng thời hơn trung bình ít nhất 20 điểm và đạt ít nhất 150% trung bình hoặc 300 điểm. Hơn trung bình từ 50 điểm cũng đủ nếu đã vượt dải.
+- Sao ngày so với trung bình các ngày có điểm trong 28 ngày trước đó. Riêng ngày đầu tiên, khi có thêm ngày ghi điểm trong 7 ngày đầu, lấy trung bình các ngày có điểm trong tuần đầu để xét sao. Sao tháng so với trung bình ngày của năm, kể cả ngày nghỉ, và cần ít nhất hai ngày có điểm trong tháng.
 
 ## Kết nối Notion và AI
 

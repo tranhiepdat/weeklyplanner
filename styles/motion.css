@@ -79,7 +79,7 @@
   }
   html[data-skin] button:enabled:active:not(.grip, .checkbox, .task-content, [data-active]) {
     scale: 0.982;
-    border-radius: 18px;
+    border-radius: var(--press-radius,18px);
     box-shadow: inset 0 0 0 100px color-mix(in srgb, currentColor 12%, transparent);
     transition-duration: 0.065s;
   }
@@ -100,7 +100,7 @@
     animation: set-pin 0.19s var(--ease);
   }
   .task.finishing {
-    animation: finish 0.56s ease-in both;
+    animation: finish 0.74s ease-in both;
   }
   .task.finishing label .task-title {
     color: var(--ink);
@@ -139,7 +139,7 @@
 }
 @keyframes finish {
   0%,
-  69% {
+  74% {
     opacity: 1;
   }
   50%,
@@ -158,7 +158,7 @@
 @media (hover: hover) and (pointer: fine) {
   html[data-skin]
     :is(.primary, .soft-btn, .tools .plain, .choices button, nav button, .days button):enabled:hover {
-    border-radius: 15px;
+    border-radius: var(--press-radius,15px);
     box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 20%, transparent);
   }
   html[data-skin] .primary:enabled:hover {

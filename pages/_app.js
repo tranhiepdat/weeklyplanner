@@ -11,6 +11,8 @@ import "../styles/task-hit.css";
 import "../styles/art.css";
 import "../styles/dock.css";
 import "../styles/priority.css";
+import "../styles/studio.css";
+import "../styles/gestures.css";
 import { PlannerProvider } from "../components/PlannerProvider";
 
 export default function App({ Component, pageProps }) {
