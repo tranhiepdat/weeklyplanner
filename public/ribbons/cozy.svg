@@ -1,38 +1,27 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 320 50" preserveAspectRatio="none">
-<style>
-@media(prefers-reduced-motion:no-preference){
- .shine{animation:pulse 1.25s ease-in-out}
- .bud{animation:nod 1.4s ease-in-out;transform-box:fill-box;transform-origin:center bottom}
-
-}
-@keyframes pulse{from{opacity:.33}to{opacity:1}}
-@keyframes nod{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
-</style>
-<defs>
- <g id="fruit">
-  <path fill="#f2613f" stroke="#aa4827" stroke-width="1.4" d="M0-5C-13-12-12 9-3 8L0 7L4 8C12 9 13-12 0-5Z"/>
-  <path d="M0-4L-1-10" stroke="#713b27" stroke-width="2" stroke-linecap="round"/>
-  <path d="M0-7Q2-15 9-10Q7-5 0-7" fill="#638739"/>
-  <path d="M-6 0Q-6-3-4-3" stroke="#ffed99" stroke-width="2" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 34" fill="none" stroke-linejoin="round" stroke-linecap="round">
+ <title>Thư mới ngang qua những mái ngói</title>
+ <style>@media(prefers-reduced-motion:no-preference){.mail{animation:deliver 1s ease-out;transform-origin:147px 17px}@keyframes deliver{0%{transform:translate(-20px,-3px) rotate(6deg)}75%{transform:translate(2px,0) rotate(-3deg)}}}</style>
+ <defs>
+  <g id="roof">
+   <path d="M0 0h27v18H0Z" fill="#f9ce79"/>
+   <path d="M-3 0 12-9 30 0v3L12-3-3 3Z" fill="#d75a30"/>
+   <path d="M4 7h7v9H4zm12 0h7v9h-7z" fill="#448477"/>
+   <path d="M2 13h24" stroke="#ae7246" stroke-width="1.5"/>
+  </g>
+  <g id="stamp" stroke="#985036" stroke-width="1.15">
+   <rect width="18" height="12" rx="2" fill="#fff1c5"/>
+   <path d="m1 1 8 6 8-6" stroke="#d39356"/><circle cx="9" cy="7" r="2" fill="#f35a37" stroke="none"/>
+  </g>
+  <path id="daisy" d="M0 1Q-9-4-3-4L0-3Q5-10 5-2L3 0Q9 4 2 4L0 3Q-7 9-5 2Z" fill="#f56357"/>
+ </defs>
+ <path d="M0 33V11l18 7 17-7 13 7 11-8 15 18 10-9 25 15H0Zm205 0 24-16 10 2 19-12 13 8 29-6v25" fill="#f9daa1"/>
+ <use href="#roof" x="35" y="17"/><use href="#roof" x="64" y="24"/><use href="#roof" x="244" y="17"/><use href="#roof" x="215" y="25"/>
+ <path d="M0 34V16q7-11 14-3 11-22 26 1 9 1 10 16l58 4H0Zm300 0-51-1q7-4 10-5-1-12 10-12 0-22 22-8l9-5Z" fill="#839d43"/>
+ <g><use href="#daisy" x="31" y="9"/><use href="#daisy" x="22" y="17"/><use href="#daisy" x="39" y="20"/><use href="#daisy" x="272" y="17"/><use href="#daisy" x="282" y="8"/></g>
+ <path d="M74 3q26 23 66 15m22-2q34 9 68-13" stroke="#814e2d" stroke-width="1.3" stroke-dasharray="3 5"/>
+ <use href="#stamp" transform="translate(91 7) rotate(16)"/><use href="#stamp" transform="translate(190 14) rotate(-20)"/>
+ <g class="mail">
+  <path d="M139 15q-7-10-19-6 1 7 9 8-3 6 10 6m23-7q9-12 20-8-3 7-9 8 2 5-10 7" fill="#ffe17b" stroke="#c87c31" stroke-width="1.5"/>
+  <use href="#stamp" transform="translate(135 6) scale(1.7)"/>
  </g>
- <g id="daisy" class="bud">
-  <path d="M0 0L0-11" stroke="#789038" stroke-width="1.8"/>
-  <path d="M0-1Q-9-1-8-6Q-2-6 0-1Q2-6 8-6Q7 0 0-1" fill="#709039"/>
-  <path d="M-2-14C-7-23 7-23 3-15C12-21 12-8 4-11Q10-2 0-7Q-8-2-4-11C-13-9-10-20-2-14" fill="#fffcef" stroke="#f1c66b" stroke-width="1"/>
-  <circle cy="-12" r="3.4" fill="#ffb425"/>
- </g>
-</defs>
-<path d="M0 20Q56 10 115 37T264 25Q294 15 320 21V50H0Z" fill="#e7eea4"/>
-<g transform="rotate(-7 249 31)" stroke-linecap="round">
- <path d="M223 27H289M223 36H289" stroke="#e7b15d" stroke-width="5"/>
- <path d="M231 22V40M248 21V40M265 20V38M282 20V39" stroke="#ffe2a1" stroke-width="8"/>
-</g>
-<path d="M0 29Q49 19 113 43Q180 56 227 39Q275 28 320 35V50H0Z" fill="#b6d563"/>
-<path d="M0 36Q47 29 90 50H0ZM233 50Q280 25 320 31V50Z" fill="#94b54e"/>
-<use xlink:href="#fruit" transform="translate(18 25) rotate(-15) scale(1.18)"/>
-<use xlink:href="#fruit" transform="translate(49 35) rotate(15) scale(.88)"/>
-<use xlink:href="#fruit" transform="translate(298 29) rotate(11) scale(1.4)"/>
-<use xlink:href="#daisy" x="34" y="40"/><use xlink:href="#daisy" x="78" y="43"/>
-<use xlink:href="#daisy" x="267" y="41"/><use xlink:href="#daisy" x="314" y="30"/>
-<path class="shine" fill="#fff9c5" d="M60 8Q60 13 65 13Q60 13 60 19Q60 13 55 13Q60 13 60 8M219 24l2 4-2 4-2-4Z"/>
 </svg>

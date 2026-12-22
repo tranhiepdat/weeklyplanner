@@ -23,6 +23,7 @@ import { SkinContext } from "../lib/skin";
 import { useFeedback } from "../lib/feedback";
 import { sound, tune } from "../lib/sound";
 
+const Postcards = dynamic(() => import("../components/Postcards"));
 const Stats = memo(dynamic(() => import("../components/Stats")));
 const TaskBoard = memo(Board);
 const WeekStrip = memo(Calendar);
@@ -257,6 +258,7 @@ export default function Home() {
     <Banner
       verse={scripture.verse}
       open={() => selectTab("word")}
+      openArt={() => show({ kind: "postcards", title: "Thư gửi ngày mai" })}
       dayTasks={dayTasks}
       weekTasks={weekTasks}
       selected={selected}
@@ -372,6 +374,7 @@ export default function Home() {
       </main>
       {modal && (
         <Modal title={modal.title} kind={modal.kind} onClose={close}>
+          {modal.kind === "postcards" && <Postcards theme={theme} change={changeTheme} />}
           {modal.kind === "themes" && <ThemePicker theme={theme} change={changeTheme} />}
           {modal.kind === "chat" && (
             <Chat

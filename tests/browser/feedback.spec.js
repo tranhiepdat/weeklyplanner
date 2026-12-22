@@ -304,3 +304,40 @@ test("theme sound previews keep the current skin and the hover switch works inde
   await expect.poll(count).toBeGreaterThan(taps);
   expect(errors).toEqual([]);
 });
+
+test("postcards open from the artwork, wrap around and change the theme only on request", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 670 });
+  const errors = await openPlanner(page);
+  const art = page.locator(".scenery");
+  const dialog = page.getByRole("dialog", { name: "Thư gửi ngày mai" });
+  const picture = dialog.locator("figure > img");
+  const pressArt = async () => {
+    const { x, y, width, height } = await art.boundingBox();
+    await page.mouse.click(x + width * 0.6, y + height * 0.6, { delay: 120 });
+    await expect(dialog).toBeVisible();
+  };
+  await pressArt();
+  await expect(picture).toHaveAttribute("src", "/scenes/cozy.svg");
+  await page.keyboard.press("ArrowLeft");
+  await expect(picture).toHaveAttribute("src", "/scenes/nature.svg");
+  await expect(page.locator("html")).toHaveAttribute("data-skin", "cozy");
+  await page.keyboard.press("Escape");
+  await expect(dialog).not.toBeVisible();
+  await page.getByRole("button", { name: "Xem tranh Cozy" }).click();
+  await expect(picture).toHaveAttribute("src", "/scenes/cozy.svg");
+  await dialog.getByRole("button", { name: "Tranh tiếp theo" }).click();
+  await expect(picture).toHaveAttribute("src", "/scenes/cutie.svg");
+  await picture.evaluate((img) => img.decode());
+  const frame = await picture.boundingBox();
+  expect(Math.abs(frame.width - frame.height * 1.5)).toBeLessThan(1);
+  expect(await dialog.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
+  await dialog.getByRole("button", { name: "Dùng Cutie" }).click();
+  await expect(dialog).not.toBeVisible();
+  await expect(art.locator("img")).toHaveAttribute("src", "/scenes/cutie.svg");
+  expect(await page.evaluate(() => localStorage.getItem("dat-theme"))).toBe("cutie");
+  await pressArt();
+  await expect(picture).toHaveAttribute("src", "/scenes/cutie.svg");
+  expect(errors).toEqual([]);
+});

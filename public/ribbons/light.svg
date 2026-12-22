@@ -1,30 +1,34 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 50" preserveAspectRatio="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 34" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <title>Lá thư có cánh giữa vườn hồng</title>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      .letter { animation: deliver 1.45s ease-out }
+      @keyframes deliver {from {transform:translateY(-4px)} 46% {transform:translateY(2px)}}
+    }
+  </style>
   <defs>
-    <linearGradient id="gold" x2=".8" y2=".7">
-      <stop stop-color="#8f5723"/><stop offset=".4" stop-color="#eac677"/>
-      <stop offset=".65" stop-color="#ae7025"/><stop offset="1" stop-color="#e0b466"/>
+    <linearGradient id="gold" x2=".36" y2="1">
+      <stop stop-color="#e59b29"/><stop offset="1" stop-color="#9c4b32"/>
     </linearGradient>
-    <g id="border">
-      <path d="M0 38H119C132 38 134 18 160 4V50H0Z" fill="#fffae9"/>
-      <g fill="none" stroke="#ac7735">
-        <path d="M0 38H119C132 38 134 18 160 4M0 45H120C137 45 141 23 160 13" stroke-width="1.3"/>
-        <path d="M0 41.5H119C135 41.5 139 20 160 8.5" stroke="#dbad5c" stroke-width="2.2" stroke-dasharray="1 3.8"/>
-        <path d="M1 10C6 33 35 37 53 35 79 33 80 17 98 18 122 19 120 37 106 35 96 33 102 23 107 28M23 32C5 22 16 7 29 12 43 17 32 29 26 23 24 20 26 19 28 19M59 34Q84 34 91 26M115 31Q124 29 127 18" stroke-width="1.15"/>
-      </g>
-      <path d="M19 29C7 25 0 26-3 30Q9 34 19 29M36 34Q22 31 24 24Q32 25 36 34M43 35Q33 24 45 17Q48 23 43 35M50 35Q52 25 62 26Q58 32 50 35M64 33Q68 18 62 13Q74 17 64 33M72 28Q75 13 84 11Q85 20 72 28M76 33Q87 32 93 36Q84 39 76 33M85 31Q93 19 98 23Q95 29 85 31M96 18Q100 8 112 10Q105 17 96 18M119 28Q113 14 120 10Q125 18 119 28M123 26Q132 15 137 18Q131 25 123 26" fill="url(#gold)" stroke="#a06f29" stroke-width=".55"/>
-      <g fill="#a64a35">
-        <circle cx="42" cy="12" r="1.7"/><circle cx="81" cy="27" r="1.6"/>
-        <circle cx="28" cy="20" r="2.1"/><circle cx="107" cy="29" r="2"/>
-      </g>
-      <path d="m94 4 1.8 5L100 10l-4.2 1L94 16l-1.7-5-4.3-1 4.3-1Z" fill="#c6923a"/>
+    <g id="rose">
+      <path d="M-8 1Q-12-5-5-6Q-2-12 4-7Q11-8 8-1Q12 5 5 6Q0 11-4 7Q-11 7-8 1Z" fill="#9d2847" stroke="#e6a541" stroke-width="1.3"/>
+      <path d="M-7-4Q0-3-3 3Q-2-2 3-2Q2-6-2-4M7-5Q6 1 1 1M8 1Q2 7-5 3" stroke="#ffb181" stroke-width="1.35"/>
     </g>
-    <path id="petal" d="M160 35Q153 30 160 24Q167 30 160 35Z" fill="url(#gold)" stroke="#946428" stroke-width=".7"/>
+    <g id="olive">
+      <path d="M-1 20C39 5 49 37 79 20S105 28 134 20M57 23C76 16 75 3 65 7S65 19 67 13" stroke="url(#gold)" stroke-width="1.65"/>
+      <path d="M22 16Q13 14 11 8 23 7 22 16M41 21Q34 19 32 9 41 10 41 21M41 21Q34 29 23 24 31 18 41 21M54 22Q49 12 55 8 60 14 54 22M80 20Q73 30 64 29 69 21 80 20M93 15Q98 4 106 7 101 14 93 15M102 17Q112 10 119 15 112 20 102 17M106 19Q110 27 121 26 117 20 106 19Z" fill="#477559"/>
+      <use href="#rose" transform="translate(47 20) scale(.65)"/><use href="#rose" x="87" y="14"/>
+      <path d="M27 6 29 10 33 12 29 13 27 18 25 13 21 12 25 10ZM98 19 100 23 104 24 100 26 98 30 96 26 92 24 96 23Z" fill="#d29631"/>
+      <path d="M66 12h.1M44 9h.1M59 27h.1M76 11h.1M111 8h.1" stroke="#9d2847" stroke-width="3"/>
+    </g>
+    <path id="wing" d="M140 13Q124 10 114 4Q115 12 123 15L119 14Q121 20 128 20L124 21Q130 26 139 23Z" fill="#fff6da" stroke="#c17e34" stroke-width="1.5"/>
   </defs>
-  <use href="#border"/><use href="#border" transform="translate(320) scale(-1 1)"/>
-  <circle cx="160" cy="36" r="15" fill="#fff8df" stroke="#a97029" stroke-width="1.5"/>
-  <use href="#petal"/><use href="#petal" transform="rotate(45 160 36)"/>
-  <use href="#petal" transform="rotate(90 160 36)"/><use href="#petal" transform="rotate(135 160 36)"/>
-  <use href="#petal" transform="rotate(180 160 36)"/><use href="#petal" transform="rotate(225 160 36)"/>
-  <use href="#petal" transform="rotate(270 160 36)"/><use href="#petal" transform="rotate(315 160 36)"/>
-  <circle cx="160" cy="36" r="3.2" fill="#8b3827" stroke="#f9e2a3"/>
+  <use href="#olive"/><use href="#olive" transform="translate(300) scale(-1 1)"/>
+  <g class="letter">
+    <use href="#wing"/><use href="#wing" transform="translate(300) scale(-1 1)"/>
+    <rect x="136" y="9" width="28" height="18" rx="2" fill="#fff2cf" stroke="#8a3940" stroke-width="1.65"/>
+    <path d="M137 26 150 17 163 26M137 10 150 19 163 10" stroke="#b37536" stroke-width="1.35"/>
+    <circle cx="150" cy="19" r="4.25" fill="#ac2333" stroke="#ffc75e"/>
+    <path d="M150 16.5 151.5 19 150 21.5 148.5 19Z" fill="#ffbc83"/>
+  </g>
 </svg>

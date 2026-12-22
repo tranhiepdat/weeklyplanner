@@ -1,46 +1,43 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 50" preserveAspectRatio="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 34" preserveAspectRatio="none" stroke-linecap="round" stroke-linejoin="round">
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      .letter {animation: tuck 1s cubic-bezier(.21,.64,.33,1)}
+      @keyframes tuck {from {transform:translate(5px,-5px)} to {transform:none}}
+    }
+  </style>
   <defs>
-    <linearGradient id="hill" x2=".1" y2="1">
-      <stop stop-color="#bcd5bc"/><stop offset="1" stop-color="#6d9c88"/>
-    </linearGradient>
-    <linearGradient id="grass" x2=".1" y2="1">
-      <stop stop-color="#dbdc8f"/><stop offset=".63" stop-color="#a3c269"/><stop offset="1" stop-color="#769651"/>
-    </linearGradient>
-    <linearGradient id="leaves" x1=".12" y1="0" x2=".75" y2="1">
-      <stop stop-color="#d2d974"/><stop offset=".36" stop-color="#98b555"/>
-      <stop offset=".64" stop-color="#648c44"/><stop offset="1" stop-color="#325c43"/>
-    </linearGradient>
-    <g id="oak">
-      <path d="M-22-11Q-32-16-26-21-30-24-21-26-21-31-14-30-13-36-6-34-2-39 5-35 9-37 13-31 20-33 22-27 29-27 28-21 34-18 27-15 27-11 20-12 15-9 9-12 6-8 1-11-5-8-10-12-15-9-22-11" fill="url(#leaves)"/>
-      <path d="M-27-22Q-14-31-6-29L-13-26Q-4-30 2-28L-7-24-14-24-17-20ZM-8-34Q-2-34 1-32L-5-31ZM-21-16Q-16-20-10-17L-16-16ZM7-26Q12-31 19-26L14-26 10-24ZM3-19Q8-23 15-21L10-20 8-18Z" fill="#d1dd7e" opacity=".59"/>
-      <path d="M-15-15Q-12-16-10-13L0-15 11-12 17-16Q21-14 24-17L23-15Q29-21 30-16L23-12Q19-9 16-12L12-10 6-11-1-9-8-11Q-21-9-23-13L-16-12Z" fill="#3b6443" opacity=".69"/>
-      <path d="M-6 1Q-1-1-3-8L-8-13-18-16-10-15-12-20-8-15-3-12 0-10-1-15-4-21 1-17 4-23 2-15 2-9 9-13 11-18 11-14 20-17 11-12 3-7 3-3 8 1Z" fill="#56442a"/>
-      <path d="M-2 0 0-4-1-10 1-8 1-4 0 0Z" fill="#b39155"/>
+    <path id="leaf" d="M0 0Q-4-9 4-14Q11-8 0 0"/>
+    <g id="fern">
+      <use href="#leaf" transform="rotate(-81)"/><use href="#leaf" transform="rotate(-44) scale(1.28)"/>
+      <use href="#leaf" transform="rotate(10)"/><use href="#leaf" transform="rotate(56) scale(.8)"/>
     </g>
-    <g id="buds">
-      <path d="M0 0-4-7-1-4 1-11 1-3 5-7 3 0ZM7 0 5-4 8-2 11-8 9 0Z" fill="#5c8944"/>
-      <circle cy="-9" r="1.85" fill="#fff9d9"/>
-      <circle cx="5" cy="-6" r="1.55" fill="#efb745"/>
-      <circle cx="11" cy="-7" r="1.4" fill="#fffaf3"/>
+    <g id="cap" stroke="#703c27" stroke-width="1.15">
+      <path d="M-2 0-1-9H1L3 0Z" fill="#fff3b9"/>
+      <path d="M-10-8Q-10-11-4-16 2-21 9-10 14-4-10-4-10-8" fill="#ec502d"/>
+      <circle cx="-3" cy="-12" r="2" fill="#fff7d6" stroke="none"/>
+      <circle cx="4" cy="-10" r="1.3" fill="#ffde8e" stroke="none"/>
     </g>
   </defs>
-  <path d="M0 25Q29 15 58 20T100 16Q117 10 139 20L153 23Q177 7 196 15T249 17Q268 14 320 24V46H0Z" fill="#b6d2cf" opacity=".58"/>
-  <path d="M0 26Q33 19 68 22T124 23Q148 17 170 23T231 20Q262 11 285 25L320 23V45H0Z" fill="url(#hill)"/>
-  <path d="M49 27Q96 27 123 31L147 30Q158 22 218 22L271 26V40H52Z" fill="#81a86b"/>
-  <path d="M0 30Q48 21 118 33C144 33 177 22 232 27L320 35V50H0Z" fill="url(#grass)"/>
-  <path d="M0 30Q35 22 94 31T181 36Q102 36 72 31L78 33 49 31ZM169 30Q205 22 245 30L208 28 227 30Z" fill="#ebdc8c" opacity=".86"/>
-  <path d="M115 33Q158 33 184 28C159 36 147 33 115 33M168 38Q216 28 269 35L206 36 239 37Z" fill="#789e5d"/>
-  <path d="M189 27C170 30 123 36 144 39L183 42Q199 44 187 50H163C190 42 142 44 131 39Q123 35 189 27Z" fill="#f8e7ac"/>
-  <use href="#oak" transform="translate(82 32) scale(.28)"/>
-  <use href="#oak" transform="translate(95 33) scale(.38)"/>
-  <use href="#oak" transform="translate(236 33) scale(.48)"/>
-  <path d="M0 38Q33 31 78 42L107 44 141 50H0ZM320 35Q290 32 253 40L199 50H320Z" fill="#759d52"/>
-  <path d="M0 45Q23 40 52 45T92 49L120 50H0ZM320 39Q286 40 282 46L232 50H320Z" fill="#4f7742"/>
-  <use href="#oak" transform="translate(31 42) scale(1.06)"/>
-  <use href="#oak" transform="translate(300 40) scale(-.86 .86)"/>
-  <path d="M8 43Q27 39 50 42L29 44ZM269 42Q288 38 309 41L289 43Z" fill="#345a35" opacity=".72"/>
-  <use href="#buds" transform="translate(3 49)"/><use href="#buds" transform="translate(34 52) scale(.85)"/>
-  <use href="#buds" transform="translate(67 49)"/><use href="#buds" transform="translate(98 51) scale(.72)"/>
-  <use href="#buds" transform="translate(224 50) scale(.66)"/><use href="#buds" transform="translate(251 50)"/>
-  <use href="#buds" transform="translate(290 50) scale(.7)"/><use href="#buds" transform="translate(310 48)"/>
+  <path d="M0 21Q22 11 49 23 78 16 96 26 125 29 164 27 194 19 216 23 250 9 300 21V34H0Z" fill="#a3be43"/>
+  <path d="M0 28Q36 16 81 29 124 34 161 27 209 19 239 29 273 15 300 24V34H0Z" fill="#438343"/>
+  <g fill="#205f3c"><use href="#fern" x="12" y="29"/><use href="#fern" x="47" y="26"/><use href="#fern" x="80" y="33"/><use href="#fern" x="195" y="31"/><use href="#fern" x="266" y="25"/><use href="#fern" x="293" y="29"/></g>
+  <use href="#cap" transform="translate(29 28) scale(1.35)"/>
+  <use href="#cap" transform="translate(51 29) rotate(8) scale(.8)"/>
+  <use href="#cap" transform="translate(246 26) rotate(-12)"/>
+  <g stroke="#563527" stroke-width="1.5">
+    <path d="M139 33V25H149V33M125 24V14Q125 5 135 5H151Q160 5 160 17V24Z" fill="#a96431"/>
+    <path d="M142 24V15Q142 5 151 5 161 5 160 17V24Z" fill="#61351f"/>
+    <path d="M128 19V15Q128 8 136 8H144Q139 11 139 19Z" fill="#faac42" stroke="none"/>
+    <g class="letter">
+      <path d="M146 15 164 12 166 25 148 28Z" fill="#fff4cd"/>
+      <path d="M147 16 156 21 164 13" fill="none" stroke="#ba843c" stroke-width="1"/>
+      <circle cx="156" cy="20" r="2.5" fill="#e54125" stroke="none"/>
+    </g>
+    <path d="M137 17V2L128 4V10H137" fill="#e34121"/>
+    <path d="M171 18 177 15Q176 7 183 7L202 12 193 15Q199 24 185 25 178 25 177 19Z" fill="#ef7230"/>
+    <path d="M185 13Q195 8 203 21L187 19Z" fill="#8a4a29"/>
+    <circle cx="181" cy="14" r="1.3" fill="#31241e" stroke="none"/>
+  </g>
+  <path d="M0 26Q26 36 61 29L123 34H0ZM217 34Q241 25 255 32L300 24V34Z" fill="#174f39"/>
+  <g fill="#ffe46c"><circle cx="8" cy="28" r="2"/><circle cx="68" cy="21" r="2.6"/><circle cx="105" cy="27" r="2"/><circle cx="207" cy="21" r="2.3"/><circle cx="225" cy="26" r="2"/><circle cx="278" cy="22" r="2.7"/></g>
 </svg>

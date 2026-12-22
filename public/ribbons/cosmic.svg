@@ -1,46 +1,42 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 50" preserveAspectRatio="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 34" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <title>Đường thư đi qua các vì sao</title>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      .mail {animation: send 1.5s cubic-bezier(.17,.75,.25,1)}
+      @keyframes send {from {transform:translate(-30px,5px);opacity:.4}}
+    }
+  </style>
   <defs>
-    <radialGradient id="veil">
-      <stop stop-color="#a887ff" stop-opacity=".8"/><stop offset=".55" stop-color="#653cbc" stop-opacity=".5"/>
-      <stop offset="1" stop-color="#452f7a" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="sky" x2="0" y2="1">
-      <stop stop-color="#1d1635" stop-opacity="0"/><stop offset="1" stop-color="#101327"/>
+    <linearGradient id="gold" x2=".66" y2="1">
+      <stop stop-color="#fffed3"/><stop offset="1" stop-color="#ffa95c"/>
     </linearGradient>
-    <linearGradient id="foil">
-      <stop stop-color="#aa8056"/><stop offset=".5" stop-color="#fff0b9"/><stop offset="1" stop-color="#b59167"/>
+    <linearGradient id="blue" x2=".32" y2="1">
+      <stop stop-color="#74fff6"/><stop offset="1" stop-color="#5356cf"/>
     </linearGradient>
-    <path id="star" d="M0-8 1.1-1.4 6 0 1.1 1.4 0 8-1.1 1.4-6 0-1.1-1.4Z" fill="#ffebb6"/>
-    <g id="phase" stroke="#f2d196" stroke-width=".7">
-      <circle cx="136" cy="31" r="4.4" fill="#2b2052"/>
-      <path d="M136 26.6a4.4 4.4 0 0 0 0 8.8Z" fill="#f9dcaa"/>
-      <circle cx="117" cy="34" r="3.4" fill="#221d41"/>
-      <path d="M117 30.6a3.4 3.4 0 0 0 0 6.8q-4-3.4 0-6.8" fill="#fae6b4"/>
-      <path d="M101 37h-1M96 38h-.5" stroke-width="2" stroke-linecap="round"/>
-    </g>
+    <path id="star" fill="#ffe8a0" d="M0-8Q1-1 5 0 1 1 0 8-1 1-5 0-1-1 0-8Z"/>
   </defs>
-  <path d="M0 1H320V50H0Z" fill="url(#sky)"/>
-  <ellipse cx="82" cy="29" rx="128" ry="21" transform="rotate(9 82 29)" fill="url(#veil)"/>
-  <ellipse cx="241" cy="29" rx="139" ry="18" transform="rotate(-8 241 29)" fill="url(#veil)"/>
-  <g fill="none" stroke="url(#foil)">
-    <path d="M21 57Q160-36 299 57M0 43Q160 72 320 4M-8 14Q75 52 186 50M220 56Q247 24 323 21" stroke-width=".65"/>
-    <path d="M47 53Q160-21 273 53" stroke-width="3" stroke-dasharray=".6 4.2"/>
-    <path d="M58 60Q160-15 262 60M-25 21C100 48 167 79 335-6" stroke-width=".8"/>
-    <path d="M0 47Q58 33 107 51M169 60Q220 21 320 32" stroke-dasharray="1 3" stroke-width="1"/>
+  <path d="M-2 24C30 5 47 31 79 24S103 6 92 8C80 11 118 40 166 17S201 7 224 19S263 10 302 21" stroke="#d5afff" stroke-width="1.25" stroke-dasharray="2 4"/>
+  <path d="M0 17C28 6 72 35 78 17S60 10 73 21S108 29 131 21M162 16C189 1 240 26 218 29Q205 30 223 20T300 16" stroke="url(#gold)" stroke-width="1.25"/>
+  <g fill="url(#gold)">
+    <path d="M53 5A12 12 0 1 0 61 23 10 10 0 0 1 53 5Z" stroke="#fff4b4" stroke-width=".85"/>
+    <circle cx="114" cy="14" r="1.9"/><circle cx="188" cy="22" r="1.8"/>
   </g>
-  <g fill="#ffebc1">
-    <circle cx="160" cy="29" r="7.5"/>
-    <circle cx="105" cy="15" r="1.5"/><circle cx="213" cy="17" r="1.5"/>
-    <circle cx="49" cy="31" r="2"/><circle cx="270" cy="32" r="1.3"/>
-    <circle cx="303" cy="11" r="1"/><circle cx="199" cy="5" r="1"/>
+  <use href="#star" x="28" y="12"/><use href="#star" x="55" y="14"/><use href="#star" x="92" y="22"/>
+  <use href="#star" x="198" y="9"/><use href="#star" x="231" y="18"/><use href="#star" x="276" y="20"/>
+  <g class="mail">
+    <path d="M138 15 125 17M138 20 121 23M140 24 133 26" stroke="#76e4f8" stroke-width="1.5"/>
+    <g transform="translate(151 16) rotate(-16)">
+      <rect x="-13" y="-8" width="26" height="17" rx="2" fill="#fff4d7" stroke="#dd8b3d" stroke-width="1.35"/>
+      <path d="M-12 8 0-2 12 8M-12-7 0 3 12-7" stroke="#c0834a" stroke-width="1.3"/>
+      <circle cy="2" r="3.5" fill="#ba3448"/><circle cx="-1" cy="1" r="1.15" fill="#ffb090"/>
+    </g>
   </g>
-  <g fill="none" stroke="#efca98" stroke-width=".8">
-    <circle cx="160" cy="29" r="10.5"/><circle cx="49" cy="31" r="4.2"/>
-    <path d="M8 18 33 14 49 31 81 36M242 20 270 32 287 20 310 30" opacity=".7"/>
+  <g stroke="#ffd277" stroke-width="1.35">
+    <path d="M243 26V16H264V26Z" fill="#c76534"/>
+    <path d="M245 15C243 2 265 2 262 15Z" fill="url(#blue)"/>
+    <path d="M249 14Q250 5 253 6Q258 6 258 15M253 6V3M241 16H266M240 26H267"/>
+    <path d="m260 11 8-6 2 3-9 5Z" fill="#ffde91"/>
+    <path d="M248 20v3M253 19v4M259 20v3" stroke="#fffaa6" stroke-width="2.5"/>
   </g>
-  <use href="#phase"/><use href="#phase" transform="translate(320) scale(-1 1)"/>
-  <use href="#star" x="8" y="18"/><use href="#star" x="33" y="14"/>
-  <use href="#star" x="81" y="36"/><use href="#star" x="242" y="20"/>
-  <use href="#star" x="287" y="20"/><use href="#star" x="310" y="30"/>
-  <path d="M14 34h.1M27 25h.1M39 41h.1M72 16h.1M92 27h.1M136 12h.1M140 43h.1M170 5h.1M184 19h.1M207 45h.1M226 28h.1M244 12h.1M249 42h.1M278 25h.1M295 40h.1" stroke="#ded7ff" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M37 5h.1M65 18h.1M104 17h.1M123 10h.1M168 26h.1M202 23h.1M240 7h.1M273 27h.1" stroke="#bcf5ff" stroke-width="2.1"/>
 </svg>

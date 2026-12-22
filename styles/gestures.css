@@ -146,7 +146,7 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  :is(button, summary):focus-visible,
+  :is(button:not(.scenery), summary):focus-visible,
   .sort:focus-within {
     animation: touch-light 0.39s var(--ease);
   }
@@ -210,14 +210,14 @@
   }
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  html[data-skin] :is(button:enabled:not(.checkbox, .grip, .done-toggle), summary, .sort):hover {
+  html[data-skin] :is(button:enabled:not(.checkbox, .grip, .done-toggle, .scenery), summary, .sort):hover {
     animation: touch-light 0.41s var(--timing, var(--ease));
   }
   html[data-skin] .done-toggle:enabled:hover {
     animation: touch-light 0.41s var(--timing, var(--ease));
   }
   html[data-skin]
-    :is(button:enabled, summary, .sort):hover
+    :is(button:enabled:not(.theme-sample, .scenery), summary, .sort):hover
     > :is(svg:first-child, img, .palette-sticker, .assistant-sticker, .pin-sticker),
   html[data-skin] .task:not(.finishing):hover .tags .charm,
   html[data-skin] .session-title:has(.plain:hover) .session-badge {

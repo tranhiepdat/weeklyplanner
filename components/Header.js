@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   CalendarDays,
+  Expand,
   ChevronLeft,
   ChevronRight,
   BookOpen,
@@ -15,7 +16,7 @@ import {
   RefreshCw,
   BookHeart,
 } from "lucide-react";
-import { scene, illustrated } from "../lib/skin";
+import { scene } from "../lib/skin";
 import { sound, tune } from "../lib/sound";
 import { VERSES } from "../lib/verses";
 import { advance, dayIndex, dayNames } from "../lib/catalog";
@@ -245,12 +246,20 @@ function Progress({ name, items }) {
     </div>
   );
 }
-export function Banner({ verse, open, dayTasks, weekTasks, theme, selected, today }) {
+export function Banner({ verse, open, openArt, dayTasks, weekTasks, theme, selected, today }) {
   return (
-    <div className={"banner" + (illustrated(theme) ? " illustrated" : "")}>
-      <div className="scenery" key={theme}>
-        <img alt="" src={scene(theme)} fetchPriority="high" />
-      </div>
+    <div className="banner">
+      <button
+        className="scenery"
+        aria-label={"Xem tranh " + themes[theme]}
+        aria-haspopup="dialog"
+        onClick={openArt}
+      >
+        <img key={theme} alt="" src={scene(theme)} fetchPriority="high" />
+        <span data-feedback-face>
+          <Expand size={15} />
+        </span>
+      </button>
       <div className="banner-inner">
         <h1>
           {dayNames[dayIndex(selected)]}, {Number(selected.slice(8))} tháng {Number(selected.slice(5, 7))}
