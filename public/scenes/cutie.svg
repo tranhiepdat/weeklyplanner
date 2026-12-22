@@ -1,36 +1,104 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 620 200">
-<style>
-@media (prefers-reduced-motion: no-preference) {
- .eyes{animation:blink 1.7s ease;transform-origin:371px 84px}
- .sticker{animation:reveal .75s ease}
-}
-@keyframes blink{0%,68%,78%,100%{transform:scaleY(1)}73%{transform:scaleY(.08)}}
-@keyframes reveal{from{opacity:.4}to{opacity:1}}
-</style>
-<defs>
- <pattern id="dots" width="17" height="17" patternUnits="userSpaceOnUse"><circle cx="8" cy="8" r="2" fill="#fff7ed" opacity=".85"/></pattern>
- <g id="star"><path d="M0-25 8-10 25-8 14 6 16 23 0 15-17 23-14 6-26-8-8-10Z" stroke-linejoin="round" fill="#ffe06b" stroke="#fff" stroke-width="8"/><path d="M0-25 8-10 25-8 14 6 16 23 0 15-17 23-14 6-26-8-8-10Z" stroke-linejoin="round" stroke-width="2.5" stroke="#b46472" fill="#ffe06b"/></g>
- <g id="heart"><path d="M0 18C-50-10-10-32 0-12C10-32 50-10 0 18Z" fill="#ff76b2" stroke="#fff8f7" stroke-width="5"/></g>
-</defs>
-<rect width="620" height="200" fill="#ffd6ee"/><rect width="620" height="200" fill="url(#dots)"/>
-<g fill="none" stroke-width="16">
-<path d="M215 205Q370-148 538 197" stroke="#ff81b6"/><path d="M231 205Q370-109 522 197" stroke="#ffb392"/><path d="M247 205Q370-74 506 197" stroke="#ffe987"/><path d="M263 205Q370-38 490 197" stroke="#9ee5dc"/><path d="M279 205Q370-3 474 197" stroke="#c7aaff"/></g>
-<path fill="#ffeefc" stroke="#fff" stroke-width="6" d="M84 208Q66 159 134 160Q148 93 210 131Q250 74 308 158H476Q485 96 535 121Q558 67 630 98V210Z"/>
-<g class="sticker"><use xlink:href="#star" transform="translate(215 65) rotate(18) scale(1.4)"/>
-<path d="M206 62v4m15-2v4m-12 3q3 4 6 0" stroke="#6f3561" stroke-width="3" stroke-linecap="round" fill="none"/></g>
-<use xlink:href="#heart" transform="translate(525 59) rotate(15) scale(1.2)"/><use xlink:href="#heart" transform="translate(150 98) rotate(-17) scale(.6)"/>
-<use xlink:href="#star" transform="translate(592 105) rotate(17) scale(.74)"/>
-<g class="bunny" stroke="#723353" stroke-linejoin="round" stroke-linecap="round" stroke-width="4">
-<path fill="#fff8f2" d="M318 75C244-11 321-15 347 64Q370 57 399 64C413-12 482-8 432 77C509 145 408 169 365 159C311 169 244 133 318 75Z"/>
-<path d="M327 65Q289 8 319 42L337 62M410 61Q433 8 435 35Q435 49 422 67" stroke="#ffabc5" stroke-width="9" fill="#ffabc5"/>
-<path d="M373 52C315 2 315 107 375 70C429 102 428 9 373 52Z" fill="#ff729a"/>
-<circle cx="372" cy="60" r="11" fill="#ffbfde"/>
-<g fill="#553342"><ellipse cx="336" cy="107" rx="5" ry="8"/><ellipse cx="404" cy="107" rx="5" ry="8"/></g>
-<path d="M359 115q6 9 11 1q6 8 11-1" fill="none"/>
-<g fill="#ffa6b5" stroke="none"><ellipse cx="316" cy="120" rx="11" ry="6"/><ellipse cx="424" cy="120" rx="11" ry="6"/></g>
-<path d="M260 163C260 121 482 121 482 163C482 221 259 221 260 163Z" fill="#ffbd68"/>
-<path d="M261 155C268 126 462 117 482 154Q480 181 454 163Q439 159 439 178Q431 195 416 176Q413 148 394 170Q376 196 363 169Q356 150 338 169Q322 186 311 165Q308 155 288 164Q264 172 261 155Z" fill="#ff84be"/>
-<path d="M329 124C303 105 295 149 319 147Q340 145 329 124M410 126C435 102 450 149 425 147Q404 145 410 126" fill="#fff9f0"/>
-<path d="M281 147l9 4m62-9 6 5m26 11 9-5m65-8 7 8" stroke="#fff1a8" stroke-width="6"/><path d="M310 156l7 6m61-15 7-5m38 19 5 1" stroke="#8ceadf" stroke-width="6"/></g>
-<use xlink:href="#star" transform="translate(242 166) rotate(-14) scale(.91)"/><use xlink:href="#star" transform="translate(510 161) rotate(19) scale(.99)"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 240">
+  <title>Tiệm bánh Mây Hồng</title>
+  <desc>Thỏ Bông bắt kem lên bánh phong thư, đặt dâu tây làm dấu sáp.</desc>
+  <style>
+    @media (prefers-reduced-motion:no-preference){
+      #glint {transform-origin:248px 162px;animation:glow 1.6s ease-out}
+      #eye {transform-origin:0 0;animation:wink 2.1s ease}
+      @keyframes glow {0%,30% {transform:scale(.15);opacity:0}60% {transform:scale(1.22)}}
+      @keyframes wink {0%,40%,53%,100%{transform:scaleY(1)}46%{transform:scaleY(.09)}}
+    }
+  </style>
+  <defs>
+    <pattern id="tiles" patternUnits="userSpaceOnUse" width="32" height="32">
+      <rect width="32" height="32" fill="#ffd1d9"/><path d="M16 0 32 16 16 32 0 16Z" fill="#ffbdcd"/>
+    </pattern>
+    <pattern id="cloth" patternUnits="userSpaceOnUse" width="28" height="28" patternTransform="rotate(-9)">
+      <rect width="28" height="28" fill="#b6ede1"/><path d="M0 7h28M7 0v28" stroke="#fff" stroke-width="12" opacity=".48"/>
+    </pattern>
+    <g id="berry" stroke="#993855" stroke-linejoin="round">
+      <path d="M-11-3Q-10-13 0-8Q9-12 11-4C13 3 3 13 0 13S-13 4-11-3" fill="#ff4363" stroke-width="1.8"/>
+      <path d="M-10-8Q-8-13-3-11Q0-20 3-11Q8-13 10-8Q7-6 3-7L0-3-4-7Q-8-6-10-8Z" fill="#83d49c" stroke-width="1.5"/>
+      <path d="M-6-3v1M5-2v1M-2 3v1M2 7v.6" stroke="#fff1a9" stroke-width="2" stroke-linecap="round"/>
+    </g>
+    <g id="heart"><path d="M0 7C-20-4-5-14 0-6C5-14 20-4 0 7Z" fill="#fe5d82" stroke="#b84c74" stroke-width="1.5"/><path d="M-6-3l1-1" stroke="white" stroke-width="2" stroke-linecap="round"/></g>
+    <g id="mac" stroke="#aa5772" stroke-width="1.7">
+      <rect x="-22" y="-6" width="44" height="14" rx="7" fill="#fffbe8"/>
+      <path d="M-24-3Q-23-14 0-14T24-3Q22 0 15-2H-15Q-22 0-24-3ZM-23 5Q-25 14 0 14T23 5Z" fill="currentColor"/>
+      <path d="M-15-7l5-2" stroke="#fffeee" stroke-width="3" stroke-linecap="round"/>
+    </g>
+    <g id="twinkle"><path d="M0-12Q1-1 9 0Q1 1 0 12Q-1 1-9 0Q-1-1 0-12" fill="#fffcdc" stroke="#d07a67" stroke-width="1.4"/></g>
+    <g id="puff"><path d="M-8 0C-8-5-2-5-3-10C6-9 11-1 6 3Q2 6-5 4Q-8 3-8 0" fill="#fffef1" stroke="#bc6b85" stroke-width="1.5"/><path d="M-1 0q3-1 1-5" stroke="#f0b6ca" fill="none"/></g>
+  </defs>
+  <rect width="360" height="240" fill="url(#tiles)"/>
+  <!-- Arched shop window and striped blind -->
+  <path d="M61 165V91a102 102 0 0 1 204 0v74" fill="#fff0bf" stroke="#df8297" stroke-width="4"/>
+  <path d="M73 165V91a90 90 0 0 1 180 0v74" fill="#99deed" stroke="#db879b" stroke-width="2"/>
+  <path d="M73 70Q81 55 93 61Q108 33 130 57Q143 54 158 75H73M73 141Q103 111 150 127V165H73Z" fill="#fff9ef"/>
+  <path d="M73 88H252M160 0V165" stroke="#fff2d5" stroke-width="8"/>
+  <path d="M0 0H360V22Q345 43 330 22Q315 43 300 22Q285 43 270 22Q255 43 240 22Q225 43 210 22Q195 43 180 22Q165 43 150 22Q135 43 120 22Q105 43 90 22Q75 43 60 22Q45 43 30 22Q15 43 0 22Z" fill="#fff9dd" stroke="#d98ca2" stroke-width="2"/>
+  <path d="M0 0H360V13H0Z" fill="#f889a7"/><path d="M0 6H360" fill="none" stroke="#fff2dd" stroke-dasharray="8 5" stroke-width="2"/>
+  <g stroke="#c56886" stroke-width="2" fill="#fff5dd">
+    <path d="M309 101V71Q309 49 329 49Q349 49 349 71V101Z" fill="#d6f6ec"/>
+    <path d="M310 83Q318 67 330 77Q337 63 348 72V101H310Z" fill="#fff3db"/>
+    <rect x="314" y="44" width="30" height="10" rx="4" fill="#f492b6"/>
+    <rect x="281" y="97" width="88" height="9" rx="4"/>
+  </g>
+  <use href="#heart" transform="translate(329 81) scale(.8)"/>
+  <path d="M0 154H360V240H0Z" fill="url(#cloth)" stroke="#bb7490" stroke-width="3"/>
+  <ellipse cx="202" cy="213" rx="119" ry="14" fill="#8f7cb8" opacity=".32"/>
+  <!-- Bông, piped heart bow and raspberry apron -->
+  <g stroke="#773957" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M166 153Q166 108 215 100Q260 100 271 159Z" fill="#ff7596"/>
+    <path d="M200 132l18 17 20-18 13 28h-66" fill="#ffdf92"/>
+    <g transform="rotate(9 210 92)">
+      <path d="M172 73C133 53 132 14 151 12Q171 8 191 60M219 61C229-4 267-2 280 26C289 49 262 53 255 30L241 71" fill="#fffbeb"/>
+      <path d="M176 61C156 56 144 21 155 23Q166 25 180 56M227 58Q235 21 253 21Q245 24 236 61" stroke="none" fill="#ffaabc"/>
+      <path d="M257 29q-7-4-10 6" stroke-width="2.4" fill="none"/>
+      <path d="M159 74Q169 44 214 46Q259 47 269 83C292 102 277 131 240 134Q195 143 162 129C139 121 137 97 154 88Z" fill="#f5cedf"/>
+      <path d="M161 76Q171 45 216 48Q259 49 268 86C285 102 270 124 234 126Q194 133 161 122C143 115 142 99 156 89Z" stroke="none" fill="#fffced"/>
+      <g stroke="none">
+        <ellipse cx="172" cy="109" rx="13" ry="7" fill="#ffa9b7"/>
+        <ellipse cx="248" cy="107" rx="13" ry="7" fill="#ffa9b7"/>
+        <g transform="translate(181 94)"><g id="eye"><ellipse rx="10" ry="14" fill="#612e4b"/><path d="M-6 6Q0 1 6 6Q4 13 0 12Q-5 11-6 6" fill="#ba6171"/><circle cx="-3" cy="-6" r="4" fill="white"/><circle cx="3" cy="6" r="2" fill="white"/></g></g>
+      </g>
+      <path d="M226 98Q232 87 243 94M238 92l3-4M172 88l-4-3" fill="none"/>
+      <path d="M199 106Q206 111 215 105Q210 124 202 114Z" fill="#ff8297" stroke-width="2.2"/>
+      <path d="M204 102l3 2 3-2" fill="none"/>
+      <path d="M165 109l3-3m3 4 3-3m68 1 3-3m3 4 3-3" stroke="#fff8dc" stroke-width="1.7"/>
+      <path d="M216 52C189 20 185 38 187 52S196 70 215 58C242 73 249 65 244 43Q240 24 216 52Z" fill="#ff7394" stroke-width="2.5"/>
+      <path d="M201 49l10 5m18-5-8 6" stroke="#c64267" stroke-width="2"/>
+      <use href="#berry" transform="translate(215 55) scale(.94)"/>
+    </g>
+    <!-- Pastry bag and mittens -->
+    <path d="M104 100L91 77 108 77 116 68 124 94" fill="#ffe68d"/>
+    <path d="M119 90C91 86 86 114 99 124L150 154 158 145Z" fill="#fff5de"/>
+    <path d="M103 99L144 144M114 105L149 143" stroke="#ff9faf" stroke-width="4"/>
+    <path d="M145 153L157 141 167 161Z" fill="#aee1ee" stroke-width="2"/>
+    <use href="#heart" transform="translate(109 93) rotate(-28)"/>
+    <path d="M129 146Q110 139 119 122C123 116 131 116 134 122Q151 123 147 138Q143 149 129 146ZM263 157Q239 154 244 139Q246 130 255 131Q264 121 273 136Q282 151 263 157Z" fill="#fffaec"/>
+    <!-- Letter cake on a fluted china plate -->
+    <ellipse cx="197" cy="203" rx="105" ry="17" fill="#c994de"/>
+    <ellipse cx="197" cy="198" rx="106" ry="16" fill="#fff8dc" stroke-width="2.4"/>
+    <g transform="rotate(-6 200 177)">
+      <rect x="130" y="163" width="132" height="35" rx="8" fill="#ffb372"/>
+      <path d="M132 181H260" stroke="#ffeddb" stroke-width="8"/>
+      <path d="M132 183H260" stroke="#ea5577" stroke-width="2"/>
+      <path d="M148 142H243Q248 142 251 148L263 169C267 182 255 183 251 175Q247 172 242 177Q237 183 231 177H159Q148 190 143 176Q137 174 134 177Q125 177 129 167L141 147Q143 142 148 142Z" fill="#fffce9"/>
+      <path d="M144 145L196 166 248 145M135 171L176 158M258 171L218 158" stroke="#e19274" stroke-width="2.5" fill="none"/>
+      <use href="#berry" transform="translate(196 164) scale(1.15)"/>
+      <use href="#puff" x="145" y="148"/><use href="#puff" x="160" y="143"/>
+      <use href="#puff" x="232" y="143"/><use href="#puff" x="247" y="148"/>
+    </g>
+  </g>
+  <g transform="translate(49 188)"><use href="#mac" color="#f48cad"/><use href="#mac" y="-28" color="#ffce8a"/><use href="#mac" y="-56" color="#8be0cf"/><use href="#puff" y="-72"/><use href="#berry" transform="translate(0 -83) rotate(22)"/></g>
+  <use href="#mac" transform="translate(318 188) rotate(14)" color="#bf9ee8"/>
+  <use href="#mac" transform="translate(324 163) rotate(14)" color="#ff95b2"/>
+  <use href="#berry" transform="translate(293 201) rotate(-45)"/>
+  <use href="#berry" transform="translate(102 207) rotate(36)"/>
+  <use href="#heart" transform="translate(126 56) rotate(-18) scale(.83)"/>
+  <use href="#heart" transform="translate(287 75) rotate(20) scale(1.1)"/>
+  <use href="#twinkle" x="291" y="122"/>
+  <use href="#twinkle" x="95" y="151"/>
+  <g id="glint"><use href="#twinkle" x="248" y="162"/></g>
 </svg>

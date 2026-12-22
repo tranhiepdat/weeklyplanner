@@ -1,32 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 120 120" stroke="#723353" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round">
-
-<defs>
- <path id="bun" d="M21 54C-4 11 34-13 47 43Q56 41 66 42C73-11 114 6 91 53C117 71 106 106 59 106C6 109-4 73 21 54Z"/>
- <path id="spark" d="M-2-15Q0-19 2-15L6-8L15-6Q18-5 15-2L10 4L11 12Q11 16 7 14L0 10L-8 14Q-12 16-11 12L-10 4L-16-3Q-18-6-14-6L-6-8Z"/>
-</defs>
-<g class="bob">
- <use xlink:href="#bun" stroke="#fff" stroke-width="12"/>
- <use xlink:href="#bun" fill="#ffb3d5"/>
- <path fill="none" stroke="#ff669e" stroke-width="7" d="M29 44Q22 27 27 23Q31 21 38 42M75 42Q80 21 85 24Q90 26 83 45"/>
- <ellipse cx="55" cy="78" rx="39" ry="24" fill="#ffebf1" stroke="none"/>
- <g fill="#71304c" stroke="none" class="eyes">
-  <ellipse cx="34" cy="72" rx="6.5" ry="9"/><ellipse cx="75" cy="72" rx="6.5" ry="9"/>
-  <g fill="#fff"><circle cx="36" cy="69" r="2.5"/><circle cx="77" cy="69" r="2.5"/></g>
- </g>
- <path d="M47 81Q54 84 62 81Q61 94 54 94Q47 93 47 81Z" fill="#ff7195" stroke-width="3"/>
- <path fill="#ff8db0" stroke="none" d="M24 83C14 75 8 87 24 92C39 86 33 76 24 83"/>
- <path d="M54 41C22 13 15 68 54 53C91 69 88 10 54 41Z" fill="#ff558b"/>
- <path d="M39 43L52 48L71 42" stroke="#c12d66" stroke-width="3" fill="none"/>
- <path d="M54 57C32 43 48 35 54 42C62 34 75 45 54 57Z" fill="#fff1a1" stroke-width="3"/>
- <circle cx="34" cy="99" r="10" stroke="#fff" stroke-width="7" fill="#ffa0c7"/>
- <circle cx="34" cy="99" r="10" fill="#ffbfda"/>
-</g>
-<g transform="translate(90 88) rotate(14)">
- <g class="gold">
-  <use xlink:href="#spark" fill="#fff" stroke="#fff" stroke-width="8"/>
-  <use xlink:href="#spark" fill="#ffca35" stroke="#ad5b17" stroke-width="2.7"/>
-  <path fill="#ffeb71" stroke="none" d="M0-13L5-5L13-4L-8 6L-8 3L-13-4L-5-5Z"/>
-  <path d="M-7-2h4" fill="none" stroke="#fff" stroke-width="3"/>
- </g>
-</g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <title>Bông và chiếc nơ dâu tây</title>
+  <g transform="rotate(6 60 65)" stroke-linecap="round" stroke-linejoin="round">
+    <path id="face" d="M32 49C6 28 10-10 33 11Q43 20 48 43Q58 40 66 41C75 1 101 0 109 16Q116 36 97 32L87 49Q104 62 105 72C122 97 100 111 60 111S1 93 15 73Q19 57 32 49Z" fill="#fffbea" stroke="#fff" stroke-width="11"/>
+    <path d="M32 49C6 28 10-10 33 11Q43 20 48 43Q58 40 66 41C75 1 101 0 109 16Q116 36 97 32L87 49Q104 62 105 72C122 97 100 111 60 111S1 93 15 73Q19 57 32 49Z" fill="#fffbea" stroke="#6d3151" stroke-width="5"/>
+    <path d="M39 45C22 36 19 7 29 19L44 43M73 43Q82 15 95 19L81 45" fill="#ff99af"/>
+    <g fill="#ff93a9"><ellipse cx="30" cy="89" rx="11" ry="6"/><ellipse cx="89" cy="88" rx="11" ry="6"/></g>
+    <ellipse cx="38" cy="76" rx="9" ry="12" fill="#582c45"/>
+    <circle cx="36" cy="72" r="4" fill="white"/>
+    <path d="M74 78Q80 69 89 75M51 87Q59 91 68 86Q60 107 51 87Z" stroke="#6d3151" stroke-width="4" fill="#ff87a3"/>
+    <path d="M61 41Q29 11 33 43T61 48Q94 65 89 36T61 41Z" fill="#ff8199" stroke="#6d3151" stroke-width="4"/>
+    <path d="M50 41Q50 33 61 37Q74 32 72 44Q61 68 50 41Z" fill="#f93a57" stroke="#6d3151" stroke-width="3"/>
+    <path d="M52 35L58 30 63 34 69 32" stroke="#60b97b" stroke-width="6" fill="none"/>
+    <circle cx="56" cy="42" r="2" fill="#ffedae"/>
+  </g>
 </svg>
