@@ -11,9 +11,9 @@
   --shine: #ee5d9d;
 }
 [data-skin="dark"] {
-  --gesture: dash;
+  --gesture: tide;
   --stamp: seal-boost;
-  --shine: #085cf2;
+  --shine: #1399be;
 }
 [data-skin="cosmic"] {
   --gesture: orbit;
@@ -21,15 +21,14 @@
   --shine: #ffdb87;
 }
 [data-skin="lunar"] {
-  --gesture: pixel;
-  --stamp: seal-pixel;
-  --shine: #61ffe9;
-  --timing: steps(7, end);
+  --gesture: spin-up;
+  --stamp: seal-vinyl;
+  --shine: #ffae78;
 }
 [data-skin="koi"] {
-  --gesture: tide;
+  --gesture: dash;
   --stamp: seal-drift;
-  --shine: #118f86;
+  --shine: #dd4d38;
 }
 [data-skin="nature"] {
   --gesture: unfurl;
@@ -82,16 +81,9 @@
     transform: rotate(-3deg);
   }
 }
-@keyframes pixel {
-  32% {
-    transform: translateY(-3px);
-  }
-  55% {
-    transform: translateY(-3px) scaleX(1.15);
-  }
-  76% {
-    transform: translateY(1px) scaleY(0.9);
-  }
+@keyframes spin-up {
+  42% {transform:rotate(20deg) scale(1.1)}
+  78% {transform:rotate(-4deg)}
 }
 @keyframes tide {
   40% {
@@ -311,8 +303,8 @@
   transform: skew(-14deg);
 }
 [data-skin="lunar"] .ink-fill {
-  background: repeating-linear-gradient(0deg, transparent 0 3px, #73f9ff27 3px 5px);
-  border-right: 4px solid #65ffed;
+  background: repeating-linear-gradient(0deg, transparent 0 3px, #eea46c49 3px 5px);
+  border-right: 4px solid #ffba88;
 }
 [data-skin="koi"] .ink-fill {
   background: repeating-radial-gradient(ellipse at 10% 50%, #50c5c135 0 8px, transparent 9px 18px);
@@ -325,8 +317,8 @@
 }
 [data-skin="cosmic"] .ink-fill {
   background:
-    radial-gradient(ellipse at 98% 50%, #ecb6ff70, transparent 60%),
-    linear-gradient(70deg, transparent, #8e79ed44);
+    radial-gradient(ellipse at 98% 50%, #ffd67677, transparent 60%),
+    linear-gradient(70deg, transparent, #ff6d3844);
 }
 [data-skin="light"] .ink-fill {
   inset: 4px;
@@ -420,7 +412,7 @@
     transform: translateX(5px) skewX(7deg);
   }
 }
-@keyframes seal-pixel {
+@keyframes seal-vinyl {
   0% {
     scale: 0.33;
     opacity: 0.2;

@@ -1,62 +1,67 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360">
-  <title>Phi đội bưu điện băng qua vệt mây</title>
   <defs>
-    <linearGradient id="trail">
-      <stop stop-color="#8fccff" stop-opacity="0"/><stop offset=".72" stop-color="#7fbefa"/>
-      <stop offset="1" stop-color="#3698fa"/>
+    <radialGradient id="pearl" cx=".37" cy=".31" r=".68">
+      <stop stop-color="#efffff" stop-opacity=".58"/><stop offset=".55" stop-color="#8bffff" stop-opacity=".06"/><stop offset=".89" stop-color="#81aaf5" stop-opacity=".46"/><stop offset="1" stop-color="#befff8"/>
+    </radialGradient>
+    <g id="bubble">
+      <circle r="8" fill="url(#pearl)" stroke="#93fafa" stroke-width=".65"/>
+      <path d="M-6-2q1-5 7-4-4 1-7 4Z" fill="white"/><circle cx="-3" cy="-4" r="1.35" fill="white"/>
+      <path d="M1 6q3 0 5-4" stroke="#f7b1ff" stroke-width="1.25" fill="none"/>
+    </g>
+    <path id="star" d="M0-9Q1-1 7 0 1 1 0 9-1 1-7 0-1-1 0-9Z" fill="#edffff"/>
+    <path id="fish" d="M0 0q-5-5-13 0l-5-3 1 3-1 3 5-3Q-5 4 0 0Z"/>
+    <path id="fan" d="M0 0q-3-17-9-23-13-1-16-9-8-3-7-12 2-3 4 1l1 6q4-8 3-14 2-4 4-1l-1 11q6-2 6-10 3-4 4 0-1 8-10 15 3 8 11 8l-3-10q0-5 4-2l4 10q5-10-1-22-6-6-4-14 4-5 4 3 2 10 6 10 5-12 1-18 0-6 4-3 5 10-2 27l2 11q6-6 7-18-2-9 2-10 4 0 2 13 5-4 6-10 2-3 4 0 0 9-12 16L9-35q11-1 13-10 4-3 5 1 0 12-20 15L4-17q9-4 14-11 3-2 4 1-3 9-15 14L8 0Z"/>
+    <path id="reed" d="M0 0c-17-32 9-34-5-65 27 21-3 46 13 65Z"/>
+    <g id="garden">
+      <use href="#reed" transform="translate(-39 4) rotate(-22)" fill="#108c99"/>
+      <use href="#reed" transform="translate(-14 5) rotate(11) scale(1.3)" fill="#38b5ad"/>
+      <use href="#fan" transform="translate(6 -4) rotate(13) scale(.96)" fill="#ee819e"/>
+      <use href="#fan" transform="translate(38 -12) rotate(30) scale(.73)" fill="#c24f91"/>
+      <use href="#reed" transform="translate(-27 1) rotate(5) scale(.82)" fill="#0b506d"/>
+      <use href="#reed" transform="translate(-16 1) rotate(38) scale(.7)" fill="#0dc6bb"/>
+      <use href="#reed" transform="translate(37 9) rotate(-9) scale(.89)" fill="#18859a"/>
+    </g>
+    <linearGradient id="tide" x2="0" y2="1">
+      <stop stop-color="#29b8cb" stop-opacity="0"/><stop offset=".48" stop-color="#13c5c5" stop-opacity=".37"/><stop offset="1" stop-color="#37d6d9" stop-opacity="0"/>
     </linearGradient>
-    <pattern id="screen" width="8" height="8" patternUnits="userSpaceOnUse">
-      <circle cx="2" cy="2" r="1.3" fill="#72adf5"/><circle cx="6" cy="6" r="1.3" fill="#72adf5"/>
-    </pattern>
-    <g id="jet">
-      <path d="M-30-16-13-5H4L-6-25l10 1L26-6l15 1q10 1 16 6-5 5-23 5H24L2 24h-11L3 6h-30l-4-4 5-4-8-14Z" fill="#80baff"/>
-      <path d="m-27-3 10 1h39l5-2h13q8 1 13 4l-30 2h-43ZM4-23 22-6h-5L1-22Z" fill="white"/>
-      <path d="M31-4h9l6 2H32Zm-53 8 14-1-8 3h-10zm32 2h12L1 22h-6Z" fill="#509cff"/>
-      <path d="M-23-12h3l-4 6h-3zM7 7h4L-2 22h-4Z" fill="#5cdbfb"/>
-      <path d="M-7-1h29" fill="none" stroke="#82bafa" stroke-width="2" stroke-dasharray="3 3"/>
+    <g id="school" fill="#0e88ab">
+      <use href="#fish" transform="translate(0 0) rotate(-18) scale(1.46)"/>
+      <use href="#fish" transform="translate(-33 14) rotate(-15) scale(.8)"/>
+      <use href="#fish" transform="translate(-18 -10) rotate(-19) scale(.65)"/>
+      <use href="#fish" transform="translate(17 13) rotate(-17) scale(.88)"/>
+      <use href="#fish" transform="translate(28 -14) rotate(-12) scale(.71)"/>
     </g>
-    <g id="formation">
-      <path d="M-360-4-35-2-360 6Zm57 9 255 1-181 4Zm11-12 230-1-110-3Z" fill="url(#trail)"/>
-      <path d="M-158 2h119l-134 2Z" fill="#fff"/>
-      <use href="#jet"/>
+    <g id="foam">
+      <use href="#bubble" transform="scale(2.2)"/>
+      <use href="#bubble" transform="translate(19 -25) scale(.93)"/>
+      <use href="#bubble" transform="translate(-12 27) scale(.65)"/>
+      <use href="#star" x="-10" y="-10"/>
     </g>
-    <g id="arrows" fill="#69aafa">
-      <path d="M0-12h11L22 0 11 12H0L11 0Zm20 0h11L42 0 31 12H20L31 0Zm20 0h11L62 0 51 12H40L51 0Z"/>
-    </g>
-    <g id="light">
-      <path d="m0-15 2 13 11 2L2 2 0 15-2 2-13 0-2-2Z" fill="#66aafb"/>
-      <path d="M0-8 1-1 7 0 1 1 0 8-1 1-7 0-1-1Z" fill="#fff"/>
-    </g>
-    <g id="crest">
-      <path d="M0 24q9-10 31-10 6-15 26-11 25-25 52 1 8-6 22 5l16 2 49 6-40 2 20 4Z" fill="white"/>
-      <path d="M5 24q35-3 43-14 10 4 22-6 1 11 18 9L68 23l21-5 71 5Z" fill="url(#screen)"/>
-    </g>
+    <linearGradient id="fade" x2="0" y2="1">
+      <stop stop-color="white" stop-opacity="0"/><stop offset=".33" stop-color="white"/>
+      <stop offset=".55" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="reef" x2="0" y2="1"><stop stop-color="#11adc0"/><stop offset="1" stop-color="#11adc0" stop-opacity="0"/></linearGradient>
+    <mask id="mist"><path fill="url(#fade)" d="M0 0h1200v360H0z"/></mask>
   </defs>
-  <g opacity=".45">
-    <!-- The contrails all climb toward the leading aircraft. -->
-    <use href="#crest" transform="translate(-51 123) rotate(-8)"/>
-    <use href="#crest" transform="translate(395 182) rotate(-14) scale(1.1)"/>
-    <use href="#crest" transform="translate(615 120) rotate(-9) scale(.81)"/>
-    <use href="#crest" transform="translate(928 189) rotate(-9) scale(1.6)"/>
-    <path fill="url(#screen)" d="M0 225 313 115 0 258ZM245 286l284-96-137 66ZM594 168l298-95-138 65Zm318 44 288-107v47Z"/>
-    <path fill="#98cdff" d="M0 260 367 126 48 250ZM388 233l189-68-117 51Zm94-98 284-97-188 74Zm260 110 269-104-234 102ZM1027 195l173-70v14Z"/>
-    <path fill="#fff" d="M0 156 218 88 0 166zm60 98 347-127-163 71Zm261-66 241-90-55 28Zm239 19 244-87-91 42Zm67 79 383-147-211 93Zm313-101 260-96v17Z"/>
-    <path d="M-15 303Q142 216 283 195T610 95M499 296q165-91 301-97t419-143" fill="none" stroke="#82b7ff" stroke-width="2" stroke-dasharray="12 8 3 8"/>
-    <use href="#arrows" transform="translate(-6 186) rotate(-20)"/>
-    <use href="#arrows" transform="translate(283 155) rotate(-20) scale(.72)"/>
-    <use href="#arrows" transform="translate(626 174) rotate(-20) scale(.87)"/>
-    <use href="#arrows" transform="translate(891 195) rotate(-20)"/>
-    <use href="#arrows" transform="translate(1144 138) rotate(-20)"/>
-    <use href="#formation" transform="translate(177 147) rotate(-19) scale(.93)"/>
-    <use href="#formation" transform="translate(380 182) rotate(-19) scale(.74)"/>
-    <use href="#formation" transform="translate(549 138) rotate(-21) scale(.53)"/>
-    <use href="#formation" transform="translate(802 162) rotate(-18) scale(.9)"/>
-    <use href="#formation" transform="translate(1044 112) rotate(-19) scale(.63)"/>
-    <use href="#formation" transform="translate(1166 186) rotate(-18) scale(.68)"/>
-    <use href="#light" x="21" y="124"/><use href="#light" x="252" y="193"/>
-    <use href="#light" x="366" y="125"/><use href="#light" x="470" y="191"/>
-    <use href="#light" x="585" y="165"/><use href="#light" x="738" y="121"/>
-    <use href="#light" x="843" y="192"/><use href="#light" x="1009" y="151"/>
-    <use href="#light" x="1170" y="212"/>
+  <g mask="url(#mist)">
+    <path d="M0 145Q169 85 317 157T650 131Q825 72 968 147t232-30v180H0Z" fill="url(#tide)" opacity=".4"/>
+    <path d="M0 185q119-92 304-1T651 167q186-53 353 23t196-23v160H0Z" fill="url(#tide)" opacity=".62"/>
+    <path d="M0 197q160-90 333 2t321-19q178-58 319 20t227-21M0 141q162-49 298 21t335-21q178-59 315 17t252-10" fill="none" stroke="white" stroke-width="4" opacity=".7"/>
+    <g opacity=".23">
+      <use href="#garden" transform="translate(43 235) rotate(6) scale(1.56)"/>
+      <use href="#garden" transform="translate(363 227) rotate(-14) scale(1.19)"/>
+      <use href="#garden" transform="translate(845 257) rotate(10) scale(-1.43 1.56)"/>
+      <use href="#garden" transform="translate(1180 244) rotate(-13) scale(-1.81 1.97)"/>
+      <path d="M0 206q50 3 113 26t157-3q103-43 183-5t230 21q99-10 161-22t170 10q59 20 186-28v76H0Z" fill="url(#reef)"/>
+      <use href="#school" x="183" y="160"/>
+      <use href="#school" transform="translate(525 172) scale(-1.24 1.24)"/>
+      <use href="#school" x="752" y="153"/>
+      <use href="#school" x="1012" y="182"/>
+    </g>
+    <use href="#foam" x="94" y="173"/><use href="#foam" x="289" y="138"/>
+    <use href="#foam" x="436" y="138"/><use href="#foam" x="624" y="190"/>
+    <use href="#foam" x="805" y="128"/><use href="#foam" x="927" y="158"/>
+    <use href="#foam" x="1103" y="129"/>
   </g>
 </svg>

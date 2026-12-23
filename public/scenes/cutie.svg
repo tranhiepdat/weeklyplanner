@@ -10,6 +10,12 @@
       :root:target .kiss {animation:float 4.2s ease-in-out infinite}
       :root:target .kiss + .kiss {animation-delay:-2.2s}
       :root:target .crown {transform-origin:216px 56px;animation:bow 6s ease-in-out infinite}
+      :root:target .flutter {transform-origin:126px 56px;animation:feather 2.8s ease-in-out infinite}
+      :root:target .steam-heart {animation:steam 5s ease-in-out infinite}
+      :root:target .glaze {animation:shine 5.5s ease-in-out infinite}
+      @keyframes feather {0%,45%,100%{transform:scaleY(1)}22%,68%{transform:scaleY(.56)}}
+      @keyframes steam {0%,18%{transform:translateY(6px);opacity:0}40%{opacity:1}86%,100%{transform:translateY(-17px);opacity:0}}
+      @keyframes shine {0%,12%{opacity:0;transform:translateX(0)}32%{opacity:.8}62%,100%{opacity:0;transform:translateX(60px)}}
       @keyframes glow {0%,49%,100%{transform:scale(.45);opacity:.34}66%{transform:scale(1.25);opacity:1}}
       @keyframes wink {0%,40%,46%,100%{transform:scaleY(1)}43%{transform:scaleY(.09)}}
       @keyframes pipe {0%,66%,100%{transform:rotate(0)}20%{transform:rotate(-7deg)}35%{transform:rotate(4deg)}45%{transform:rotate(-1deg)}}
@@ -19,6 +25,18 @@
     }
   </style>
   <defs>
+    <linearGradient id="frost" x2=".26" y2="1"><stop stop-color="#fff"/><stop offset=".58" stop-color="#fffbe5"/><stop offset=".94" stop-color="#ffe2e3"/><stop offset="1" stop-color="#f7bbd7"/></linearGradient>
+    <radialGradient id="cherry" cx=".37" cy=".28" r=".66"><stop stop-color="#ffaba2"/><stop offset=".5" stop-color="#ff5e7d"/><stop offset="1" stop-color="#dc164a"/></radialGradient>
+    <linearGradient id="ribbon" x2=".5" y2="1"><stop stop-color="#ff769a"/><stop offset=".39" stop-color="#ffb7bb"/><stop offset=".65" stop-color="#ff5b8b"/><stop offset="1" stop-color="#e32567"/></linearGradient>
+    <linearGradient id="glass" x2=".25" y2="1"><stop stop-color="#89cedc"/><stop offset=".5" stop-color="#b8ecec"/><stop offset="1" stop-color="#fffbd7"/></linearGradient>
+    <pattern id="lace" width="24" height="28" patternUnits="userSpaceOnUse">
+      <path d="M0 26Q12 6 24 26V28H0Z" fill="#fff9de" stroke="#d96c94" stroke-width="1.4"/>
+      <circle cx="12" cy="22" r="2.6" fill="#fc93ad"/>
+    </pattern>
+    <g id="wing">
+      <path d="M0 0Q-8-16-22-11Q-22-6-16-3Q-20 1-12 2Q-12 8-3 5Z" fill="#fffdf3" stroke="#a94d79" stroke-width="1.7"/>
+      <path d="M-16-6-7 0m-6 0 5 2" fill="none" stroke="#e29ab5" stroke-width="1.3"/>
+    </g>
     <pattern id="tiles" patternUnits="userSpaceOnUse" width="32" height="32">
       <rect width="32" height="32" fill="#ffd1d9"/><path d="M16 0 32 16 16 32 0 16Z" fill="#ffbdcd"/>
     </pattern>
@@ -26,7 +44,7 @@
       <rect width="28" height="28" fill="#b6ede1"/><path d="M0 7h28M7 0v28" stroke="#fff" stroke-width="12" opacity=".48"/>
     </pattern>
     <g id="berry" stroke="#993855" stroke-linejoin="round">
-      <path d="M-11-3Q-10-13 0-8Q9-12 11-4C13 3 3 13 0 13S-13 4-11-3" fill="#ff4363" stroke-width="1.8"/>
+      <path d="M-11-3Q-10-13 0-8Q9-12 11-4C13 3 3 13 0 13S-13 4-11-3" fill="url(#cherry)" stroke-width="1.8"/>
       <path d="M-10-8Q-8-13-3-11Q0-20 3-11Q8-13 10-8Q7-6 3-7L0-3-4-7Q-8-6-10-8Z" fill="#83d49c" stroke-width="1.5"/>
       <path d="M-6-3v1M5-2v1M-2 3v1M2 7v.6" stroke="#fff1a9" stroke-width="2" stroke-linecap="round"/>
     </g>
@@ -42,11 +60,15 @@
   <rect width="360" height="240" fill="url(#tiles)"/>
   <!-- Arched shop window and striped blind -->
   <path d="M61 165V91a102 102 0 0 1 204 0v74" fill="#fff0bf" stroke="#df8297" stroke-width="4"/>
-  <path d="M73 165V91a90 90 0 0 1 180 0v74" fill="#99deed" stroke="#db879b" stroke-width="2"/>
+  <path d="M73 165V91a90 90 0 0 1 180 0v74" fill="url(#glass)" stroke="#db879b" stroke-width="2"/>
   <path d="M73 70Q81 55 93 61Q108 33 130 57Q143 54 158 75H73M73 141Q103 111 150 127V165H73Z" fill="#fff9ef"/>
   <path d="M73 88H252M160 0V165" stroke="#fff2d5" stroke-width="8"/>
   <path d="M0 0H360V22Q345 43 330 22Q315 43 300 22Q285 43 270 22Q255 43 240 22Q225 43 210 22Q195 43 180 22Q165 43 150 22Q135 43 120 22Q105 43 90 22Q75 43 60 22Q45 43 30 22Q15 43 0 22Z" fill="#fff9dd" stroke="#d98ca2" stroke-width="2"/>
   <path d="M0 0H360V13H0Z" fill="#f889a7"/><path d="M0 6H360" fill="none" stroke="#fff2dd" stroke-dasharray="8 5" stroke-width="2"/>
+  <path d="M0 26Q27 70 85 22M281 25Q331 76 360 28" fill="none" stroke="#bc6c8b" stroke-width="1.5"/>
+  <path d="M0 26Q27 70 85 22M281 25Q331 76 360 28" fill="none" stroke="#fff7ce" stroke-width="4.5" stroke-dasharray="1 6" stroke-linecap="round"/>
+  <path d="M39 39h1v13" fill="none" stroke="#ac4f73" stroke-width="1.4"/>
+  <use href="#berry" transform="translate(40 59) rotate(-12) scale(.78)"/>
   <g stroke="#c56886" stroke-width="2" fill="#fff5dd">
     <path d="M309 101V71Q309 49 329 49Q349 49 349 71V101Z" fill="#d6f6ec"/>
     <path d="M310 83Q318 67 330 77Q337 63 348 72V101H310Z" fill="#fff3db"/>
@@ -66,18 +88,22 @@
       <path d="M176 61C156 56 144 21 155 23Q166 25 180 56M227 58Q235 21 253 21Q245 24 236 61" stroke="none" fill="#ffaabc"/>
       <path d="M257 29q-7-4-10 6" stroke-width="2.4" fill="none"/>
       <path d="M159 74Q169 44 214 46Q259 47 269 83C292 102 277 131 240 134Q195 143 162 129C139 121 137 97 154 88Z" fill="#f5cedf"/>
-      <path d="M161 76Q171 45 216 48Q259 49 268 86C285 102 270 124 234 126Q194 133 161 122C143 115 142 99 156 89Z" stroke="none" fill="#fffced"/>
+      <path d="M161 76Q171 45 216 48Q259 49 268 86C285 102 270 124 234 126Q194 133 161 122C143 115 142 99 156 89Z" stroke="none" fill="url(#frost)"/>
       <g stroke="none">
         <ellipse cx="172" cy="109" rx="13" ry="7" fill="#ffa9b7"/>
         <ellipse cx="248" cy="107" rx="13" ry="7" fill="#ffa9b7"/>
         <g transform="translate(181 94)"><g id="eye"><ellipse rx="10" ry="14" fill="#612e4b"/><path d="M-6 6Q0 1 6 6Q4 13 0 12Q-5 11-6 6" fill="#ba6171"/><circle cx="-3" cy="-6" r="4" fill="white"/><circle cx="3" cy="6" r="2" fill="white"/></g></g>
       </g>
+      <path d="M161 80Q175 54 193 54Q172 59 161 80M253 76Q271 96 265 108Q276 99 253 76" fill="#ffe1c0" stroke="none"/>
+      <path d="M171 111q2 2 3-1m69-5q2 3 3-1" stroke="#fff" stroke-width="1.2" fill="none"/>
       <path d="M226 98Q232 87 243 94M238 92l3-4M172 88l-4-3" fill="none"/>
       <path d="M199 106Q206 111 215 105Q210 124 202 114Z" fill="#ff8297" stroke-width="2.2"/>
       <path d="M204 102l3 2 3-2" fill="none"/>
       <path d="M165 109l3-3m3 4 3-3m68 1 3-3m3 4 3-3" stroke="#fff8dc" stroke-width="1.7"/>
       <g class="crown">
-      <path d="M216 52C189 20 185 38 187 52S196 70 215 58C242 73 249 65 244 43Q240 24 216 52Z" fill="#ff7394" stroke-width="2.5"/>
+      <path d="M216 52C189 20 185 38 187 52S196 70 215 58C242 73 249 65 244 43Q240 24 216 52Z" fill="url(#ribbon)" stroke-width="2.5"/>
+      <path d="M189 45Q191 33 203 44M228 41Q240 31 241 41" fill="none" stroke="#fff6d9" stroke-width="2"/>
+      <path d="M193 57q4 8 16 0m14 1q14 7 17-2" fill="none" stroke="#fff" stroke-width="1" stroke-dasharray="2 2"/>
       <path d="M201 49l10 5m18-5-8 6" stroke="#c64267" stroke-width="2"/>
       <use href="#berry" transform="translate(215 55) scale(.94)"/>
     </g>
@@ -100,8 +126,10 @@
       <rect x="130" y="163" width="132" height="35" rx="8" fill="#ffb372"/>
       <path d="M132 181H260" stroke="#ffeddb" stroke-width="8"/>
       <path d="M132 183H260" stroke="#ea5577" stroke-width="2"/>
-      <path d="M148 142H243Q248 142 251 148L263 169C267 182 255 183 251 175Q247 172 242 177Q237 183 231 177H159Q148 190 143 176Q137 174 134 177Q125 177 129 167L141 147Q143 142 148 142Z" fill="#fffce9"/>
+      <path d="M148 142H243Q248 142 251 148L263 169C267 182 255 183 251 175Q247 172 242 177Q237 183 231 177H159Q148 190 143 176Q137 174 134 177Q125 177 129 167L141 147Q143 142 148 142Z" fill="url(#frost)"/>
       <path d="M144 145L196 166 248 145M135 171L176 158M258 171L218 158" stroke="#e19274" stroke-width="2.5" fill="none"/>
+      <path class="glaze" d="M146 165l13-14h6l-11 14Zm11 0 10-13h3l-9 13Z" fill="#fff" stroke="none"/>
+      <path d="M140 188h8m6 0h6m36 2h11m31-1h9" stroke="#ffe6b0" stroke-width="1.3"/>
       <use href="#berry" transform="translate(196 164) scale(1.15)"/>
       <use href="#puff" x="145" y="148"/><use href="#puff" x="160" y="143"/>
       <use href="#puff" x="232" y="143"/><use href="#puff" x="247" y="148"/>
@@ -112,7 +140,9 @@
   <use href="#mac" transform="translate(324 163) rotate(14)" color="#ff95b2"/>
   <use href="#berry" transform="translate(293 201) rotate(-45)"/>
   <use href="#berry" transform="translate(102 207) rotate(36)"/>
-  <g class="kiss"><use href="#heart" transform="translate(126 56) rotate(-18) scale(.83)"/></g>
+  <path fill="url(#lace)" d="M0 200H360V224H0Z" transform="translate(0 16)"/>
+  <g class="steam-heart"><use href="#heart" transform="translate(318 135) rotate(12) scale(.68)"/></g>
+  <g class="kiss"><g class="flutter"><use href="#wing" x="124" y="57"/><use href="#wing" transform="translate(128 57) scale(-1 1)"/></g><use href="#heart" transform="translate(126 56) rotate(-18) scale(.83)"/></g>
   <g class="kiss"><use href="#heart" transform="translate(287 75) rotate(20) scale(1.1)"/></g>
   <use href="#twinkle" x="291" y="122"/>
   <use href="#twinkle" x="95" y="151"/>

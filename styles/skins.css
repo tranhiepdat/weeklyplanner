@@ -71,7 +71,7 @@
   --leaf: #164bb5;
   --line: #d7e1f4;
   --soft: #eaf1ff;
-  --banner: #103fb5;
+  --banner: #063554;
   --green: #78eaff;
   --second: #ffd387;
   --display: var(--body);
@@ -92,7 +92,7 @@
   --leaf: #ecd4a7;
   --line: #403b59;
   --soft: #332e4d;
-  --banner: #1e193e;
+  --banner: #13243e;
   --green: #ffda98;
   --second: #b89aed;
   --am: #ffd083;
@@ -113,7 +113,7 @@
   --leaf: #a3efee;
   --line: #353956;
   --soft: #2a2c48;
-  --banner: #16152c;
+  --banner: #331c33;
   --green: #89edf2;
   --second: #ba9cff;
   --am: #ffbd54;
@@ -205,7 +205,7 @@ html[data-skin]
 html:is([data-skin="lunar"], [data-skin="cosmic"]) .type-tag {
   color: #f4edff;
 }
-html:is([data-skin="dark"], [data-skin="lunar"]) :is(.brand, .days b) {
+html:is([data-skin="koi"], [data-skin="lunar"]) .days b {
   font-family: "Oxanium Variable", var(--body);
   font-weight: 750;
 }
@@ -220,7 +220,6 @@ html:is([data-skin="dark"], [data-skin="lunar"]) :is(.brand, .days b) {
   background-color: color-mix(in srgb, var(--tone) 14%, var(--paper));
 }
 [data-skin="dark"] .brand {
-  font-style: italic;
   color: var(--accent);
 }
 [data-skin="light"] .brand,

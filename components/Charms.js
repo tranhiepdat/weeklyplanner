@@ -46,49 +46,48 @@ const charms = {
     </g>,
   ],
   dark: [
-    <g key="charge">
-      <path d="M13 2h14L17 14h10L8 31l5-13H4Z" stroke="#213289" fill="#ffae2e" />
-      <path className="charm-detail" d="m16 6-6 9h8" fill="none" stroke="#fff9ba" />
+    <g key="urchin" stroke="#134b64">
+      <path d="M16 2 20 9 29 8 25 16 30 23 21 23 16 30 12 23 3 24 7 16 3 9 11 9Z" fill="#ff9677" />
+      <path d="M16 10v7m0 4v1" className="charm-detail" stroke="white" strokeWidth="3.6" />
     </g>,
-    <g key="target" stroke="#152e90">
-      <path fill="#73d4ff" d="M16 2 30 16 16 30 2 16Z" />
-      <path className="charm-detail" d="M16 7 25 16 16 25 7 16Z" />
-      <circle cx="16" cy="16" r="3" fill="white" />
+    <g key="shell" stroke="#14597c">
+      <path d="M11 27 2 14Q2 4 16 4T30 14L21 27Z" fill="#72e5e9" />
+      <path d="m7 10 6 13m3-16v15m9-12-6 13" fill="none" strokeWidth="1.4" />
+      <circle cx="16" cy="22" r="6.5" fill="#fffada" />
+      <path className="charm-detail" d="M13 22l2-2" stroke="#ffad43" />
     </g>,
   ],
   lunar: [
-    <g key="invader" strokeWidth="1.6">
-      <path d="M7 3h4v5h10V3h4v6h3v4h3v12h-4v-5h-3v6H8v-6H5v5H1V13h3V9h3Z" fill="#ff75a5" />
-      <path d="M8 13h5v5H8zm11 0h5v5h-5Z" fill="#271643" className="charm-detail" />
-      <path d="M4 27h5v3H4zm19 0h5v3h-5Z" />
+    <g key="level" stroke="#63333a">
+      <rect x="3" y="8" width="26" height="19" rx="5" fill="#fff5bc" />
+      <path d="M7 19Q15 7 25 17" fill="none" strokeWidth="3" />
+      <path d="M16 23 24 10" stroke="#ea5140" strokeWidth="3" className="charm-detail" />
     </g>,
-    <g key="gem" stroke="#38206c">
-      <path fill="#65f6ed" d="M8 5h16l7 9-15 15L1 14Z" />
-      <path fill="#bf9bfc" d="M1 14h30L16 29Z" />
-      <path d="M10 14 16 5l6 9-6 15Z" fill="#ffea85" />
-      <path className="charm-detail" d="m5 13 5-5" stroke="#fff" />
+    <g key="vinyl" stroke="#492841">
+      <circle cx="16" cy="16" r="14" fill="#35203a" stroke="#ffcb91" />
+      <path d="M6 15Q8 7 14 6M26 17Q25 23 19 26" fill="none" stroke="#8eddcd" className="charm-detail" />
+      <circle cx="16" cy="16" r="7" fill="#ff9263" />
+      <circle cx="16" cy="16" r="1.5" />
     </g>,
   ],
   cosmic: [
-    <g key="comet">
-      <path d="M6 10 29 2 26 9l4 1-9 14Z" fill="#ffb744" />
-      <circle cx="12" cy="20" r="10" fill="#fa7568" />
-      <path d="m17 9 9-4M6 20q0-5 6-6" fill="none" stroke="#fff4b1" className="charm-detail" />
-    </g>,
-    <g key="orbit">
-      <circle cx="16" cy="16" r="11" fill="#7869bf" />
-      {sparkle}
-      <path className="charm-detail" d="M2 12q-3 7 14 10t14-6" stroke="#473c79" fill="none" />
-    </g>,
-  ],
-  koi: [
-    <g key="fish" stroke="#73372d">
-      <path className="charm-detail" d="M21 16q7-2 9-11l-7 1-5-4q-4 7 3 14Z" fill="#ffb574" />
-      <path d="M22 12Q4 7 3 27q16 4 19-15Z" fill="#fff9e6" />
-      <path d="M5 20q2-7 11-7l1 5-7 4Z" stroke="none" />
-      <circle cx="9" cy="24" r="1.1" fill="#391f30" />
+    <g key="lantern" stroke="#8a3127">
+      <path d="M11 4h10M11 25h10m-5 0v5" strokeWidth="3.2" />
+      <path d="M11 5Q-3 13 11 24H21Q35 13 21 5Z" fill="#f96340" />
+      <path d="M14 6Q7 14 14 23m4-17q7 8 0 17" fill="none" stroke="#ffdd87" className="charm-detail" />
     </g>,
     <g key="lotus">{lotus}</g>,
+  ],
+  koi: [
+    <g key="alarm" stroke="#842a23">
+      <path d="M7 22 3 7 15 4l14 3-4 15-9 7Z" fill="#dc4138" />
+      <path d="M16 9v8m0 4v1" stroke="#fff1de" strokeWidth="4" className="charm-detail" />
+    </g>,
+    <g key="summit" stroke="#16455d">
+      <path d="M1 26 14 4 20 15 24 10 31 26Z" fill="#65bbd5" />
+      <path d="M8 15 14 4 20 15l-6-3Z" fill="white" className="charm-detail" />
+      <path d="M14 5V1h9l-2 3 2 2H14" fill="#ed5f48" strokeWidth="1.5" />
+    </g>,
   ],
   nature: [
     <g key="beetle">

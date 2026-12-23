@@ -10,6 +10,24 @@
       :root:target .light {animation: warm 4.6s ease-in-out infinite}
       :root:target .vine {transform-origin:128px 77px;animation: drift 7.2s -.48s ease-in-out infinite}
       :root:target .frond {transform-origin:288px 224px;animation: drift 7.2s -.9s ease-in-out infinite}
+      :root:target .beams {transform-origin:310px 0;animation: sunbreak 11s ease-in-out infinite}
+      :root:target .canopy {transform-origin:160px 0;animation: rustle 8s ease-in-out infinite}
+      :root:target .fireflies {animation: float 7s ease-in-out infinite}
+      :root:target .fireflies.late {animation-delay:-3.5s}
+      @keyframes sunbreak {
+        0%,100% {opacity:.32;transform:rotate(3deg)}
+        44%,55% {opacity:.9;transform:rotate(-4deg)}
+      }
+      @keyframes rustle {
+        0%,86%,100% {transform:none}
+        29% {transform:translate(-6px,3px) rotate(1.5deg)}
+        60% {transform:translate(4px,-1px) rotate(-1deg)}
+      }
+      @keyframes float {
+        0%,100% {opacity:.23;transform:none}
+        36% {opacity:1;transform:translate(7px,-12px)}
+        67% {opacity:.64;transform:translate(12px,-4px)}
+      }
       @keyframes hover {
         0%, 94%, 100% {transform:none}
         13% {transform:translate(-4px,-7px) rotate(-3deg)}
@@ -48,8 +66,21 @@
   </style>
   <defs>
     <linearGradient id="morning" x2="0" y2="1">
-      <stop stop-color="#61c5ba"/><stop offset=".55" stop-color="#dded97"/><stop offset="1" stop-color="#ffda74"/>
+      <stop stop-color="#268f85"/><stop offset=".55" stop-color="#ffec86"/><stop offset="1" stop-color="#ffda74"/>
     </linearGradient>
+    <linearGradient id="green" x1=".7" y1="0" x2=".2" y2="1">
+      <stop stop-color="#d8ec47"/><stop offset=".42" stop-color="#7bb139"/><stop offset="1" stop-color="#17633e"/>
+    </linearGradient>
+    <linearGradient id="feathers" x2=".4" y2="1">
+      <stop stop-color="#ef8d39"/><stop offset="1" stop-color="#773320"/>
+    </linearGradient>
+    <linearGradient id="golden" x2="0" y2="1">
+      <stop stop-color="#fff4ae" stop-opacity=".85"/><stop offset="1" stop-color="#fff790" stop-opacity="0"/>
+    </linearGradient>
+    <g id="firefly">
+      <circle r="15" fill="url(#glow)"/><circle r="2.6" fill="#fffdac"/>
+      <path d="M0-1Q-7-1-5-5Q-2-6 0-1Q2-7 5-5Q6-2 0-1" fill="#fffcdb"/>
+    </g>
     <linearGradient id="wood" x1="0" y1="0" x2=".9" y2=".25">
       <stop stop-color="#4c332b"/><stop offset=".44" stop-color="#935333"/><stop offset=".7" stop-color="#ba7740"/><stop offset="1" stop-color="#61392a"/>
     </linearGradient>
@@ -94,7 +125,7 @@
   <path fill="url(#morning)" d="M0 0H360V240H0Z"/>
   <circle cx="286" cy="87" r="53" fill="#fff7aa" opacity=".64"/>
   <path d="M0 123Q51 98 109 131T232 128Q305 113 360 82V212H0Z" fill="#8bc356"/>
-  <path d="M0 151Q79 122 171 161T360 109V240H0Z" fill="#439655"/>
+  <path d="M0 151Q79 122 171 161T360 109V240H0Z" fill="#298a68"/>
   <path d="M27 0 37 91 75 58 42 108 49 161H23L30 79 0 46V29L28 68ZM314 0 318 92 360 31V19L328 63 332 0ZM325 56Q317 119 347 156H315L311 67Z" fill="#437d4a"/>
   <g fill="#77b84b"><use href="#crown" x="80" y="137"/><use href="#crown" x="300" y="147"/><use href="#crown" x="353" y="101"/></g>
   <path d="M0 165Q71 147 170 167C245 171 267 144 360 153V240H0Z" fill="url(#slope)"/>
@@ -105,6 +136,11 @@
   <path d="M158 5 155 49Q151 71 138 69C156 93 125 120 133 151L127 170 100 183 125 174 115 190 151 181 150 100C143 73 174 68 174 37L171 3ZM233 6C194 47 244 70 274 42Q209 74 232 146L249 169 230 161 247 182 207 161 199 59Z" fill="#663928" opacity=".75"/>
   <path d="M144 24Q151 60 129 59L92 46M135 77Q138 94 132 113M118 164Q109 174 96 177M194 6Q176 51 196 60M213 9Q200 37 217 49M233 152Q242 170 257 174" stroke="#de9d4c" stroke-width="3" fill="none"/>
   <path d="M204 18Q183 43 207 61M143 51 128 47M141 102Q134 134 141 149M224 145Q225 165 240 174M131 165 119 177" stroke="#3e3028" stroke-width="2.3" fill="none"/>
+  <g fill="#5b3429">
+    <path d="M176 18Q173 40 180 53Q178 36 181 30Q186 23 186 10ZM215 105Q228 119 222 137Q218 145 228 155Q224 150 228 136Q232 117 215 105"/>
+    <path d="M141 126Q128 138 135 151Q144 158 138 136Q136 152 134 142Q134 132 141 126M131 116Q116 151 128 154Q122 144 131 116"/>
+  </g>
+  <path d="M133 177V104C141 41 224 60 225 99L219 180Z" fill="#422b1e" opacity=".45"/>
   <g stroke="#512d22">
     <path d="M141 180V106C141 59 221 54 221 106V180Z" fill="#b46129" stroke-width="4"/>
     <path d="M148 179V108C148 65 214 65 214 108V179Z" fill="#45271f" stroke-width="2.5"/>
@@ -136,8 +172,23 @@
     <path d="M88 100 103 90 119 100ZM93 129H115L104 135Z" fill="#35765d"/>
     <path d="M100 102 101 126M109 102 108 126"/>
   </g>
-  <g fill="#649c37"><use href="#crown" transform="translate(11 30) scale(1.24)"/><use href="#crown" transform="translate(75 3) scale(1.35)"/><use href="#crown" x="135" y="6"/><use href="#crown" x="229" y="4"/><use href="#crown" transform="translate(290 2) scale(1.3)"/><use href="#crown" x="351" y="30"/></g>
+  <g class="beams" opacity=".6">
+    <path d="M298 1H338L115 230H23ZM344 14H362L204 236H163ZM144 4H181L-13 192V159Z" fill="url(#golden)"/>
+    <path d="M268 30 69 203 260 30M308 46 148 211 300 44" fill="#fff4ad" opacity=".48"/>
+    <g fill="#ffec89" opacity=".56">
+      <ellipse cx="134" cy="201" rx="11" ry="3"/><ellipse cx="159" cy="207" rx="6" ry="2"/>
+      <ellipse cx="122" cy="155" rx="5" ry="8"/><ellipse cx="137" cy="115" rx="4" ry="8"/>
+      <ellipse cx="189" cy="185" rx="17" ry="3"/><ellipse cx="212" cy="198" rx="7" ry="2"/>
+    </g>
+  </g>
+  <g class="canopy">
+  <g fill="url(#green)"><use href="#crown" transform="translate(11 30) scale(1.24)"/><use href="#crown" transform="translate(75 3) scale(1.35)"/><use href="#crown" x="135" y="6"/><use href="#crown" x="229" y="4"/><use href="#crown" transform="translate(290 2) scale(1.3)"/><use href="#crown" x="351" y="30"/></g>
   <g fill="#aecf38"><use href="#crown" x="30" y="-5"/><use href="#crown" x="100" y="-16"/><use href="#crown" x="261" y="-16"/><use href="#crown" x="327" y="4"/></g>
+  <g fill="#deef68">
+    <use href="#sprout" transform="translate(85 34) rotate(23)"/><use href="#sprout" transform="translate(231 21) rotate(-23)"/>
+    <use href="#leaf" transform="translate(270 34) rotate(32)"/><use href="#leaf" transform="translate(339 42) rotate(-42)"/>
+  </g>
+  </g>
   <g class="courier" stroke="#462b24" stroke-width="2.6">
     <path class="far-wing" d="M268 95Q258 85 261 64L272 75Q271 62 285 52L284 66 298 53Q296 88 268 95Z" fill="#985635"/>
     <path d="M281 110 323 129 310 132 317 142 280 132Z" fill="#854835"/>
@@ -152,9 +203,11 @@
       <circle cx="252" cy="95" r="1.5" fill="#fff" stroke="none"/>
     </g>
     <g class="near-wing">
-  <path d="M273 105C287 102 298 79 327 76L318 91 325 91Q313 103 306 104L310 108C294 123 278 119 273 105Z" fill="#99552e"/>
-      <path d="M282 106 312 88 304 97 313 96 293 106 300 106 287 112" fill="#f3b34f" stroke="none"/>
+  <path d="M273 105C287 102 298 79 327 76L318 91 325 91Q313 103 306 104L310 108C294 123 278 119 273 105Z" fill="url(#feathers)"/>
+      <path d="M277 106Q304 80 321 81Q307 76 277 106M285 117Q297 115 307 109Q294 113 285 117" fill="#ffcd74" stroke="none"/>
+    <path d="M282 106 312 88 304 97 313 96 293 106 300 106 287 112" fill="#f3b34f" stroke="none"/>
     </g>
+    <path d="M242 103Q245 90 254 90Q245 85 242 103M248 123Q254 132 266 126Q251 128 248 123" fill="#ffbd4c" stroke="none"/>
     <path d="M246 106 229 111 246 114Z" fill="#ffb832"/>
     <g class="letter">
   <g transform="translate(207 109) rotate(12)">
@@ -171,4 +224,11 @@
   <path d="M0 184Q10 166 29 182 34 161 57 182 78 167 91 200 114 184 129 205 159 209 161 240H0ZM246 240Q254 211 276 218 286 182 310 195 316 167 342 181L360 165V240Z" fill="#1e6743"/>
   <g fill="#a3c941"><use href="#fern" transform="translate(63 219) scale(1.4)"/><use href="#fern" x="126" y="216"/><g class="frond"><use href="#fern" transform="translate(288 224) scale(1.7)"/></g><use href="#fern" x="318" y="197"/></g>
   <g fill="#ffda42"><circle cx="41" cy="196" r="4"/><circle cx="100" cy="203" r="5"/><circle cx="85" cy="211" r="3"/><circle cx="273" cy="220" r="5"/><circle cx="320" cy="216" r="4"/><circle cx="331" cy="209" r="3"/></g>
+  <!-- A tiny visitor on the mushroom cap. -->
+  <g transform="translate(107 147) rotate(-17)" fill="#342b24">
+    <circle cx="-5" r="2.8"/><ellipse rx="5.6" ry="4.3" fill="#c52a19" stroke="#3c2923" stroke-width="1.2"/>
+    <circle cx="-2" cy="-1" r="1.2"/><circle cx="2.3" cy="1" r="1.2"/>
+  </g>
+  <g class="fireflies"><use href="#firefly" x="78" y="139"/><use href="#firefly" x="224" y="164"/><use href="#firefly" x="318" y="65"/></g>
+  <g class="fireflies late"><use href="#firefly" x="55" y="84"/><use href="#firefly" x="156" y="226"/><use href="#firefly" x="297" y="179"/></g>
 </svg>

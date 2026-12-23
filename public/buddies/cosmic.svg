@@ -1,39 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" stroke-linecap="round" stroke-linejoin="round">
-  <title>Cá voi trăng non</title>
-  <style>
-    @media (prefers-reduced-motion: no-preference) {
-      .flash { transform-origin: 79px 21px; animation: twinkle 1.2s ease-out }
-      @keyframes twinkle { from {transform:scale(.5)} 40% {transform:scale(1.23)} }
-    }
-  </style>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" stroke-linejoin="round" stroke-linecap="round">
+  <title>Đèn lồng lụa Hội An</title>
   <defs>
-    <linearGradient id="blue" x1=".24" y1=".05" x2=".52" y2=".98">
-      <stop stop-color="#99f7ec"/><stop offset=".3" stop-color="#51b2f1"/><stop offset=".76" stop-color="#374eb5"/><stop offset="1" stop-color="#28215e"/>
-    </linearGradient>
-    <linearGradient id="milk" x2=".35" y2="1">
-      <stop stop-color="#fff6c3"/><stop offset="1" stop-color="#9ee5f6"/>
-    </linearGradient>
-    <path id="whale" d="M8 62C10 29 47 21 69 36Q89 49 95 50Q87 43 89 32Q101 33 104 45Q111 40 114 42Q114 59 101 61C94 89 71 102 43 99Q7 96 8 62Z"/>
-    <path id="fin" d="M56 69Q75 65 80 87L92 96Q69 118 54 80"/>
-    <path id="moon" d="M55 12A16 16 0 1 0 69 29Q56 35 51 27Q46 20 55 12Z"/>
-    <path id="star" d="M79 11 82 18 89 21 82 24 79 31 76 24 69 21 76 18Z"/>
+    <radialGradient id="silk"><stop stop-color="#fff9a0"/><stop offset=".53" stop-color="#ffac30"/><stop offset="1" stop-color="#ee2a38"/></radialGradient>
+    <path id="silhouette" d="M47 17Q60-6 73 17C110 23 111 74 75 84L72 91H65L69 110H51L55 91H48L45 84C9 74 10 23 47 17Z"/>
   </defs>
-  <g fill="white" stroke="white" stroke-width="11">
-    <use href="#whale"/><use href="#fin"/><use href="#moon"/><use href="#star"/>
+  <g transform="rotate(9 60 60)">
+    <use href="#silhouette" stroke="#fff" stroke-width="12" fill="white"/>
+    <use href="#silhouette" fill="#ff6638" stroke="#5f1828" stroke-width="4"/>
+    <path d="M46 18C9 24 10 74 45 84H75C110 74 111 23 74 18Z" fill="url(#silk)" stroke="#70182b" stroke-width="4"/>
+    <path d="M50 19Q22 53 50 84M70 19Q98 53 70 84M59 86V19" stroke="#fff190" stroke-width="3.5" fill="none"/>
+    <path d="M46 16H74M46 86H74" stroke="#691634" stroke-width="8"/>
+    <path d="M48 16H72M48 86H72M60 96V108" stroke="#ffca46" stroke-width="3"/>
+    <path d="M60 31Q63 46 76 50Q63 53 60 68Q57 53 44 50Q57 46 60 31Z" fill="#ba1c33" stroke="#fff2a4" stroke-width="2"/>
   </g>
-  <g stroke="#261f59" stroke-width="3.8">
-    <use href="#whale" fill="url(#blue)"/>
-    <use href="#moon" fill="#ffcf55" stroke-width="3"/>
-    <path d="M9 69C22 77 33 71 41 67Q64 86 95 74C85 92 64 102 43 99Q14 96 9 69Z" fill="url(#milk)"/>
-  </g>
-  <path d="M23 76Q29 89 39 95M36 73Q42 89 54 96M48 76Q53 86 61 88" fill="none" stroke="#5373ba" stroke-width="2.3"/>
-  <path d="M22 53Q30 64 39 51" fill="none" stroke="#141740" stroke-width="5.6"/>
-  <ellipse cx="46" cy="61" rx="7.5" ry="4" fill="#ffafb7"/>
-  <path d="M20 42Q28 35 36 35" stroke="#e4fffb" stroke-width="3.3" fill="none"/>
-  <path d="M59 38 62 46 70 49 62 52 59 60 56 52 48 49 56 46Z" fill="#fff3a4"/>
-  <path d="M71 41Q72 64 93 56" stroke="#ffdc67" fill="none" stroke-width="2.5"/>
-  <circle cx="81" cy="59" r="3.7" fill="#fff5b0"/>
-  <use href="#fin" fill="url(#blue)" stroke="#251c55" stroke-width="3.9"/>
-  <path d="M61 76Q65 90 79 95" stroke="#b3f2ff" stroke-width="3.4" fill="none"/>
-  <use class="flash" href="#star" fill="#ffcd57" stroke="#89452a" stroke-width="1.8"/>
 </svg>
