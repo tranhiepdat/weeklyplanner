@@ -1,6 +1,16 @@
 import dynamic from "next/dynamic";
 import { memo, useMemo, useRef, useState, useEffect, useCallback } from "react";
-import { ChevronDown, ClipboardList, Plus, RefreshCw, Undo2, Check, ArrowDownWideNarrow } from "lucide-react";
+import {
+  ChevronDown,
+  ClipboardList,
+  Plus,
+  RefreshCw,
+  Undo2,
+  Check,
+  ArrowDownWideNarrow,
+  ArrowLeft,
+  ArrowRight,
+} from "lucide-react";
 import { usePlanner, PlannerSyncNotice } from "../components/PlannerProvider";
 import { requestJson } from "../lib/planner-store";
 import {
@@ -18,7 +28,7 @@ import {
 } from "../components/Header";
 import { Mood, useMoods } from "../components/Mood";
 import { Board } from "../components/Board";
-import { weekOf } from "../lib/catalog";
+import { advance, dayIndex, dayNames, shortDate, weekOf } from "../lib/catalog";
 import { taskBaseScore } from "../lib/analytics";
 import { SkinContext } from "../lib/skin";
 import { useFeedback } from "../lib/feedback";
@@ -31,7 +41,7 @@ const WeekStrip = memo(Calendar);
 const Chat = dynamic(() => import("../components/Chat"));
 const Editor = dynamic(() => import("../components/Editors").then((m) => m.Editor));
 const PlanDay = dynamic(() => import("../components/Editors").then((m) => m.PlanDay));
-const actionNames = { toggle: "trạng thái", pin: "ghim", move: "vị trí" };
+const actionNames = { toggle: "trạng thái", pin: "ghim", move: "vị trí", reschedule: "ngày" };
 const modes = { priority: "Ưu tiên", session: "Thủ công", type: "Loại việc" };
 const pref = (key, list, def) => (Object.hasOwn(list, stored(key, "")) ? stored(key) : def);
 
@@ -44,6 +54,45 @@ function useWide() {
     return () => media.removeEventListener("change", change);
   }, []);
   return wide;
+}
+
+function ShiftDay({ task, today, onShift }) {
+  if (!task)
+    return (
+      <p className="modal-body" role="alert">
+        Việc này không còn ở ngày đang xem.
+      </p>
+    );
+  const base = task.date || today;
+  return (
+    <div className="modal-body">
+      <strong>{task.name}</strong>
+      <div className="day-options">
+        {[-1, 1].map((offset) => {
+          const date = advance(base, offset);
+          return (
+            <button type="button" key={offset} onClick={() => onShift(task, offset)}>
+              <span>
+                {offset < 0 ? (
+                  <>
+                    <ArrowLeft size={16} /> Hôm trước
+                  </>
+                ) : (
+                  <>
+                    Hôm sau <ArrowRight size={16} />
+                  </>
+                )}
+              </span>
+              <small>
+                {dayNames[dayIndex(date)]} · {shortDate(date)}
+              </small>
+            </button>
+          );
+        })}
+      </div>
+      <small>Vuốt thẻ sang trái hoặc phải để dời nhanh.</small>
+    </div>
+  );
 }
 
 export default function Home() {
@@ -131,7 +180,10 @@ export default function Home() {
   }
 
   const inView = useCallback(
-    (entry) => (entry.date ? entry.date === selected : selected === today),
+    (entry) =>
+      !entry.blocked &&
+      ((entry.date || today) === selected ||
+        (entry.kind === "reschedule" && entry.changes[0].after.date === selected)),
     [selected, today],
   );
   const available = planner.history.filter(inView);
@@ -142,7 +194,9 @@ export default function Home() {
     (action, message, reversing = false) => {
       if (!action) return;
       const next = getSnapshot().history.find(inView);
-      const notice = { message, undo: next?.key, day: selected };
+      const destination =
+        !reversing && action.entry.kind === "reschedule" ? action.entry.changes[0].after.date : null;
+      const notice = { message, undo: next?.key, day: selected, destination };
       tell(notice);
       action.saved.then((ok) => {
         if (ok) return;
@@ -214,6 +268,23 @@ export default function Home() {
   const move = useCallback(
     (patches) => report(changeBoard("move", patches), "Đã đổi vị trí"),
     [changeBoard, report],
+  );
+  const shift = useCallback(
+    (task, offset) => {
+      if (offset == null) {
+        show({ kind: "shift", title: "Dời ngày", id: task.id });
+        return;
+      }
+      const current = getSnapshot().tasks.find((t) => t.id === task.id);
+      if (!current || (current.date || today) !== selected) return;
+      const date = advance(current.date || today, offset);
+      const action = changeBoard("reschedule", [{ id: current.id, date }]);
+      if (!action) return;
+      show(null);
+      sound("drop");
+      report(action, "Đã dời sang " + shortDate(date));
+    },
+    [changeBoard, getSnapshot, report, selected, today],
   );
   const toggle = useCallback(
     (task) => {
@@ -363,6 +434,7 @@ export default function Home() {
                   undated={undated}
                   mode={mode}
                   onMove={move}
+                  onShift={shift}
                   onToggle={toggle}
                   today={today}
                   onEdit={editor}
@@ -392,6 +464,13 @@ export default function Home() {
       </main>
       {modal && (
         <Modal title={modal.title} kind={modal.kind} onClose={close}>
+          {modal.kind === "shift" && (
+            <ShiftDay
+              task={dayTasks.find((t) => t.id === modal.id) || undated.find((t) => t.id === modal.id)}
+              today={today}
+              onShift={shift}
+            />
+          )}
           {modal.kind === "postcards" && (
             <Postcards theme={theme} change={changeTheme} live={ambience.live} />
           )}
@@ -423,6 +502,18 @@ export default function Home() {
         <div className="toast" role="status">
           <Check size={17} />
           <span>{toast.message}</span>
+          {toast.destination && undoToast && (
+            <button
+              title={"Xem ngày " + shortDate(toast.destination)}
+              onClick={() => {
+                pickDate(toast.destination);
+                window.scrollTo(0, 0);
+                tell(null);
+              }}
+            >
+              Xem
+            </button>
+          )}
           {undoToast && (
             <button
               title={toast.day && recent ? "Hoàn tác " + describe(recent) : undefined}

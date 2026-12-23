@@ -432,3 +432,93 @@ test("a partial reorder or reversal only leaves applied changes in history", asy
   assert.equal(store.getSnapshot().errors.length, 0);
   assert.equal(store.getSnapshot().history.length, 0);
 });
+
+test("a pending reschedule and immediate undo send only the date and preserve task details", async () => {
+  const { server, store, undo } = boardFixture();
+  const slow = deferred();
+  server.delay = slow.promise;
+  const original = store.getSnapshot().tasks[0];
+  const next = { id: original.id, date: "2026-09-08" };
+  const move = store.changeBoard("reschedule", [{ ...next, done: true, planTier: null }]);
+  assert.equal(move.entry.date, original.date);
+  assert.equal(move.entry.changes[0].after.date, next.date);
+  assert.deepEqual(store.getSnapshot().tasks[0], { ...original, ...next });
+  const reverse = undo();
+  assert.deepEqual(store.getSnapshot().tasks[0], original);
+  assert.equal(store.getSnapshot().pendingCount, 2);
+  await turn();
+  assert.deepEqual(server.writes, [next]);
+  slow.resolve();
+  assert.equal(await move.saved, true);
+  assert.equal(await reverse.saved, true);
+  assert.deepEqual(server.writes, [next, { id: original.id, date: original.date }]);
+  assert.deepEqual(server.tasks[0], original);
+});
+
+test("a date change from the undated list can be retried and undone after a rename", async () => {
+  const { server, store, undo } = boardFixture();
+  server.tasks[0].date = null;
+  await store.sync();
+  server.fail.add("a");
+  const move = store.changeBoard("reschedule", [{ id: "a", date: "2026-09-06" }]);
+  assert.equal(await move.saved, false);
+  assert.equal(store.getSnapshot().tasks[0].date, null);
+  assert.equal(undo(), undefined);
+  assert.equal(await store.retryError(store.getSnapshot().errors[0].id), true);
+  server.tasks[0].name = "Renamed";
+  await store.sync();
+  server.fail.add("a");
+  assert.equal(await undo().saved, false);
+  assert.equal(store.getSnapshot().tasks[0].date, "2026-09-06");
+  assert.equal(await store.retryError(store.getSnapshot().errors[0].id), true);
+  assert.deepEqual(server.writes.at(-1), { id: "a", date: null });
+  assert.equal(server.tasks[0].name, "Renamed");
+  assert.equal(store.getSnapshot().history.length, 0);
+});
+
+test("a second date change temporarily hides earlier steps on the source day for that task only", async () => {
+  const { server, store, toggle, undo } = boardFixture();
+  await toggle("a", true).saved;
+  await toggle("b", true).saved;
+  const first = store.changeBoard("reschedule", [{ id: "a", date: "2026-09-08" }]);
+  await first.saved;
+  await store.changeBoard("reschedule", [{ id: "a", date: "2026-09-09" }]).saved;
+  const blocked = () => store.getSnapshot().history.map(entry => !!entry.blocked);
+  assert.deepEqual(blocked(), [false, true, false, true]);
+  assert.equal(store.undoBoard(first.entry.key), undefined);
+  await undo().saved;
+  assert.deepEqual(blocked(), [false, false, true]);
+  await undo().saved;
+  assert.deepEqual(blocked(), [false, false]);
+  assert.equal(server.tasks[0].date, "2026-09-07");
+  assert.equal(server.tasks[0].done, true);
+});
+
+test("a remote date change invalidates reschedule undo, even if it matches a prior destination", async () => {
+  const { server, store, undo } = boardFixture();
+  const move = date => store.changeBoard("reschedule", [{ id: "a", date }]);
+  assert.equal(move("2026-09-07"), undefined);
+  await move("2026-09-08").saved;
+  await move("2026-09-09").saved;
+  server.tasks[0].date = "2026-09-08";
+  await store.sync();
+  assert.equal(undo(), undefined);
+  assert.equal(store.getSnapshot().history.length, 0);
+  assert.equal(server.writes.length, 2);
+});
+
+test("a backdated task stays put across reloads until the next Vietnam midnight", async () => {
+  const tasks = [
+    task({ date: "2026-09-06", lastEditedTime: "2026-09-06T17:00:00Z" }),
+    task({ id: "b", date: "2026-09-06", lastEditedTime: "2026-09-06T16:59:59Z" }),
+  ];
+  const { store, requests } = fixture({ handle: (url, options) => {
+    if (url === "/api/tasks") return snapshot(tasks);
+    return { task: { ...tasks.find(t => t.id === options.body.id), ...options.body } };
+  } });
+  await store.sync();
+  await store.rollover("2026-09-07");
+  assert.deepEqual(requests.filter(r => r.method === "PATCH").map(r => r.body), [{ id: "b", date: "2026-09-07" }]);
+  await store.rollover("2026-09-08");
+  assert.deepEqual(store.getSnapshot().tasks.map(t => t.date), ["2026-09-08", "2026-09-08"]);
+});
