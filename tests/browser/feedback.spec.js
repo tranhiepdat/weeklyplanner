@@ -192,7 +192,7 @@ test.describe("phone calendar", () => {
   }
 });
 
-test("mouse and keyboard feedback stays local and idle motion is limited to scenery and task borders", async ({
+test("mouse and keyboard feedback stays local and idle motion is limited to scenery and task accents", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
@@ -225,7 +225,7 @@ test("mouse and keyboard feedback stays local and idle motion is limited to scen
         a.animationName,
         Boolean(
           a.effect.target.closest(
-            ".atmosphere, .daylight, .task-orbit, .task.pinned .pin-sticker, .task[data-important] .important .charm",
+            ".atmosphere, .daylight, .task-orbit, .task.pinned :is(.pin-sticker, .pin-gradient), .task[data-important] .important .charm",
           ),
         ),
       ]),
