@@ -2,15 +2,26 @@
   <title>Thư bình an dưới ô cửa hoa hồng</title>
   <style>
     @media (prefers-reduced-motion: no-preference) {
-      :root:target .sun { transform-origin: 195px 79px; animation: shine 15s ease-in-out infinite }
-      :root:target .reflection { animation: sweep 15s ease-in-out infinite }
-      :root:target .dove { transform-origin: 195px 138px; animation: glide 8s ease-in-out infinite }
-      :root:target .near { transform-origin: 202px 132px; animation: lift 8s ease-in-out infinite }
-      :root:target .far { transform-origin: 182px 111px; animation: fold 8s ease-in-out infinite }
-      :root:target .letter { transform-origin: 140px 124px; animation: sway 8s ease-in-out infinite }
+      :root:target .sun { transform-origin: 195px 79px; animation: shine 10s ease-in-out infinite }
+      :root:target .reflection { animation: sweep 9s ease-in-out infinite }
+      :root:target .dove { transform-origin: 195px 138px; animation: glide 6.4s ease-in-out infinite }
+      :root:target .near { transform-origin: 202px 132px; animation: lift 6.4s ease-in-out infinite }
+      :root:target .far { transform-origin: 182px 111px; animation: fold 6.4s ease-in-out infinite }
+      :root:target .letter { transform-origin: 140px 124px; animation: sway 6.4s ease-in-out infinite }
       :root:target .eye { transform-origin: 159px 112px; animation: blink 12s ease-in-out infinite }
       :root:target .glint { animation: kindle 7.5s ease-in-out infinite }
       :root:target .gleam { animation: kindle 7.5s -4s ease-in-out infinite }
+      :root:target .caustics {animation: refract 8.5s ease-in-out infinite;transform-origin:195px 79px}
+      :root:target .rim {animation: edge 5.4s ease-in-out infinite}
+      @keyframes refract {
+        0%,100% {opacity:.42;transform:rotate(-6deg)}
+        40%,50% {opacity:.86;transform:rotate(4deg)}
+        75% {opacity:.55;transform:rotate(1deg)}
+      }
+      @keyframes edge {
+        0%,100% {opacity:.2}
+        46%,54% {opacity:1}
+      }
       @keyframes shine {
         0%,9%,100% { opacity:.54; transform:rotate(-4deg) }
         40%,52% { opacity:.95; transform:rotate(4deg) }
@@ -22,15 +33,19 @@
         36%,55% { opacity:.57 }
         82% { transform:translateX(174px) }
       }
-      @keyframes glide { 0%,10%,100% { transform:none } 52%,58% { transform:translate(-2px,-4px) rotate(1deg) } }
-      @keyframes lift { 22% { transform:rotate(4deg) } 63%,70% { transform:rotate(-3deg) } }
-      @keyframes fold { 20% { transform:rotate(-4deg) } 61%,68% { transform:rotate(3deg) } }
+      @keyframes glide { 0%,10%,100% { transform:none } 31% { transform:translate(-4px,-8px) rotate(2deg) } 64% { transform:translate(-8px,2px) rotate(-2deg) } }
+      @keyframes lift { 18%,56% { transform:rotate(14deg) } 34%,76% { transform:rotate(-6deg) } }
+      @keyframes fold { 16%,54% { transform:rotate(-9deg) } 32%,74% { transform:rotate(5deg) } }
       @keyframes sway { 30% { transform:rotate(-6deg) } 67% { transform:rotate(5deg) } 89% { transform:rotate(-1deg) } }
       @keyframes blink { 0%,48%,50.5%,100% { transform:none } 49%,49.5% { transform:scaleY(.23) } }
       @keyframes kindle { 0%,22%,100% { opacity:.33 } 48%,56% { opacity:1 } }
     }
   </style>
   <defs>
+    <linearGradient id="prism" x1="0" y1=".7" x2="1" y2=".4">
+      <stop stop-color="#ff8367"/><stop offset=".22" stop-color="#ffd75d"/><stop offset=".48" stop-color="#fffce7"/>
+      <stop offset=".7" stop-color="#8bf6fe"/><stop offset="1" stop-color="#d792fd"/>
+    </linearGradient>
     <linearGradient id="vellum" x2="0" y2="1">
       <stop stop-color="#fff8db"/><stop offset=".42" stop-color="#ffe3a2"/><stop offset="1" stop-color="#bf664d"/>
     </linearGradient>
@@ -71,6 +86,7 @@
       <path d="M0-17Q-16-36 0-47 16-36 0-17Z" fill="#51c1be"/>
       <path d="M0-23Q-8-35 0-40 8-35 0-23Z" fill="#153c64" stroke="#ffec96"/>
       <path d="M0-13Q-11-23 0-28 11-23 0-13Z" fill="#ffb840" stroke="#fff8ae"/>
+      <path d="M0-45 6-34 0-29-6-35ZM0-58-8-44-1-49" fill="url(#prism)" stroke="none" opacity=".8"/>
       <circle cy="-51" r="2.25" fill="#ffea83"/>
     </g>
     <g id="lancet" stroke="#6e3641" stroke-width="1.35">
@@ -78,6 +94,8 @@
       <path d="M-16 112V44Q-15 22 0 8 15 22 16 44V112M-16 54 16 85-12 112M16 54-16 85 12 112" stroke="#fed87d"/>
       <path d="M0 16Q-19 31 0 47 19 31 0 16ZM0 76-9 85 0 94 9 85Z" fill="url(#ruby)" stroke="#ffcc64"/>
       <path d="M0 25-5 32 0 39 5 32ZM0 56-5 62 0 67 5 62Z" fill="#ffc361" stroke="#fff6ab"/>
+      <path d="M-14 51-8 41-14 27ZM14 51 7 41 14 27ZM-14 59 0 70-14 81ZM14 59 0 70 14 81Z" fill="#36b4b8" stroke="none"/>
+      <path d="M-12 57 0 71-4 68-11 77ZM13 30 11 48 8 40ZM-14 92-4 100-14 104ZM7 18 1 14 5 26Z" fill="url(#prism)" stroke="none" opacity=".8"/>
       <path d="M0 46V56M0 67V76M0 94v18M-16 54Q-1 51 0 40 1 51 16 54" stroke="#ffc361"/>
     </g>
     <g id="side">
@@ -92,6 +110,7 @@
       <path d="M82 112V192" stroke="#fffbd6" stroke-width="2"/>
       <path d="M66 102H110L102 122H74Z" fill="url(#gilt)" stroke="#8a4432" stroke-width="1.4"/>
       <path d="M65 101H111V107H65ZM72 119H104V123H72ZM70 182H106V189H70Z" fill="url(#marble)" stroke="#9b512d" stroke-width="1.25"/>
+      <path d="M84 178C102 152 74 148 92 129Q82 147 92 156Q95 167 84 178M86 151Q94 147 95 137Q88 142 86 151M89 163Q81 161 80 150Q88 154 89 163" fill="url(#gilt)"/>
       <path d="M76 109 80 116 84 109 88 116 92 109 96 116 100 109" stroke="#fff9bf" stroke-width="2"/>
     </g>
     <g id="leaf" stroke-linecap="round">
@@ -168,6 +187,11 @@
     <path d="M195 79-25 117-25 89ZM195 79-25 201V238ZM195 79 33 265H63ZM195 79 172 265H237ZM195 79 320 265H360ZM195 79 385 203V169ZM195 79 385 71V104Z" fill="#ffe979" opacity=".42"/>
     <path d="M195 79 31 210M195 79 296 221M195 79 192 265M195 79 339 136M195 79-25 72" stroke="#fff2b4" stroke-width=".85"/>
   </g>
+  <g class="caustics" opacity=".63">
+    <path d="M182 67 50 177 100 153ZM211 56 105 227 123 217ZM220 98 261 203 275 219ZM237 70 373 181 339 169Z" fill="url(#prism)" opacity=".54"/>
+    <path d="M110 213 144 199 189 204 148 218ZM186 221 219 203 256 209 232 227ZM145 227 174 213 201 218 177 232Z" fill="url(#prism)"/>
+    <path d="M168 74 77 179 166 78M209 82 244 215 213 82M212 68 325 159 211 61" fill="#fffcd2" opacity=".75"/>
+  </g>
   <use href="#garden"/><use href="#garden" transform="translate(390) scale(-1 1)"/>
   <path d="M171 236Q190 231 195 221Q200 231 219 236L206 241H184Z" fill="#902343" stroke="#ffc15e"/>
   <path d="M195 216 198 228 208 232 198 234 195 247 192 234 182 232 192 228Z" fill="#ffd875"/>
@@ -192,6 +216,7 @@
       <!-- Breast and head -->
       <path d="M145 116C145 95 168 89 181 107Q193 120 205 119C225 118 238 144 239 153C228 152 222 168 196 168C176 168 163 156 160 138Q159 126 145 123Z" fill="url(#wing)"/>
       <path d="M161 134Q175 156 194 157Q209 158 215 148L209 140Q229 137 237 150Q229 149 213 162Q178 179 161 134Z" fill="url(#shade)" stroke="none"/>
+      <path d="M150 104Q164 92 178 108Q163 98 150 104M171 147Q191 167 211 153Q197 170 171 147" fill="url(#prism)" stroke="none"/>
       <path d="M183 116Q184 123 182 126L189 123Q186 130 191 134Q198 133 199 130M167 135Q166 141 171 140Q173 148 178 145" stroke="#d09362" stroke-width="1.15"/>
       <path d="M142 119Q140 121 134 123Q143 126 151 120L145 115Z" fill="#f1a33a" stroke-width="1.35"/>
       <path d="M137 122 146 119" stroke="#b95d30" stroke-width=".95"/>
@@ -208,6 +233,8 @@
         <path d="M211 130C228 106 255 114 267 69Q257 86 231 95Q242 98 232 105Q248 106 232 114C237 118 230 124 223 124Q220 132 211 130Z" fill="url(#shade)" stroke="none"/>
         <path d="M266 76Q258 89 239 97M270 90Q252 104 237 106M273 103Q255 114 235 115M262 119Q245 122 234 120M251 131Q238 131 229 127M238 141 225 134" stroke="#bc8168" stroke-width="1.12"/>
         <path d="M205 111Q210 103 221 104Q232 103 236 98Q237 109 223 113Q235 113 235 108Q236 119 216 122Q218 125 225 124Q215 136 201 131" fill="url(#wing)" stroke="#bf825d" stroke-width="1.22"/>
+        <path d="M202 113Q246 68 271 49C246 88 214 96 202 113M269 89Q245 101 238 99Q261 94 269 89M238 122Q254 125 274 122Q258 130 238 122" fill="#d6aeae" stroke="none" opacity=".6"/>
+        <path class="rim" d="M197 112Q207 99 226 91Q259 72 272 44Q257 79 224 97Q209 99 197 112M258 112Q277 109 290 100Q280 112 258 112M272 84 286 59Q284 78 272 84" fill="url(#prism)" stroke="none"/>
         <path d="M203 119Q212 119 216 112M196 128Q201 124 200 121M195 135Q199 140 204 137M210 141Q214 141 216 139" stroke="#db9b66" stroke-width="1.15"/>
       </g>
     </g>

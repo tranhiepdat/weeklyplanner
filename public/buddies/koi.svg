@@ -1,27 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" stroke="#162f38" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round">
-  <style>
-    @media (prefers-reduced-motion: no-preference) {
-      .sail {animation: settle 1.15s ease-out;transform-origin:60px 37px}
-      @keyframes settle {0% {transform:rotate(-12deg)} 62% {transform:rotate(-2deg)} 100% {transform:rotate(-5deg)}}
-    }
-  </style>
-  <path d="M17 72Q4 47 33 38L26 21 42 23 42 13 74 10 77 22 92 18 83 36Q97 39 101 56L111 49 107 64 102 67Q103 91 82 95L90 102Q71 117 48 104L28 106 13 99 22 96 8 94Z" fill="#fff" stroke="#fff" stroke-width="11"/>
-  <path d="M28 73Q9 68 10 42L43 55" fill="#ff6331"/>
-  <path d="M15 91C10 35 75 13 97 46L100 57Q108 62 100 69C95 101 37 86 31 103Z" fill="#fff2ce"/>
-  <path d="M17 91Q14 55 38 43C41 52 36 55 48 61Q65 65 53 86L30 99Z" fill="#d93c25" stroke="none"/>
-  <path d="M52 42C60 29 86 32 88 45Q82 55 64 53Q52 55 52 42Z" fill="#ec4b21" stroke="none"/>
-  <path d="M26 59Q36 56 37 67L32 74 20 69ZM44 79 57 71 66 78 55 88Z" fill="#132f39" stroke="none"/>
-  <path d="M56 52Q47 61 65 72M87 70Q94 72 100 65M100 62Q111 63 111 51M87 72Q95 80 108 72" fill="none" stroke-width="2.8"/>
-  <circle cx="76" cy="62" r="8" fill="#172832" stroke="#f3b355" stroke-width="2.5"/>
-  <circle cx="78" cy="59" r="2.8" fill="#fff" stroke="none"/>
-  <path d="M30 74Q38 69 48 76L23 96 17 92Z" fill="#ffb367"/>
-  <path d="M10 94Q29 96 44 80C50 73 76 78 71 95 66 86 58 94 64 97L89 102Q80 114 49 105L32 106 15 100 25 98Z" fill="#1a8594"/>
-  <path d="M15 94Q33 93 41 81C48 70 73 70 73 95Q66 85 62 93Q59 100 78 101C58 107 49 92 55 87Q48 85 41 94L43 89Q29 100 15 94Z" fill="#e3ffed" stroke-width="2.3"/>
-  <g class="sail" transform="rotate(-5 60 27)">
-    <path d="M43 31V10H75V31Z" fill="#fff7dd"/>
-    <path d="M45 12 59 22 73 12" stroke="#b97f44" stroke-width="2.4" fill="none"/>
-    <circle cx="59" cy="21" r="4.4" fill="#d63320" stroke="none"/>
-    <path d="M28 19 59 28 90 19 74 37H43Z" fill="#ffcd6b"/>
-    <path d="M44 34 58 29 34 23Z" fill="#fff8dd" stroke="none"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" stroke-linecap="round" stroke-linejoin="round">
+  <title>Đầu tàu đỏ</title>
+  <defs><linearGradient id="red" x2="0" y2="1"><stop stop-color="#ff6737"/><stop offset="1" stop-color="#cd1324"/></linearGradient>
+    <path id="train" d="M11 83 18 38Q20 24 35 24H88Q105 25 106 39L111 78 71 103 22 106Z"/>
+  </defs>
+  <path d="M44 24 55 12 79 12 67 24M47 11H87" stroke="#fff" stroke-width="13" fill="none"/>
+  <path d="M44 24 55 12 79 12 67 24M47 11H87" stroke="#133547" stroke-width="5" fill="none"/>
+  <use href="#train" fill="#fff" stroke="#fff" stroke-width="13"/>
+  <use href="#train" fill="url(#red)" stroke="#142f47" stroke-width="5"/>
+  <path d="M61 25Q76 25 78 43L80 91 108 76 105 37Q102 26 87 26Z" fill="#b90f2a"/>
+  <path d="M17 69 72 66M84 68 107 60" stroke="#fff7d6" stroke-width="6"/>
+  <path d="M21 63 25 40H66L70 60ZM83 40H99L101 53 85 59ZM15 87 78 82 73 101 23 104Z" fill="#173441"/>
+  <path d="M27 43H44L25 60ZM53 42H65L49 59Z" fill="#4da3b3"/>
+  <path d="M44 40V61" stroke="#173441" stroke-width="4"/>
+  <path d="M23 78H27M63 75H67" stroke="#ffdc60" stroke-width="9"/>
+  <path d="M44 71V84M38 77H50" stroke="#fff" stroke-width="4"/>
 </svg>

@@ -76,7 +76,7 @@ for (const [width, height] of [
   [320, 640],
   [390, 844],
 ]) {
-  test(`the mobile dock opens AI and Star Cosmic over a scrolled task list at ${width}px`, async ({
+  test(`the mobile dock opens AI and Hội An over a scrolled task list at ${width}px`, async ({
     page,
   }) => {
     await openPlanner(page, width, height);
@@ -97,7 +97,7 @@ for (const [width, height] of [
 
     await button(nav, "Đổi giao diện").tap();
     const themes = page.getByRole("dialog", { name: "Chọn giao diện" });
-    await button(themes, "Star Cosmic").tap();
+    await button(themes, "Hội An").tap();
     await expect(themes).toHaveCount(0);
     await expect(page.locator("html")).toHaveAttribute("data-skin", "cosmic");
     await expect(nav.locator(".assistant-sticker img")).toHaveAttribute("src", "/buddies/cosmic.svg");
@@ -122,8 +122,8 @@ test("resizing moves the two controls to the desktop toolbar and back without du
     await expect(button(tools, label)).toBeInViewport();
   }
   await button(tools, "Đổi giao diện").tap();
-  await button(page.getByRole("dialog"), "Star Cosmic").tap();
-  await expect(button(tools, "Đổi giao diện")).toHaveText("Star Cosmic");
+  await button(page.getByRole("dialog"), "Hội An").tap();
+  await expect(button(tools, "Đổi giao diện")).toHaveText("Hội An");
   await page.setViewportSize({ width: 390, height: 844 });
   await checkDock(page);
   await expect(page.locator("html")).toHaveAttribute("data-skin", "cosmic");

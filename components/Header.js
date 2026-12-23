@@ -25,10 +25,10 @@ import { requestJson } from "../lib/planner-store";
 export const themes = {
   cozy: "Cozy",
   cutie: "Cutie",
-  dark: "Electric Blue",
-  cosmic: "Star Cosmic",
-  koi: "Koi Pond",
-  lunar: "Lunar Arcade",
+  dark: "Ocean Glass",
+  cosmic: "Hội An",
+  koi: "Alpine Express",
+  lunar: "Vinyl Club",
   light: "Sacred",
   nature: "Nature",
 };
@@ -317,6 +317,10 @@ export function Banner({ verse, open, openArt, live, dayTasks, weekTasks, theme,
 export function Calendar({ date, today, days, weekTasks, onDate }) {
   return (
     <div className="calendar">
+      <div className="daylight" aria-hidden="true">
+        <i />
+        <i />
+      </div>
       <div className="cal-top">
         <CalendarDays size={19} />
         <h2>

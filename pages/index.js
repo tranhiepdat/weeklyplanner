@@ -286,6 +286,7 @@ export default function Home() {
         <div className="atmosphere" aria-hidden="true">
           <div className="horizon" />
           <div className="sky-detail" />
+          <div className="passing" />
           {theme === "cosmic" && (
             <>
               <div className="constellation" />

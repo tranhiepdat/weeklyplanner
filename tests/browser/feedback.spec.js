@@ -170,11 +170,20 @@ test("mouse and keyboard feedback stays local and idle motion is limited to scen
     document
       .getAnimations()
       .filter((a) => a.effect.getTiming().iterations === Infinity)
-      .map((a) => [a.animationName, Boolean(a.effect.target.closest(".atmosphere, .task-orbit"))]),
+      .map((a) => [
+        a.animationName,
+        Boolean(
+          a.effect.target.closest(
+            ".atmosphere, .daylight, .task-orbit, .task.pinned .pin-sticker, .task[data-important] .important .charm",
+          ),
+        ),
+      ]),
   );
   expect(loops.length).toBeGreaterThan(0);
   expect(loops.filter(([, allowed]) => !allowed)).toEqual([]);
-  expect(loops.map(([name]) => name)).toEqual(expect.arrayContaining(["deliver", "shimmer", "revolution"]));
+  expect(loops.map(([name]) => name)).toEqual(
+    expect.arrayContaining(["deliver", "shimmer", "revolution", "paint-stroke", "breathe", "buoy"]),
+  );
   expect(errors).toEqual([]);
 });
 
@@ -257,7 +266,7 @@ test("priority charms and completion seals follow the theme, then leave no effec
         el.querySelector(".task-title").click();
       }),
   );
-  expect(names).toEqual(expect.arrayContaining(["ink-trail", "sheen", "seal-pixel", "draw-seal"]));
+  expect(names).toEqual(expect.arrayContaining(["ink-trail", "sheen", "seal-vinyl", "draw-seal"]));
   await expect(row).toHaveClass(/completed/);
   await expect(page.locator(".finish-seal")).toHaveCount(0);
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -286,7 +295,7 @@ test("theme sound previews keep the current skin and the hover switch works inde
   await page.keyboard.press("Escape");
   await page.locator(".tools button[aria-label^='Âm lượng']").click();
   await page.locator(".palette").click();
-  const listen = page.getByRole("button", { name: "Nghe thử Koi Pond" });
+  const listen = page.getByRole("button", { name: "Nghe thử Alpine Express" });
   await expect(listen).toBeEnabled();
   const count = () => page.evaluate(() => window.attacks.length);
   const before = await count();

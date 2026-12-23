@@ -1,267 +1,125 @@
-<svg id="live" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 240" shape-rendering="crispEdges">
+<svg id="live" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 240" stroke-linejoin="round">
   <style>
     @media (prefers-reduced-motion:no-preference) {
-      /* The clerk tracks the plane, raises a letter and lights up the sign. */
-      :root:target .airmail {animation:route 9s linear infinite}
-      :root:target .clerk {animation:look 9s steps(1,end) infinite}
-      :root:target .ear {animation:listen 9s steps(1,end) infinite}
-      :root:target .gaze {animation:follow 9s steps(1,end) infinite}
-      :root:target .eyes {animation:blink 9s steps(1,end) infinite}
-      :root:target .parcel {animation:offer 9s steps(1,end) infinite}
-      :root:target .message {animation:dispatch 9s steps(1,end) infinite}
-      :root:target .heart {animation:reply 9s steps(1,end) infinite}
-      :root:target .signal {animation:signal 9s steps(4,end) infinite}
-      :root:target .moon {animation:glow 5.4s steps(5,end) infinite}
-      :root:target .spark {animation:twinkle 6s steps(4,end) infinite}
-      :root:target .reflections {animation:ripple 6s steps(3,end) infinite}
-      :root:target .fan {transform-origin:157px 93px;animation:turn 1.6s steps(2,end) infinite}
-      @keyframes route {
-        0% {transform:translate(0,0);animation-timing-function:steps(76,end)}
-        28%,50% {transform:translate(76px,-23px);animation-timing-function:steps(1,end)}
-        51% {transform:translate(-138px,29px);animation-timing-function:steps(138,end)}
-        100% {transform:translate(0,0)}
-      }
-      @keyframes look {
-        0%,22%,58%,100% {transform:translateY(-1px)}
-        8%,40%,75% {transform:translateY(0)}
-        27%,96% {transform:translateY(-2px)}
-      }
-      @keyframes listen {
-        0%,18%,67%,99% {transform:translate(0,0)}
-        13%,64%,94% {transform:translate(1px,-1px)}
-        15%,95% {transform:translate(2px,1px)}
-      }
-      @keyframes follow {
-        0%,92%,100% {transform:translate(0,-1px)}
-        3% {transform:translate(1px,-1px)}
-        14%,40%,81% {transform:translate(0,0)}
-        26% {transform:translate(0,1px)}
-        71% {transform:translate(-1px,0)}
-        77% {transform:translate(-1px,-1px)}
-      }
-      @keyframes blink {
-        0%,20%,61%,100% {opacity:1}
-        17.5%,58.5% {opacity:0}
-      }
-      @keyframes offer {
-        0%,19%,42%,100% {transform:translate(0,0)}
-        22%,39% {transform:translate(0,-1px)}
-        25%,36% {transform:translate(0,-2px)}
-        27% {transform:translate(0,-3px)}
-      }
-      @keyframes dispatch {0%,46%,100% {opacity:1} 27% {opacity:0}}
-      @keyframes reply {0%,46%,100% {opacity:0} 27% {opacity:1}}
-      @keyframes signal {0%,18%,62%,100% {opacity:.8} 33%,48% {opacity:1}}
-      @keyframes glow {0%,64%,100% {opacity:.63} 28% {opacity:1}}
-      @keyframes twinkle {0%,67%,100% {opacity:1} 42% {opacity:.42}}
-      @keyframes ripple {50% {transform:translateX(3px)}}
-      @keyframes turn {to {transform:rotate(180deg)}}
+      :root:target .record {transform-origin:188px 124px;animation:spin 5.6s linear infinite}
+      :root:target .arm {transform-origin:296px 91px;animation:trace 13s ease-in-out infinite}
+      :root:target .needle {transform-origin:291px 62px;animation:meter 2.8s ease-out infinite}
+      :root:target .star {transform-origin:143px 75px;animation:shine 3.8s ease-in-out infinite}
+      :root:target .beat {animation:beat 1.4s steps(3,end) infinite alternate}
+      :root:target .wave {animation:wave 6s ease-in-out infinite alternate}
+      @keyframes spin {to{transform:rotate(360deg)}}
+      @keyframes trace {0%,100%{transform:rotate(-1deg)} 79%{transform:rotate(7deg)} 92%{transform:rotate(0)}}
+      @keyframes meter {0%,100%{transform:rotate(-19deg)} 9%,62%{transform:rotate(21deg)} 22%,48%{transform:rotate(-8deg)} 31%{transform:rotate(6deg)} 73%{transform:rotate(-4deg)} 80%{transform:rotate(12deg)}}
+      @keyframes shine {0%,58%,100%{transform:scale(.65);opacity:.7} 30%{transform:rotate(27deg) scale(1.2);opacity:1}}
+      @keyframes beat {from{opacity:.3}to{opacity:1}}
+      @keyframes wave {to{transform:translateY(-13px)}}
     }
   </style>
   <defs>
-    <linearGradient id="night" x2="0" y2="1">
-      <stop stop-color="#0b0b39"/><stop offset=".38" stop-color="#3f2087"/>
-      <stop offset=".67" stop-color="#9547ce"/><stop offset=".88" stop-color="#ff74aa"/><stop offset="1" stop-color="#ffc994"/>
+    <linearGradient id="room" x1="0" y1="1" x2=".9" y2=".15"><stop stop-color="#100d26"/><stop offset=".7" stop-color="#512044"/><stop offset="1" stop-color="#9b4352"/></linearGradient>
+    <linearGradient id="case" x2=".25" y2="1"><stop stop-color="#c3795c"/><stop offset=".45" stop-color="#853954"/><stop offset="1" stop-color="#b04a44"/></linearGradient>
+    <linearGradient id="metal" x2="1" y2=".6">
+      <stop stop-color="#ffe4a8"/><stop offset=".18" stop-color="#b57554"/><stop offset=".4" stop-color="#fff2c3"/><stop offset=".63" stop-color="#d89053"/><stop offset=".8" stop-color="#975348"/><stop offset="1" stop-color="#fff7b1"/>
     </linearGradient>
-    <linearGradient id="awning" x2="0" y2="1">
-      <stop stop-color="#393090"/><stop offset="1" stop-color="#160f41"/>
-    </linearGradient>
-    <pattern id="dots" patternUnits="userSpaceOnUse" width="4" height="4">
-      <path fill="#ffb6e3" d="M0 0h1v1H0zm2 2h1v1H2z"/>
+    <linearGradient id="steel" x2=".2" y2="1"><stop stop-color="#a55a67"/><stop offset=".18" stop-color="#44213b"/><stop offset="1" stop-color="#24172e"/></linearGradient>
+    <radialGradient id="vinyl"><stop offset=".36" stop-color="#21162f"/><stop offset=".89" stop-color="#0b0b1a"/><stop offset="1" stop-color="#201529"/></radialGradient>
+    <linearGradient id="light"><stop stop-color="#f48b94"/><stop offset=".4" stop-color="#ffb18f" stop-opacity="0"/><stop offset=".68" stop-color="#b0eddf" stop-opacity="0"/><stop offset="1" stop-color="#b0eddf"/></linearGradient>
+    <pattern id="wood" width="114" height="14" patternUnits="userSpaceOnUse">
+      <path d="M0 3q31 4 51 0t63 0M0 9h22q19-3 37 0h55M22 12h43" stroke="#33192c" stroke-width=".85" opacity=".52" fill="none"/>
     </pattern>
-    <pattern id="windows" width="8" height="10" patternUnits="userSpaceOnUse">
-      <path fill="#9165ff" d="M1 1h2v2H1zm4 0h2v2H5zm0 4h2v2H5z"/>
-      <path fill="#f891d1" d="M1 5h2v2H1z"/>
-    </pattern>
-    <pattern id="bars" width="6" height="5" patternUnits="userSpaceOnUse">
-      <path fill="#5166e6" d="M0 0h5v2H0z"/>
-      <path fill="#493692" d="M1 3h4v1H1z"/>
-    </pattern>
-    <g id="star">
-      <path d="M0-3h1v2h1v1h2v1H2v1H1v2H0V2h-1V1h-2V0h2v-1h1Z" fill="#82eafa"/>
-      <path fill="#fff8da" d="M0-1h1v3H0zm-1 1h3v1h-3z"/>
+    <g id="knob">
+      <circle cy="2" r="10.6" fill="#190f20"/><circle r="10" fill="url(#metal)"/>
+      <circle r="8.4" fill="#391c2d"/><circle r="7.2" fill="#55314a"/>
+      <path d="M-7 2Q-7-7 2-7l-5 4Z" fill="#875260"/><path d="m2-3 3-4" stroke="#fff2b6" stroke-width="1.9"/>
     </g>
-    <g id="block">
-      <path d="M0 0v-23h2v-4h6v-3h1v3h2v4h3v11h3v-5h2v-15h2v-3h8v3h2v20h3v-7h6V0Z" fill="#552a90"/>
-      <path d="M0-23h2v21H0zm19-9h3v20h-3zM34-19h1v18h-1z" fill="#9d58d4"/>
-      <path d="M4-22h9v17H4zm19-9h7v20h-7z" fill="url(#windows)"/>
-      <path d="M5-20h4v1H5zm19-9h4v1h-4z" fill="#ffcea5"/>
+    <g id="spark">
+      <path d="M0-12Q1-1 9 0 1 1 0 12-1 1-9 0-1-1 0-12Z" fill="#fff4c3"/>
+      <path d="m-5-5 10 10m-10 0L5-5" stroke="#ffedbb" stroke-width=".8"/>
     </g>
-    <g id="awningTile">
-      <path d="M0 0h12v8h-2v1H2V8H0Z" fill="#15113d"/>
-      <path d="M1 1h10v5h-1v1H2V6H1Z" fill="#6f52da"/>
-      <path d="M1 1h10v3H1zm1 4h8v1H2Z" fill="#b69bff"/>
-      <path d="M1 1h10v1H1z" fill="#f4d6ff"/>
-    </g>
-    <g id="neon">
-      <path d="M0 0h14v10H0z" fill="#ff76d7"/>
-      <path d="M1 1h12v8H1z" fill="#4c1d6e"/>
-      <path d="M0 0h14v1H0zm0 1h2v1H0zm2 1h2v1H2zm2 1h2v1H4zm2 1h2v1H6zm2-1h2v1H8zm2-1h2v1h-2zm2-1h2v1h-2ZM0 9h14v1H0Z" fill="#fff5ef"/>
-    </g>
+    <path id="ribbon" d="M-20 103q73-63 113 1t104 26Q287 72 377 106" fill="none"/>
   </defs>
-  <g transform="scale(2)">
-    <!-- A peach-lit horizon and a cold moon above the towers -->
-    <path d="M0 0h180v92H0z" fill="url(#night)"/>
-    <path d="M0 42h47v4h20v4h27v9H48V51H24v-4H0zM120 44h60v8h-60zM29 61h44v7H29z" fill="url(#dots)" opacity=".33"/>
-    <path d="M0 33h17v-2h12v1h8v2H24v1H0zm17 8h15v-2h10v-1h6v2h7v1H42v2H17zm78-23h12v-2h8v1h10v2h-30zm60 25h9v-2h9v-2h7v6h-25z" fill="#7842bf"/>
-    <path d="M0 49h22v-2h17v2h11v1H0zm38-4h13v-1h15v2H38zm5 11h20v-1h14v2H43zm111-9h20v2h-20z" fill="#db71e3"/>
-    <path d="M13 11h1v1h-1zm-8 9h1v1H5zM29 4h1v1h-1zm5 18h1v1h-1zM41 8h1v1h-1zm6 21h1v1h-1zM73 5h1v1h-1zm2 16h1v1h-1zm6-12h1v1h-1zm11 5h1v1h-1zm12-8h1v1h-1zm10 5h1v1h-1zm10-7h1v1h-1zm11 8h1v1h-1zm20 4h1v1h-1zm6-10h1v1h-1zm14 16h1v1h-1zM13 38h1v1h-1zm139-8h1v1h-1z" fill="#fffdd1"/>
-    <g class="spark">
-      <use href="#star" x="23" y="19"/><use href="#star" x="41" y="26"/>
-      <use href="#star" x="83" y="19"/><use href="#star" x="99" y="8"/>
-      <use href="#star" x="150" y="6"/><use href="#star" x="169" y="13"/>
-    </g>
-    <path d="M51 13h4v-2h12v2h4v3h3v5h2v10h-2v5h-4v3h-4v2H55v-2h-5v-3h-3v-5h-2V21h2v-5h4Z" fill="#a179ff" opacity=".24"/>
-    <path d="M55 15h4v-1h6v1h-4v2h-2v2h-2v4h-1v6h2v3h3v2h4v1h5v-2h2v-3h1v4h-2v2h-3v2H55v-2h-3v-2h-2v-3h-1V21h1v-2h2v-2h3Z" fill="#bd8ffe"/>
-    <path d="M55 15h3v-1h7v1h-5v2h-3v3h-1v3h-1v5h1v2h2v2h3v2h9v-1h2v-3h1v3h-2v2h-3v1H56v-1h-3v-2h-2v-3h-1V21h1v-2h2v-2h2Z" fill="#fff4b0"/>
-    <path d="M53 20h2v2h-2zm-2 6h2v3h-2zm5 5h1v2h-1z" fill="#ffcc97"/>
-    <g class="moon">
-      <use href="#star" x="66" y="24"/>
-      <path fill="#fff7d6" d="M66 19h1v2h-1zm0 9h1v2h-1zm-5-4h2v1h-2zm9 0h2v1h-2z"/>
-    </g>
-    <path d="M50 41h11v-2h15v-2h4v3h5v2H50zM62 45h11v1H62z" fill="#e38bf7"/>
-    <g class="airmail">
-      <path d="M105 21h5v-1h4v-1h4v-1h3v1h-2v1h-5v1h-4v1h-5Z" fill="#fc99e6"/>
-      <path d="M119 16h5v-1h4v-1h6v1h-2v2h-2v3h-2v1h-2v-2h-2v-1h-5Z" fill="#71eeff"/>
-      <path d="M119 16h5v-1h4v-1h6v1h-4v1h-3v1h-8z" fill="#fefff5"/>
-      <path d="M124 18h2v2h-1v2h-1z" fill="#ff97c7"/>
-    </g>
-
-    <!-- City blocks, mast lights, cables and elevated road -->
-    <use href="#block" x="0" y="84"/><use href="#block" x="35" y="81"/>
-    <use href="#block" x="67" y="85"/><use href="#block" x="133" y="83"/>
-    <path d="M0 91V51h7v-4h7v4h5v22h6V62h8v5h6v-7h7v20h7V69h5v-8h7v36h81V65h8v-4h4V48h5V36h2v7h5v16h10v56H0Z" fill="#2b2164"/>
-    <path d="M0 53h16v37H0zm26 11h5v11h-5zm29 7h5v9h-5zm107-19h7v27h-7zm10 12h8v19h-8z" fill="url(#bars)"/>
-    <path d="M5 48h10v1H5zm3-4h2v2H8zm151 4h11v1h-11zm4-14h2v2h-2zm-1-6h1v1h-1z" fill="#ff6ea7"/>
-    <path d="M0 74h19v3h13v-8h9v-2h5v9h4v20h95V84h16v-7h8V60h11v60H0z" fill="#181444"/>
-    <path d="M1 79h16v15H1zM34 73h13v16H34zm138-9h8v22h-8z" fill="url(#windows)"/>
-    <path fill="#95faf9" d="M0 76h20v1H0zm34-6h11v1H34zm133-10h13v2h-13zm-6 21h9v1h-9zm-106 4h12v1H55z"/>
-    <path fill="#0f0d31" d="M18 91V38h2v53zm-4-49h12v2H14zm0 4h12v2H14zM0 30h3v3h3v3h4v3h5v2h4v2h-5v-2H9v-3H5v-3H2v-3H0Zm20 13h5v3h4v2h5v2h6v2h31v-1h8v2h-7v1H39v-2h-6v-2h-5v-2h-4v-3h-4Zm129-20h10v2h9v1h7v-2h5v2h-4v2h-9v-1h-9v-2h-9Z"/>
-    <path fill="#ff9b5a" d="M28 48h2v3h-2zm12 5h2v3h-2zm10 0h2v3h-2zm11 0h2v3h-2zm99-27h2v3h-2zm12 1h2v3h-2z"/>
-    <path fill="#fff5bd" d="M28 48h2v1h-2zm12 5h2v1h-2zm10 0h2v1h-2zm11 0h2v1h-2zm99-27h2v1h-2zm12 1h2v1h-2z"/>
-    <path fill="#1e2352" d="M0 91h180v29H0z"/>
-    <path fill="#4544a0" d="M0 95h42v-1h13v4H28v1H0zm8 9h61v3H8zm141-6h31v3h-31zm-13 9h44v4h-44zM0 115h36v2H0z"/>
-    <path fill="#12112e" d="M0 100h180v2H0zm0 11h146v1H0zm20 2h3v7h-3zm141-10h2v8h-2zM0 90h180v3H0z"/>
-    <path fill="#ea5cc9" d="M0 92h47v1H0zm146 0h34v1h-34zm0 15h23v1h-23zM19 102h12v1H19z"/>
-    <path fill="#6ccef7" d="M26 96h17v1H26zm21 9h24v1H47zm99 3h8v1h-8zm14-13h20v1h-20z"/>
-
-    <!-- Tin roof, striped awning and glowing service window -->
-    <path d="M72 32h5v-3h54v-2h14v4h5v3h3v11h-3v55h-3v3H69v-3h-4V46h-3v-5h3v-4h4v-3h3Z" fill="#100c2f"/>
-    <path d="M71 41h61v41H71z" fill="url(#awning)"/>
-    <path d="M74 44h55v3H74zm0 6h6v28h-6zm47 0h6v28h-6z" fill="#7c307f"/>
-    <path d="M73 48h54v2H73zm3 5h1v20h-1zm46 0h1v21h-1z" fill="#ff9b85"/>
-    <path d="M78 31h54v3H78zm-5 3h57v3H73zm-4 3h62v3H69zm-4 3h67v2H65z" fill="#9f5be6"/>
-    <path d="M78 31h54v1H78zm-5 3h7v2h-7zm-4 3h6v2h-6zm-4 3h5v1h-5z" fill="#a3feff"/>
-    <path d="M90 31h8v3h-3v3h-3v3h-3v2h-9v-2h3v-3h3v-3h4zm21 0h8v4h-2v3h-2v4h-9v-4h2v-3h3z" fill="#e96cb9"/>
-    <path d="M86 34h8v1h-8zm-3 3h8v1h-8zm26-2h8v1h-8zm-2 3h8v1h-8z" fill="#ffbbdb"/>
-    <use href="#awningTile" x="64" y="41"/><use href="#awningTile" x="76" y="41"/>
-    <use href="#awningTile" x="88" y="41"/><use href="#awningTile" x="100" y="41"/>
-    <use href="#awningTile" x="112" y="41"/><use href="#awningTile" x="124" y="41"/>
-    <path d="M77 42h10v5H77zm24 0h10v5h-10zm24 0h10v5h-10z" fill="#f967ba"/>
-    <path d="M77 42h10v2H77zm24 0h10v2h-10zm24 0h10v2h-10z" fill="#ffc0e0"/>
-    <path d="M66 50h5v30h-5zm62-1h4v29h-4z" fill="#5d49c4"/>
-    <path d="M66 51h2v25h-2zm4 0h1v27h-1z" fill="#53ebf9"/>
-    <path d="M70 79h66v23H70z" fill="#3b2975"/>
-    <path d="M72 89h55v10H72z" fill="#1b1a4d"/>
-    <path d="M74 91h50v2H74zm0 3h50v1H74zm0 2h50v1H74z" fill="#51469c"/>
-    <path d="M66 80h68v8H66z" fill="#1b163d"/>
-    <path d="M66 80h68v3H66z" fill="#e25bbb"/>
-    <path d="M64 80h66v1H64zm3 4h62v1H67z" fill="#ffc7ed"/>
-    <path d="M72 82h29v1H72zm-1 17h43v1H71z" fill="#56c5ff"/>
-
-    <!-- Signal tower and rose enamel letter box -->
-    <path d="M131 24h3v-4h7v4h4v2h5v3h3v21h-3v2h-3v44h-20V53h-2v-3h-2V29h2v-3h6Z" fill="#100c34"/>
-    <path d="M134 21h7v4h-7z" fill="#9352ce"/>
-    <path d="M135 21h4v3h-4z" fill="#a3fbff"/>
-    <path d="M126 30h2v-2h19v2h3v18h-2v2h-21v-2h-2V31h1Z" fill="#b53399"/>
-    <path d="M128 31h2v-1h15v2h2v14h-2v2h-15v-2h-2Z" fill="#35144f"/>
-    <g class="signal">
-      <path d="M128 28h19v1h-19zm-3 3h2v16h-2zm4 18h17v1h-17zm19-18h1v16h-1z" fill="#ff95eb"/>
-      <use class="message" href="#neon" x="131" y="34"/>
-      <g class="heart" opacity="0">
-        <path d="M131 35h2v-2h3v1h1v1h2v-1h1v-1h3v2h2v4h-2v2h-2v2h-2v2h-2v-2h-2v-2h-2v-2h-2Z" fill="#ff659e"/>
-        <path d="M133 35h3v1h-2v2h-1Z" fill="#fff9f6"/>
-        <path d="M141 39h2v-2h1v2h-1v2h-2v2h-2v-2h2Z" fill="#ff3584"/>
-      </g>
-    </g>
-    <path d="M129 53h16v27h-16z" fill="#21499e"/>
-    <path d="M130 54h2v16h-2zm11 0h2v12h-2z" fill="#5df4ed"/>
-    <path d="M136 55h2v2h2v2h-2v2h-2v-2h-2v-2h2z" fill="#fffab5"/>
-    <path d="M127 67h3v-3h17v2h3v4h2v28h-2v3h-23v-2h-2V70h2z" fill="#140d38"/>
-    <path d="M129 68h3v-2h14v2h2v4h2v24h-2v2h-20V71h1Z" fill="#ac276a"/>
-    <path d="M130 69h1v-2h12v2h2v27h-16V70h1Z" fill="#fa448c"/>
-    <path d="M130 68h13v1h-13zm-1 2h2v24h-2zm4 7h10v1h-10z" fill="#ffb69c"/>
-    <path d="M131 72h13v5h-13z" fill="#601847"/>
-    <path d="M132 73h11v2h-11z" fill="#120f34"/>
-    <path d="M132 81h11v7h-11z" fill="#ffeca0"/>
-    <path d="M133 82h9v1h-9zm0 2h5v1h-5z" fill="#eb507e"/>
-    <path d="M130 92h14v2h-14zm17-19h2v18h-2z" fill="#e83688"/>
-    <path d="M138 95h2v2h-2z" fill="#ffe2ae"/>
-
-    <!-- Night clerk, black fur with two colors of reflected light -->
-    <g class="clerk">
-      <g class="ear">
-        <path d="M107 55v-5h1v-2h3v-2h3v-2h4v2h2v11h-13Z" fill="#080a29"/>
-        <path d="M109 53h3v-3h3v-3h3v10h-4v-2h-5Z" fill="#444391"/>
-        <path d="M113 53h2v-3h2v5h-4z" fill="#ff91cb"/>
-        <path d="M117 46h2v10h-2z" fill="#e957b0"/>
-      </g>
-      <path d="M80 48h3v-5h4v2h3v2h3v2h2v1h13v3h2v2h7v1h4v3h3v11h-2v3h-3v2h-3v5H83v-5h-3v-2h-2v-4h-2V59h2v-5h2Z" fill="#080a29"/>
-      <path d="M80 50h2v-5h4v2h2v1h-4v8h-2v4h-2v8h1v3h-2v-3h-1v-8h2Z" fill="#50d6ed"/>
-      <path d="M82 54h3v-7h2v2h3v3h2v2h-3v1h-4v3h-3z" fill="#444391"/>
-      <path d="M85 49h2v2h2v2h-4z" fill="#ff91cb"/>
-      <path d="M117 56h4v4h1v9h-2v3h-3v1h-2v-2h3v-3h1v-8h-2z" fill="#e957b0"/>
-      <path d="M84 56h7v-2h6v3h-3v2H84zm18-2h7v2h5v3h-10v-2h-2zM83 69h3v2h5v1h-6v-1h-2Z" fill="#31265e"/>
-      <path d="M85 63h2v1h6v-1h2v2h-2v1h-6v-1h-2zm20 0h2v1h6v-1h2v2h-2v1h-6v-1h-2z" fill="#fbb557"/>
-      <g class="eyes">
-        <path d="M85 60h2v-2h6v2h2v7h-2v1h-6v-1h-2zm20 0h2v-2h6v2h2v7h-2v1h-6v-1h-2z" fill="#ffb74b"/>
-        <path d="M86 61h8v4h-8zm20 0h8v4h-8z" fill="#fff6ac"/>
-        <g class="gaze">
-          <path d="M89 59h3v8h-3zm19 0h3v8h-3z" fill="#111036"/>
-          <path d="M88 60h2v2h-2zm19 0h2v2h-2z" fill="white"/>
-        </g>
-      </g>
-      <path d="M83 67h4v2h-4zm30 0h4v2h-4zm-15-2h4v1h-1v1h-2v-1h-1z" fill="#ff81b9"/>
-      <path d="M99 67h2v2h-2zm-4 1h1v1h3v1h-4zm6 1h3v-1h1v2h-4z" fill="#fed6ea"/>
-      <path d="M73 65h6v1h-6zm3 5h5v1h-5zm45-4h5v1h-5zm-2 4h5v1h-5z" fill="#b88adf"/>
-      <path d="M85 74h7v1h16v-1h7v3h-5v2H90v-1h-5z" fill="#5be6f0"/>
-      <!-- Tilted conductor's cap -->
-      <path d="M83 44v-4h3v-3h4v-2h5v-2h9v1h4v2h3v5h-2v3h-2v3h-3v2h-6v2h-9v-2h-3v-3h-3Z" fill="#100b29"/>
-      <path d="M85 41h3v-3h4v-2h5v-1h7v1h3v2h2v3h-5v2H94v2h-7v-1h-2Z" fill="#f74481"/>
-      <path d="M85 41h3v-3h4v-2h5v-1h7v1h-6v2h-5v2h-4v2h-4z" fill="#ffac9e"/>
-      <path d="M88 45h5v-2h14v2h-4v1h-5v1h-8v-1h-2Z" fill="#752469"/>
-      <path d="M90 45h5v-2h10v1h-9v2h-6z" fill="#ffd85c"/>
-      <path d="M96 39h2v-1h3v2h2v2h-2v2h-3v-1h-2z" fill="#ffcd45"/>
-      <path d="M98 39h2v2h-2z" fill="#ffffc1"/>
-      <path d="M91 49h6v-1h6v-1h3v-1h5v2h-4v1h-4v1H91Z" fill="#403677"/>
-    </g>
-    <!-- A letter just slid across the counter -->
-    <g class="parcel">
-      <path d="M89 71h23v14H89Z" fill="#211033"/>
-      <path d="M90 72h21v12H90Z" fill="#fff6d3"/>
-      <path d="M90 82h3v-2h3v-2h8v2h3v2h4v2H90Z" fill="#ffc096"/>
-      <path d="M90 73h2v1h2v1h2v1h2v1h5v-1h2v-1h2v-1h2v-1h2v1h-1v1h-2v1h-2v1h-2v1h-7v-1h-2v-1h-2v-1h-2v-1h-1Z" fill="#9e535c"/>
-      <path d="M98 77h1v-1h3v1h1v3h-1v1h-3v-1h-1z" fill="#e92650"/>
-      <path d="M99 77h2v1h-2z" fill="#ffb599"/>
-      <path d="M80 78h2v-2h5v2h2v5h-2v1h-6v-1h-1zm32 0h2v-2h5v2h2v5h-2v1h-6v-1h-1z" fill="#0d0f2f"/>
-      <path d="M81 78h2v-1h3v1h-3v2h-2zm32 0h2v-1h3v1h-3v2h-2z" fill="#84eeff"/>
-      <path d="M82 81h1v2h-1zm3 0h1v2h-1zm29 0h1v2h-1zm3 0h1v2h-1z" fill="#695095"/>
-    </g>
-    <!-- Piled parcels, ventilation unit and reflections -->
-    <path d="M45 89h4v-5h3v-9h10v6h5v7h6v15H45Z" fill="#141237"/>
-    <path d="M53 76h8v7h-8zm-2 8h15v7H51zm-4 9h13v8H47zm15-3h9v11h-9z" fill="#da657f"/>
-    <path d="M54 77h6v1h-6zm-3 7h13v2H51zm-4 9h12v2H47zm15-3h8v2h-8z" fill="#ffb698"/>
-    <path d="M55 76h2v5h-2zm2 8h3v5h-3zm-6 9h2v5h-2zm14-3h2v6h-2z" fill="#ffeead"/>
-    <path d="M150 86h15v15h-15z" fill="#121034"/>
-    <path d="M151 87h12v12h-12z" fill="#51418f"/>
-    <path d="M153 91h2v-2h4v2h2v4h-2v2h-4v-2h-2Z" fill="#161838"/>
-    <path class="fan" d="M155 91h2v2h2v2h-2v-2h-2z" fill="#89cbfb"/>
-    <path d="M151 87h12v1h-12z" fill="#89cbfb"/>
-    <path d="M47 104h42v2H47zm17 5h14v1H64zm31-5h53v3H95zm11 5h29v2h-29zm20 6h35v2h-35z" fill="#402774"/>
-    <g class="reflections">
-      <path d="M114 105h32v1h-32zm19 3h18v1h-18zm-6 5h12v1h-12zm16 3h7v1h-7zM47 105h9v1h-9z" fill="#ed559b"/>
-      <path d="M63 105h22v1H63zm6 3h7v1h-7zm-5 5h15v1H64zm28-9h8v1h-8z" fill="#6d95ed"/>
-    </g>
-    <path d="M0 116h7v-3h9v2h35v2h45v2h43v-3h23v-2h18v6H0z" fill="#0c0a25"/>
+  <path fill="url(#room)" d="M0 0h360v240H0Z"/>
+  <circle cx="307" cy="33" r="98" fill="#e46556"/><circle cx="307" cy="33" r="81" fill="#ffaf61"/>
+  <g class="wave" stroke-width="8">
+    <use href="#ribbon" stroke="#ff835c"/><use href="#ribbon" stroke="#ffb259" y="10"/>
+    <use href="#ribbon" stroke="#ffe699" y="20"/><use href="#ribbon" stroke="#7bb9aa" y="30"/>
+    <use href="#ribbon" stroke="#327b80" y="40"/>
   </g>
+  <path fill="#271429" d="M0 195 360 139v101H0Z"/>
+  <path d="m0 219 360-61M3 237l356-64M293 227l67-13" fill="none" stroke="#723449" stroke-width="3"/>
+  <g transform="rotate(-6 201 125)">
+    <!-- Lacquered walnut plinth, chamfered brass trim -->
+    <rect x="74" y="38" width="259" height="197" rx="16" fill="#160e21"/>
+    <rect x="74" y="29" width="259" height="199" rx="14" fill="#682338"/>
+    <rect x="74" y="26" width="259" height="196" rx="14" fill="url(#case)" stroke="#f49e6b" stroke-width="2"/>
+    <rect x="75" y="28" width="257" height="192" rx="13" fill="url(#wood)"/>
+    <rect x="83" y="34" width="241" height="180" rx="9" fill="url(#steel)" stroke="#2a1727" stroke-width="2"/>
+    <path d="M86 41q2-6 10-5h220" stroke="#ffbf81" stroke-width="1.4" fill="none"/>
+    <path d="M88 208q3 4 10 4h215q8 0 8-9" stroke="#b56b57" stroke-width="1.1" fill="none"/>
+    <!-- Platter, strobe ring and lacquer grooves -->
+    <circle cx="188" cy="127" r="87" fill="#170e1d"/>
+    <circle cx="188" cy="124" r="86" fill="url(#metal)"/>
+    <circle cx="188" cy="124" r="83.7" fill="#311929"/>
+    <circle cx="188" cy="124" r="82" fill="none" stroke="#edb079" stroke-width="2.6" stroke-dasharray="1.8 3.1"/>
+    <circle cx="188" cy="124" r="79.5" fill="url(#vinyl)" stroke="#010717" stroke-width="1.4"/>
+    <g stroke="#a2779b" fill="none" opacity=".44" stroke-width=".7">
+      <circle cx="188" cy="124" r="77"/><circle cx="188" cy="124" r="75"/><circle cx="188" cy="124" r="73"/>
+      <circle cx="188" cy="124" r="71"/><circle cx="188" cy="124" r="69"/><circle cx="188" cy="124" r="67"/>
+      <circle cx="188" cy="124" r="65"/><circle cx="188" cy="124" r="61" stroke-width="1.3"/>
+      <circle cx="188" cy="124" r="59"/><circle cx="188" cy="124" r="57"/><circle cx="188" cy="124" r="55"/>
+      <circle cx="188" cy="124" r="53"/><circle cx="188" cy="124" r="51"/><circle cx="188" cy="124" r="49"/>
+      <circle cx="188" cy="124" r="45" stroke-width="1.5"/><circle cx="188" cy="124" r="42"/><circle cx="188" cy="124" r="40"/>
+      <circle cx="188" cy="124" r="38"/><circle cx="188" cy="124" r="36"/><circle cx="188" cy="124" r="34"/>
+    </g>
+    <path d="M121 83q9-18 32-29l35 70 70 35q-16 31-45 38l-25-73Zm-6 70 73-29 68-38q7 11 9 25l-77 13-61 49Z" fill="url(#light)" opacity=".58"/>
+    <path d="m133 69 32 32-38-24Zm98 120-23-36 30 31Zm-115-38 36-12-34 18Z" fill="#ffddb1" opacity=".27"/>
+    <g class="record">
+      <circle cx="188" cy="124" r="76" fill="none" stroke="#f4ccc8" stroke-width="1.3" stroke-dasharray="28 102 6 124 54 164"/>
+      <circle cx="188" cy="124" r="51" fill="none" stroke="#e8bdc8" stroke-width="1.4" stroke-dasharray="10 72 18 80 4 136" opacity=".58"/>
+      <circle cx="188" cy="124" r="30" fill="#fb695a" stroke="#ffcc8a" stroke-width="1.8"/>
+      <circle cx="188" cy="124" r="26.5" fill="none" stroke="#672d40" stroke-width=".8" stroke-dasharray="2 2"/>
+      <circle cx="191" cy="114" r="11" fill="#ffda78"/>
+      <path d="M160 121q19-12 28 0t28 0q2 14-12 25-25 17-41-10Z" fill="#42223e"/>
+      <path d="M162 126q15-10 25 0t28 1M165 132q13-8 22 0t26 2M168 138q7-7 19 0t22 1" stroke="#86e4c7" fill="none" stroke-width="2.1"/>
+      <use href="#spark" transform="translate(174 110) scale(.56)"/>
+      <circle cx="188" cy="124" r="6" fill="#371e35"/><circle cx="188" cy="124" r="3.8" fill="url(#metal)"/>
+    </g>
+    <!-- Backlit analog level gauge and controls -->
+    <rect x="264" y="38" width="55" height="30" rx="4" fill="#211423"/>
+    <rect x="267" y="41" width="49" height="23" rx="2" fill="#ffbf68"/>
+    <path d="M269 43h45v8q-20-8-45 0Z" fill="#ffdf98"/>
+    <path d="M271 55q20-16 41 0" stroke="#522538" stroke-width="3.8" stroke-dasharray="1.2 2.5" fill="none"/>
+    <path d="M302 49q6 2 10 6" stroke="#e5463c" stroke-width="4.5" stroke-dasharray="2 1" fill="none"/>
+    <path d="M273 57q17-13 36 0" stroke="#532538" stroke-width=".8" fill="none"/>
+    <path class="needle" d="m289 63 2-18 1 18Z" fill="#b51c3c"/>
+    <path d="M286 64q5-9 10 0Z" fill="#31182a"/>
+    <use href="#knob" x="98" y="53"/>
+    <path d="M88 75v64" stroke="#130d22" stroke-width="5"/><path d="M95 76v61" stroke="#ffcf8c" stroke-width="4" stroke-dasharray="1 5"/>
+    <rect x="84" y="85" width="10" height="19" rx="2" fill="url(#metal)"/><path d="M84 95h10" stroke="#661b27" stroke-width="2"/>
+    <circle cx="104" cy="191" r="12" fill="#190f23"/><circle cx="104" cy="191" r="10" fill="#fb6855" stroke="#ffc073" stroke-width="1.5"/>
+    <path d="m102 186 7 5-7 5Z" fill="#ffeed1"/>
+    <g fill="#81efd0">
+      <circle cx="99" cy="159" r="3"/><circle cx="99" cy="169" r="3"/>
+      <path d="M285 150h5v7h-5zm7-5h5v12h-5zm7 3h5v9h-5zm7-10h5v19h-5z"/>
+      <path class="beat" d="M285 137h5v11h-5zm7-9h5v15h-5zm7 7h5v11h-5zm7-10h5v11h-5z" fill="#ff9b5a"/>
+    </g>
+    <use href="#knob" x="302" y="189"/><use href="#knob" x="272" y="189"/>
+    <!-- Counterweight, pivot, S-shaped arm and cartridge -->
+    <circle cx="296" cy="91" r="18" fill="#170f25" stroke="#a25c54" stroke-width="2"/>
+    <circle cx="296" cy="91" r="13" fill="url(#metal)"/>
+    <g class="arm">
+      <path d="M308 79 284 111C267 138 270 150 242 168" fill="none" stroke="#120e24" stroke-width="12" stroke-linecap="round"/>
+      <path d="M308 76 282 109C266 132 271 148 238 166" fill="none" stroke="url(#metal)" stroke-width="8" stroke-linecap="round"/>
+      <path d="M307 74 281 107C264 132 270 146 238 164" fill="none" stroke="#fff1ba" stroke-width="2" stroke-linecap="round"/>
+      <path d="m306 69 13 10-8 10-13-10Z" fill="#271729" stroke="#fbb375" stroke-width="1.6"/>
+      <circle cx="296" cy="91" r="7" fill="#2a192b"/><circle cx="296" cy="91" r="5.1" fill="url(#metal)"/>
+      <path d="m224 166 20-12 9 13-23 12-5-6Z" fill="#ffcc78" stroke="#311425" stroke-width="2.2"/>
+      <path d="m225 167 16-9 5 9-16 9Z" fill="#ff614a"/>
+      <path d="m231 167 7-4m-5 7 7-4" stroke="#6d2638" stroke-width="1.7"/>
+      <path d="m247 166 9 9" stroke="#ffe5ad" stroke-width="3"/>
+    </g>
+    <g class="star"><use href="#spark" x="143" y="75"/></g>
+    <use href="#spark" transform="translate(253 124) scale(.6)"/>
+  </g>
+  <use href="#spark" x="62" y="41"/><use href="#spark" x="343" y="152"/>
 </svg>

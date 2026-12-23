@@ -431,7 +431,13 @@ export function Board({
       >
         {leaving && <FinishSeal />}
         {!planning && !task.done && !leaving && (pinned || urgent || important) && (
-          <span ref={observeOrbit} className="task-orbit" aria-hidden="true" />
+          <span ref={observeOrbit} className="task-orbit" aria-hidden="true">
+            <svg className="thread" width="100%" height="100%" fill="none" focusable="false">
+              <rect className="wash" width="100%" height="100%" rx="12" pathLength="100" />
+              <rect className="stroke" width="100%" height="100%" rx="12" pathLength="100" />
+              <rect className="nib" width="100%" height="100%" rx="12" pathLength="100" />
+            </svg>
+          </span>
         )}
         {(urgent || important) && <span className="priority-stripes" aria-hidden="true" />}
         {handle && (

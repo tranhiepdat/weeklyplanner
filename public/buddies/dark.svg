@@ -1,44 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="110 33 130 130" stroke-linejoin="round">
-  <style>
-    @media (prefers-reduced-motion:no-preference) {
-      .glint {transform-origin:197px 56px;animation:shine .92s ease-out}
-      @keyframes shine {from {transform:scale(.2) rotate(-40deg)} 56% {transform:scale(1.36) rotate(12deg)}}
-    }
-  </style>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" stroke-linejoin="round" stroke-linecap="round">
   <defs>
-    <linearGradient id="lens" x1=".3" y1=".13" x2=".65" y2="1">
-      <stop stop-color="#071449"/><stop offset=".54" stop-color="#1046cb"/><stop offset=".55" stop-color="#019dff"/><stop offset="1" stop-color="#4bffff"/>
-    </linearGradient>
+    <radialGradient id="cap" cx=".47" cy=".95" r=".92">
+      <stop stop-color="#7670eb"/><stop offset=".55" stop-color="#0dc7eb"/><stop offset="1" stop-color="#baffff"/>
+    </radialGradient>
+    <linearGradient id="tail" x2=".2" y2="1"><stop stop-color="#8deaff"/><stop offset=".7" stop-color="#cea0ff"/><stop offset="1" stop-color="#ffbde8"/></linearGradient>
+    <path id="shape" d="M12 53q0-42 48-45 42 2 47 45 1 12-16 15-7 12 3 21 2 11-9 10-16-10-10-28l-4 1q-4 7 3 15 6 19-12 24-10-2-5-10 9-7-4-21l-3-8q-8 7-2 15 4 8-3 15-17 12-17 0 9-8 4-16-3-4-1-16-9 5-10 15-14 9-13-5 2-9 10-15-6-4-6-12Z"/>
   </defs>
-  <path d="M119 117q8-11 21-18V88q-10-4-6-16 4-17 24-12 1-13 16-14 17-4 26 10l5 2 27-6-15 17 9 3-12 11q1 17-8 28l23-2-15 14 7 9-23-1-15 15-7 8-28-14-7-13Z" fill="#fff" stroke="#fff" stroke-width="12"/>
-  <g stroke="#061a5a" stroke-width="3.6">
-    <path fill="#ff5330" d="m182 112 47-3-15 14 7 9-25-2-20 21-28-11-6-17Z"/>
-    <path fill="#ffb117" stroke="none" d="m190 117 33-6-14 7-15 5Zm-38 17 31-6-9 10-12 2Z"/>
-    <!-- Pilot's crest, chin, beak and bright eye -->
-    <path d="M145 111q11 25 50-1 0 13-13 18l-15 13-20-8-6-11Z" fill="#ff3e2c"/>
-    <path d="M140 101q-2-23 17-34 10-10 25-10l-8-9q17 0 27 9 15 0 31-5-5 12-18 16l12 3q-2 7-12 10 8 21-7 33l7 1q-10 10-25 10-25 14-41-1Z" fill="#fffef6"/>
-    <path d="M149 105q6 28 38 14l-2-3q19 1 24-21l-1-18 9-5-12-3 15-9-25 8 2 17-7 21-16 7 4 2q-13 5-29-10Z" fill="#9cdfff" stroke="none"/>
-    <path fill="#1c66dc" stroke="none" d="M187 118q11 0 22-19l-5 12 3 3-13 6Z"/>
-    <path d="M149 99q-13 0-30 18 9 1 27 10 9-3 13-12l-3-10Z" fill="#ffbb15"/>
-    <path d="m122 116 30-4-7 12Z" fill="#ed6813" stroke="none"/>
-    <path d="m124 116 30-5" stroke-width="2.4"/>
-    <path d="m131 110 13-8 1 3Z" stroke="none" fill="#fff7a1"/>
-    <path d="M155 89q9-8 20-3" fill="none" stroke-linecap="round" stroke-width="3.4"/>
-    <ellipse cx="168" cy="100" rx="8.3" ry="10.5" fill="#051747" stroke="none" transform="rotate(13 168 100)"/>
-    <path d="M163 104q5 4 11 0-5 9-11 0Z" fill="#2cb2ff" stroke="none"/>
-    <circle cx="166" cy="96" r="3.1" stroke="none" fill="#fff"/>
-    <circle cx="171" cy="100" r="1.3" stroke="none" fill="#fff"/>
-    <path d="m179 105 7-2m-3 6 6-2" stroke="#ff8971" stroke-width="2.4" stroke-linecap="round"/>
-    <!-- Flight goggles -->
-    <path d="m153 86 20-11 23-1q2 12 14 22l5-9-12-22-38-3Z" fill="#183a85"/>
-    <path d="m202 68 5 9M171 73l-10 6" stroke="#ffd45a"/>
-    <path d="M140 63q14-8 22-1 7 8-1 17-7 9-17 9-12-1-11-10 1-10 7-15Z" fill="#ff8509"/>
-    <path d="M141 68q9-8 15-4 8 5-3 14-14 11-15 1-1-6 3-11Z" fill="url(#lens)" stroke-width="2"/>
-    <path d="M158 61q-1-10 9-14 20-7 32 5 13 13 1 24-8 6-29 3-10-3-13-18Z" fill="#ff7c00"/>
-    <path d="M160 58q4-15 28-10l10 6q-18-8-27 0Z" fill="#ffdf43" stroke="none"/>
-    <path d="M165 60q3-10 18-8 13 0 16 11 3 12-13 12-18 2-21-15Z" fill="url(#lens)" stroke-width="2.3"/>
-    <path fill="#92faff" stroke="none" d="m170 57 5-2 8 17-5-1Zm7-2 3-1 7 18h-2Zm-38 18 4-5 4 13-4 1Z"/>
-    <path d="M168 59q12-8 23-3m-52 18 8-7" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none"/>
+  <g transform="rotate(8 60 60)">
+    <use href="#shape" stroke="white" stroke-width="13"/>
+    <use href="#shape" fill="url(#tail)" stroke="#123875" stroke-width="4"/>
+    <path d="M12 53Q13 11 60 8q42 1 47 45 2 12-17 14-6 6-16 1-12 13-24 0-13 8-22-2-18 2-16-13Z" fill="url(#cap)" stroke="#123875" stroke-width="4"/>
+    <path d="M19 49Q24 19 56 13 32 21 26 45Zm28-16q1-9 14-20-5 10-6 18ZM69 14q18 8 18 31-7-19-18-31Z" fill="#ceffff"/>
+    <path d="M16 54q8 13 16 6 10 10 19 2 10 11 21 0 11 7 18-2 7 4 13-6" fill="none" stroke="#bffbff" stroke-width="4"/>
+    <g fill="#062653"><ellipse cx="43" cy="45" rx="5" ry="7"/><ellipse cx="76" cy="45" rx="5" ry="7"/></g>
+    <path d="M53 49q6 8 13 0" stroke="#113163" stroke-width="3.8" fill="none"/>
+    <path d="M30 53h6m47 0h6" stroke="#ffacdb" stroke-width="5"/>
+    <path d="M36 22q1 9 9 10-8 1-9 9-1-8-9-9 8-1 9-10Z" fill="#fff"/>
+    <circle cx="42" cy="43" r="2" fill="white"/><circle cx="75" cy="43" r="2" fill="white"/>
   </g>
-  <path class="glint" fill="#fff" d="m197 44 2 10 8 2-8 2-2 10-2-10-9-2 9-2Z"/>
 </svg>

@@ -1,42 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 34" fill="none" stroke-linejoin="round" stroke-linecap="round">
-  <title>Đường thư đi qua các vì sao</title>
-  <style>
-    @media (prefers-reduced-motion: no-preference) {
-      .mail {animation: send 1.5s cubic-bezier(.17,.75,.25,1)}
-      @keyframes send {from {transform:translate(-30px,5px);opacity:.4}}
-    }
-  </style>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 34" preserveAspectRatio="none" stroke-linejoin="round">
   <defs>
-    <linearGradient id="gold" x2=".66" y2="1">
-      <stop stop-color="#fffed3"/><stop offset="1" stop-color="#ffa95c"/>
-    </linearGradient>
-    <linearGradient id="blue" x2=".32" y2="1">
-      <stop stop-color="#74fff6"/><stop offset="1" stop-color="#5356cf"/>
-    </linearGradient>
-    <path id="star" fill="#ffe8a0" d="M0-8Q1-1 5 0 1 1 0 8-1 1-5 0-1-1 0-8Z"/>
-  </defs>
-  <path d="M-2 24C30 5 47 31 79 24S103 6 92 8C80 11 118 40 166 17S201 7 224 19S263 10 302 21" stroke="#d5afff" stroke-width="1.25" stroke-dasharray="2 4"/>
-  <path d="M0 17C28 6 72 35 78 17S60 10 73 21S108 29 131 21M162 16C189 1 240 26 218 29Q205 30 223 20T300 16" stroke="url(#gold)" stroke-width="1.25"/>
-  <g fill="url(#gold)">
-    <path d="M53 5A12 12 0 1 0 61 23 10 10 0 0 1 53 5Z" stroke="#fff4b4" stroke-width=".85"/>
-    <circle cx="114" cy="14" r="1.9"/><circle cx="188" cy="22" r="1.8"/>
-  </g>
-  <use href="#star" x="28" y="12"/><use href="#star" x="55" y="14"/><use href="#star" x="92" y="22"/>
-  <use href="#star" x="198" y="9"/><use href="#star" x="231" y="18"/><use href="#star" x="276" y="20"/>
-  <g class="mail">
-    <path d="M138 15 125 17M138 20 121 23M140 24 133 26" stroke="#76e4f8" stroke-width="1.5"/>
-    <g transform="translate(151 16) rotate(-16)">
-      <rect x="-13" y="-8" width="26" height="17" rx="2" fill="#fff4d7" stroke="#dd8b3d" stroke-width="1.35"/>
-      <path d="M-12 8 0-2 12 8M-12-7 0 3 12-7" stroke="#c0834a" stroke-width="1.3"/>
-      <circle cy="2" r="3.5" fill="#ba3448"/><circle cx="-1" cy="1" r="1.15" fill="#ffb090"/>
+    <radialGradient id="ruby"><stop stop-color="#ffdd64"/><stop offset="1" stop-color="#f8353d"/></radialGradient>
+    <radialGradient id="amber"><stop stop-color="#fffac2"/><stop offset="1" stop-color="#ff9e23"/></radialGradient>
+    <g id="silk">
+      <path d="M0 0V22" stroke="#ee6336" stroke-width="2"/>
+      <ellipse cy="9" rx="7" ry="8.5" stroke="#ffca63"/>
+      <ellipse cy="9" rx="3.3" ry="8.5" fill="none" stroke="#fff6a1"/>
     </g>
-  </g>
-  <g stroke="#ffd277" stroke-width="1.35">
-    <path d="M243 26V16H264V26Z" fill="#c76534"/>
-    <path d="M245 15C243 2 265 2 262 15Z" fill="url(#blue)"/>
-    <path d="M249 14Q250 5 253 6Q258 6 258 15M253 6V3M241 16H266M240 26H267"/>
-    <path d="m260 11 8-6 2 3-9 5Z" fill="#ffde91"/>
-    <path d="M248 20v3M253 19v4M259 20v3" stroke="#fffaa6" stroke-width="2.5"/>
-  </g>
-  <path d="M37 5h.1M65 18h.1M104 17h.1M123 10h.1M168 26h.1M202 23h.1M240 7h.1M273 27h.1" stroke="#bcf5ff" stroke-width="2.1"/>
+    <g id="cord">
+      <path d="M-5 2Q67 35 150 3" stroke="#e9a65f" fill="none" stroke-width="1.7"/>
+      <use href="#silk" transform="translate(26 13) scale(.66)" fill="url(#ruby)"/>
+      <use href="#silk" transform="translate(58 18) scale(.64)" fill="url(#amber)"/>
+      <use href="#silk" transform="translate(90 17) scale(.7)" fill="url(#ruby)"/>
+      <use href="#silk" transform="translate(121 12) scale(.79)" fill="url(#amber)"/>
+      <path d="M41 12 43 17 48 19 43 21 41 26 39 21 34 19 39 17ZM105 7 107 11 111 13 107 15 105 19 103 15 99 13 103 11Z" fill="#fff5b2"/>
+    </g>
+  </defs>
+  <use href="#cord"/><use href="#cord" transform="translate(300 0) scale(-1 1)"/>
+  <use href="#silk" transform="translate(150 3) scale(1.33)" fill="url(#ruby)"/>
 </svg>

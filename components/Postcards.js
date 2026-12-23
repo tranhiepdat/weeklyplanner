@@ -6,10 +6,13 @@ import { scene } from "../lib/skin";
 const cards = {
   cozy: ["Quầy thư đầu hẻm", "Mực ôm lá thư đầu ngày bên ly cà phê phin dưới giàn hoa giấy."],
   cutie: ["Tiệm bánh Mây Hồng", "Thỏ Bông bắt kem lên chiếc bánh hình phong thư có dấu sáp bằng dâu tây."],
-  dark: ["Chuyến thư ven biển", "Én đeo kính cam, mang túi thư lướt qua đoàn tàu bên bờ biển."],
-  cosmic: ["Bưu điện trên lưng cá voi", "Cá voi chở một tòa tháp sáng đèn qua dải sao."],
-  koi: ["Thuyền thư qua hồ", "Cá chép dẫn chiếc thuyền giấy chở thư qua cầu cong."],
-  lunar: ["Bưu cục nửa đêm", "Mèo trực đêm bên hòm thư đỏ dưới trăng và đèn phố."],
+  dark: ["Vườn thủy tinh", "Sứa trong veo lướt giữa rạn san hô dưới những vệt nắng xuyên mặt nước."],
+  cosmic: [
+    "Đêm hội bên sông Hoài",
+    "Đèn lồng soi bóng xuống sông, thuyền nhỏ lướt qua những mái nhà phố Hội.",
+  ],
+  koi: ["Qua đèo tuyết", "Đoàn tàu đỏ băng qua cầu cạn giữa những đỉnh núi tuyết của dãy Alps."],
+  lunar: ["Mặt đĩa lúc nửa đêm", "Đĩa than xoay dưới kim đọc bên đồng hồ đo âm lượng trong phòng thu."],
   light: ["Thư bình an", "Bồ câu trắng mang cành ô liu và phong thư trước ô kính hoa hồng."],
   nature: ["Hòm thư dưới tán cây", "Chim cổ đỏ mang thư về bưu cục nhỏ trong thân cây."],
 };

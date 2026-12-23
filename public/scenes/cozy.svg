@@ -11,6 +11,12 @@
       :root:target .steam {animation:steam 3.6s ease-in-out infinite}
       :root:target .steam + .steam {animation-delay:-1.7s}
       :root:target .lamps {animation:light 5.4s ease-in-out infinite}
+      :root:target .sunbeams {animation:wake 9s ease-in-out infinite alternate}
+      :root:target .petal {animation:petal 8s ease-in-out infinite;transform-origin:294px 35px}
+      :root:target .scout {animation:peek 8s ease-in-out infinite}
+      @keyframes wake {from {transform:translateX(-10px) skew(-5deg);opacity:.48}to {transform:translateX(9px) skew(6deg);opacity:.98}}
+      @keyframes petal {0%,20%{opacity:0;transform:translate(0,0)}28%{opacity:1}50%{transform:translate(10px,42px) rotate(75deg)}72%{transform:translate(-3px,76px) rotate(140deg);opacity:.92}95%,100%{opacity:0;transform:translate(8px,135px) rotate(240deg)}}
+      @keyframes peek {0%,30%,93%,100%{transform:none}38%,62%{transform:translateY(-10px)}46%{transform:translateY(-8px)}}
       @keyframes blink {0%,23%,27%,79%,83%,100%{transform:scaleY(1)}25%,81%{transform:scaleY(.06)}}
       @keyframes brew {0%,52%{opacity:0;transform:translateY(-3px)}60%,80%{opacity:1;transform:translateY(0)}96%,100%{opacity:0;transform:translateY(11px)}}
       @keyframes stamp {0%,34%,81%,100%{transform:none}50%,63%{transform:translateY(-5px) rotate(2deg)}}
@@ -21,6 +27,16 @@
     }
   </style>
   <defs>
+    <radialGradient id="bokeh"><stop stop-color="#fffdf0"/><stop offset=".35" stop-color="#ffdf77" stop-opacity=".82"/><stop offset="1" stop-color="#ffcb64" stop-opacity="0"/></radialGradient>
+    <linearGradient id="ray" x2=".38" y2="1"><stop stop-color="#fff4a8" stop-opacity=".64"/><stop offset="1" stop-color="#fff09c" stop-opacity="0"/></linearGradient>
+    <linearGradient id="silk" x2=".3" y2="1"><stop stop-color="#6bb69a"/><stop offset=".52" stop-color="#328576"/><stop offset="1" stop-color="#154544"/></linearGradient>
+    <linearGradient id="parchment" x2=".12" y2="1"><stop stop-color="#fffcdc"/><stop offset="1" stop-color="#ffd487"/></linearGradient>
+    <linearGradient id="enamel" x2=".56" y2="1"><stop stop-color="#ff9d6b"/><stop offset=".48" stop-color="#ff5b34"/><stop offset="1" stop-color="#ad251c"/></linearGradient>
+    <radialGradient id="honey" cx=".38" cy=".38" r=".69"><stop stop-color="#fffad6"/><stop offset=".72" stop-color="#ffe5a5"/><stop offset="1" stop-color="#e9853a"/></radialGradient>
+    <g id="seed">
+      <path d="M-2-1Q-1-11 8-7Q10 4 0 2Q15 2 9 8Q6 12 0 6L-1 9Q-11 10-8 1Q-11-10-2-6Z" fill="#fff2b4" stroke="#b65431" stroke-width=".9"/>
+      <circle r="2.8" fill="#fa8255"/>
+    </g>
     <linearGradient id="sun" x2="0" y2="1"><stop stop-color="#89d3ca"/><stop offset=".7" stop-color="#ffeda3"/></linearGradient>
     <linearGradient id="cat" x2=".3" y2="1"><stop stop-color="#523436"/><stop offset="1" stop-color="#291f2b"/></linearGradient>
     <linearGradient id="glass" x2="0" y2="1"><stop stop-color="#572829"/><stop offset=".54" stop-color="#c46735"/><stop offset=".8" stop-color="#ffb865"/><stop offset="1" stop-color="#ffe3ad"/></linearGradient>
@@ -46,7 +62,7 @@
       <path d="M-7 15v-6m11 5v-5" stroke="#1f1921" stroke-width="2"/>
     </g>
     <g id="eye">
-      <ellipse rx="13.4" ry="16.3" fill="#ffe6a6"/>
+      <ellipse rx="13.4" ry="16.3" fill="url(#honey)"/>
       <ellipse cx="-1.7" cy=".2" rx="8.2" ry="12.1" fill="#291d29"/>
       <circle cx="-5" cy="-6" r="3.9" fill="#fffdf3"/><circle cx="1" cy="6" r="1.7" fill="white"/>
     </g>
@@ -75,6 +91,10 @@
   <path d="M312 67h48m-48 25h48m-48 25h48m-48 25h48" stroke="#377261" stroke-width="18"/>
   <path d="M0 193v-61q12-13 28 1 26-13 38 13 23-11 28 7 30-26 48 6l13-25 56 8v46" fill="#83a646"/>
   <path d="M0 155q30-24 58 6 5-16 40-3l47 9-13 27H0" fill="#487445"/>
+  <g class="sunbeams" fill="url(#ray)">
+    <path d="M43 20h42l70 175H64ZM108 20h17l51 168h-16ZM3 22h19l54 173H37Z"/>
+  </g>
+  <g class="lamps"><circle cx="87" cy="54" r="21" fill="url(#bokeh)"/><circle cx="107" cy="54" r="18" fill="url(#bokeh)"/><circle cx="129" cy="51" r="20" fill="url(#bokeh)"/></g>
   <g transform="translate(19)"><use href="#awning"/><use href="#awning" x="80"/><use href="#awning" x="160"/><use href="#awning" x="240"/><use href="#awning" x="320"/></g>
   <g class="leaf">
     <path d="M315-5q-16 56 41 77m-35-58q-28 1-37 33" stroke="#4d6834" stroke-width="4"/>
@@ -89,8 +109,14 @@
   <!-- A vermilion mailbox behind the counter. -->
   <g stroke="#8c3827" stroke-width="3">
     <path d="M275 193V117q0-20 21-20h20q22 0 22 20v77" fill="#d0442d"/>
-    <path d="M267 190v-74q0-19 24-19t24 19v71" fill="#ff6039"/>
+    <path d="M267 190v-74q0-19 24-19t24 19v71" fill="url(#enamel)"/>
     <path d="M269 120h44m-36 9h27v7h-27Z" fill="#542d27"/>
+    <g class="scout" stroke="#542d27" stroke-width="1.4">
+      <path d="M279 134h24v-14h-24Z" fill="#fffbde"/><path d="m279 120 12 8 12-8" stroke="#c99463"/>
+      <circle cx="291" cy="128" r="3" fill="#bf321e" stroke="none"/>
+    </g>
+    <path d="M275 134h31v4h-31Z" fill="#622d27" stroke="none"/>
+    <path d="M277 111Q282 99 298 103Q284 103 281 112Z" fill="#ffd2a3" stroke="none"/>
     <path d="M281 149h18v12h-18Zm0 0 9 7 9-7" fill="#ffecb4" stroke-width="1.6"/>
   </g>
   <!-- Mực, the clerk. -->
@@ -102,19 +128,23 @@
   <path d="M150 84q-5-12-3-26 16 7 22 20m76 3q5-13 17-21 2 11-3 29" fill="#e9806c"/>
   <path d="M152 76q5-7 12-3m90 6q3-7 6-7" stroke="#ffbf94" stroke-width="3"/>
   <path d="M165 83q-15 10-18 22m108-15q6 6 9 17" stroke="#715057" stroke-width="4"/>
+  <path d="M148 137Q161 155 196 154Q233 160 263 135Q244 163 198 161Q156 158 148 137" fill="#1e141e"/>
+  <path d="M150 94Q135 122 150 139Q129 119 150 94M264 96Q281 123 264 143Q274 118 264 96" fill="#efa06a" opacity=".72"/>
   <g class="blink"><use href="#eye" x="178" y="116"/><use href="#eye" x="229" y="116"/></g>
   <path d="M199 126q5-4 10 0-4 8-10 0" fill="#fc9c8a"/>
   <path d="M204 131q-5 9-11 3m11-3q4 9 11 2" stroke="#fff0bd" stroke-width="2.6"/>
   <path d="m149 119-19-4m19 12-21 5m127-13 21-7m-20 15 26 3" stroke="#ffefc3" stroke-width="2.7"/>
   <path d="m159 134 7 2m76 0 7-3" stroke="#e98173" stroke-width="5"/>
   <g transform="rotate(-8 206 68)" stroke="#282932" stroke-width="3.5">
-    <path d="M161 69q-19-9-5-22 10-11 47-12 40 1 43 16 2 10-11 17" fill="#318576"/>
+    <path d="M161 69q-19-9-5-22 10-11 47-12 40 1 43 16 2 10-11 17" fill="url(#silk)"/>
     <path d="M167 54q29-21 61-9m-29-8q-9 6-9 18" stroke="#72b58c" stroke-width="3"/>
     <path d="M164 66q26-14 74-6l-3 14q-38-2-65 7Z" fill="#1e625d"/>
     <path d="M165 79q28-14 73-6-7 17-55 16-20 0-18-10Z" fill="#30423e"/>
     <path d="M173 82q24 6 54-2" stroke="#bb9856" stroke-width="2"/>
     <path fill="#ffd474" d="M193 50h21v16h-21z" stroke-width="2.5"/>
     <path d="m194 52 10 8 9-8" stroke-width="2"/>
+    <path d="M218 44Q240 49 236 57Q233 49 218 44" stroke="none" fill="#b7edb8"/>
+    <path d="M162 65Q187 54 235 59" stroke="#d1c485" stroke-width="1" stroke-dasharray="2 3"/>
     <circle cx="171" cy="69" r="3.2" fill="#f9cd59" stroke="none"/>
   </g>
   </g>
@@ -128,12 +158,13 @@
   <path d="M118 221l-16 19m31-19-16 19m149-19 15 19m-27-19 12 19" stroke="#df6d46" stroke-width="6"/>
   <g class="note">
     <g transform="rotate(-7 205 181)" stroke="#74351f" stroke-width="3">
-      <rect x="162" y="151" width="88" height="53" rx="5" fill="#fff0b5"/>
+      <rect x="162" y="151" width="88" height="53" rx="5" fill="url(#parchment)"/>
       <path d="m167 200 37-31 42 32" stroke="#dd9a54" stroke-width="2"/>
       <path d="m164 154 38 27q4 2 9-1l37-26" fill="#fffef0" stroke="#c78048" stroke-width="2.5"/>
       <circle r="10.6" cx="206" cy="180" fill="#c53528" stroke="#952822" stroke-width="2"/>
       <path d="M199 178c1-6 6-4 7-2 6-6 11 2 0 10q-7-5-7-8" fill="#ff9b5f" stroke="none"/>
     </g>
+    <path d="M181 201l9-2m-7-3 14-2" stroke="#cc8150" stroke-width="1.2"/>
     <use href="#paw" x="161" y="184"/><use href="#paw" x="252" y="175"/>
   </g>
   <g stroke="#6d3727" stroke-width="2.5">
@@ -162,5 +193,9 @@
   <use href="#flower" transform="translate(317 221) rotate(14)"/>
   <use href="#leaves" transform="translate(55 193) rotate(10) scale(1.42)"/>
   <use href="#flower" transform="translate(57 184) scale(1.4)"/>
+  <use href="#seed" transform="translate(42 202) rotate(16) scale(.76)"/>
+  <use href="#seed" transform="translate(68 175) rotate(-16) scale(.65)"/>
+  <use href="#seed" transform="translate(316 53) scale(.8)"/>
+  <g class="petal"><path d="M291 38Q282 23 300 32Q299 42 291 38" fill="#ff8562"/><path d="M291 38l5-4" stroke="#d43d33" stroke-width="1.3"/></g>
   <path d="M133 80v14m-6-7h12m144-32v17m-8-9h16" stroke="#fff9b7" stroke-width="3"/>
 </svg>

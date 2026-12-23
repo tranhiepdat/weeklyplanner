@@ -74,10 +74,10 @@ test("eight original themes load on a narrow phone and keep the list in the firs
   const { errors } = await setup(page);
   for (const label of [
     "Cutie",
-    "Electric Blue",
-    "Lunar Arcade",
-    "Star Cosmic",
-    "Koi Pond",
+    "Ocean Glass",
+    "Vinyl Club",
+    "Hội An",
+    "Alpine Express",
     "Nature",
     "Sacred",
     "Cozy",
@@ -98,7 +98,16 @@ test("eight original themes load on a narrow phone and keep the list in the firs
     await expect(row(page, "1").locator(".task-orbit")).toHaveCount(1);
     await expect(row(page, "2").locator(".task-orbit")).toHaveCount(1);
     await expect(page.locator(".completed .task-orbit")).toHaveCount(0);
-    if (["Electric Blue", "Lunar Arcade", "Star Cosmic"].includes(label)) {
+    await expect(row(page, "2").locator(".thread .stroke")).toHaveCSS("animation-name", "paint-stroke");
+    if (skin === "cosmic") {
+      const courier = (id) =>
+        row(page, id)
+          .locator(".task-orbit")
+          .evaluate((edge) => getComputedStyle(edge, "::after").backgroundImage);
+      await expect.poll(() => courier("1")).toContain("/orbits/star.svg");
+      await expect.poll(() => courier("2")).toContain("/orbits/cosmic.svg");
+    }
+    if (["Ocean Glass", "Vinyl Club", "Hội An"].includes(label)) {
       const frame = await page
         .locator(".banner")
         .evaluate((el) => [
@@ -106,7 +115,7 @@ test("eight original themes load on a narrow phone and keep the list in the firs
           getComputedStyle(el.querySelector(".quote")).color,
         ]);
       // Text stays on a solid color, separate from the vector illustration.
-      expect(frame[0]).toMatch(/rgb\((16, 63, 181|22, 21, 44|30, 25, 62)\)/);
+      expect(frame[0]).toMatch(/rgb\((6, 53, 84|51, 28, 51|19, 36, 62)\)/);
       expect(frame[1]).toBe("rgb(255, 255, 255)");
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);

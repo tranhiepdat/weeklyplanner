@@ -234,13 +234,13 @@ test("eight original timbres and chord voicings carry through hover, tap and com
   const { tune, play, contexts, primeSound } = await fixture(t);
   primeSound();
   const chords = new Set();
-  const timbres = { air: new Set(), pluck: new Set(), tone: new Set() };
+  const timbres = { hover: new Set(), rebound: new Set(), tone: new Set() };
   for (const skin of skins) {
     tune(skin, 0.55);
     // Compare real PCM samples, not just buffer identity.
     const signature = (v) => v.buffer.getChannelData(0).slice(40, 80).join();
-    timbres.air.add(signature(play("hover")[0]));
-    timbres.pluck.add(signature(play("tap")[1]));
+    timbres.hover.add(signature(play("hover")[0]));
+    timbres.rebound.add(signature(play("tap")[1]));
     const voices = play("done");
     const ctx = contexts[0];
     assert.equal(voices.length, 6);
@@ -258,7 +258,7 @@ test("eight original timbres and chord voicings carry through hover, tap and com
   assert.equal(contexts.length, 1);
 });
 
-test("repeated gestures vary their notes without allocating new samples", async (t) => {
+test("repeated gestures vary key size without allocating new samples", async (t) => {
   const { play, primeSound } = await fixture(t);
   primeSound();
   for (const gesture of ["hover", "tap"]) {
@@ -407,4 +407,59 @@ test("audio failures and browsers without Web Audio do not block actions", async
   delete globalThis.window;
   assert.doesNotThrow(() => sound());
   assert.equal(soundCount(), 3);
+});
+
+test("every switch lands once then rebounds sooner, lighter and higher than the full downstroke", async (t) => {
+  const { play, primeSound, tune } = await fixture(t);
+  primeSound();
+  const timing = new Set();
+  for (const skin of skins) {
+    tune(skin, 1);
+    const [down, up, ...extra] = play("tap");
+    const ms = Math.round((up.startTime - down.startTime) * 1000);
+    timing.add(ms);
+    assert.equal(extra.length, 0, "taps have no backing chord");
+    assert.ok(ms >= 30 && ms <= 55, skin);
+    assert.ok(up.output.gain.value < down.output.gain.value * 0.6);
+    assert.ok(finalRate(up) > finalRate(down));
+    assert.ok(up.buffer.duration < down.buffer.duration);
+    const [hint] = play("hover");
+    assert.ok(hint.output.gain.value < down.output.gain.value * 0.16);
+    assert.ok(hint.buffer.duration < down.buffer.duration);
+    const reward = play("done");
+    assert.equal(reward[0].buffer, down.buffer);
+    assert.equal(reward[1].buffer, up.buffer);
+    assert.ok(reward.slice(2).every((v) => v.output.gain.value < down.output.gain.value * 0.6));
+  }
+  assert.equal(timing.size, skins.length);
+});
+
+test("all cues stay smooth even at their fastest pitch, including hover and the return stroke", async (t) => {
+  const { tune, play, primeSound } = await fixture(t);
+  primeSound();
+  const fastest = new Map();
+  for (const skin of skins) {
+    tune(skin, 1);
+    for (const action of actions) {
+      for (const voice of play(action)) {
+        const rate = voice.playbackRate;
+        const peak = Math.max(rate.value, ...rate.events.map(([, value]) => value));
+        fastest.set(voice.buffer, Math.max(fastest.get(voice.buffer) || 0, peak));
+      }
+    }
+  }
+  // A third difference weights rapid changes roughly as frequency cubed.
+  // Compared with the total energy this catches a noisy layer even if it
+  // hides under a much louder, smooth bass resonance.
+  for (const [buffer, rate] of fastest) {
+    const x = buffer.getChannelData(0);
+    let energy = 0;
+    let roughness = 0;
+    for (let i = 3; i < x.length; i++) {
+      energy += x[i] ** 2;
+      roughness += (x[i] - 3 * x[i - 1] + 3 * x[i - 2] - x[i - 3]) ** 2;
+    }
+    const limit = 2 * Math.sin((Math.PI * 970) / (buffer.sampleRate * rate));
+    assert.ok(roughness / energy < limit ** 6);
+  }
 });

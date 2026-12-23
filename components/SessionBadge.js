@@ -1,4 +1,16 @@
-import { Sunrise, Sun, MoonStar, Award, Trophy, Sunset, Coffee, Eclipse, Orbit, Medal } from "lucide-react";
+import {
+  Sunrise,
+  Sun,
+  MoonStar,
+  Award,
+  Trophy,
+  Sunset,
+  Coffee,
+  Waves,
+  Disc3,
+  Medal,
+  Mountain,
+} from "lucide-react";
 import { useSkin, illustrated } from "../lib/skin";
 
 // Small inline illustrations allow the steam, rays and glints to move independently.
@@ -74,21 +86,23 @@ const badges = [
   </g>,
 ];
 const lineArt = [Sunrise, Sun, MoonStar, Award];
-const arcade = [Sunrise, Sunset, Eclipse, Trophy];
-const astral = [Sun, Orbit, MoonStar, Medal];
+const studio = [Sunrise, Disc3, MoonStar, Trophy];
+const reef = [Sunrise, Waves, MoonStar, Medal];
+const rail = [Sunrise, Mountain, Sunset, Medal];
+const river = [Sun, Coffee, MoonStar, Medal];
 const garden = [Sunrise, Coffee, MoonStar, Award];
 export function SessionBadge({ slot }) {
   const theme = useSkin();
   if (illustrated(theme)) {
-    const tech = theme === "lunar" || theme === "dark";
-    const Icon = (tech ? arcade : theme === "cosmic" ? astral : theme === "nature" ? garden : lineArt)[slot];
+    const icons = { dark: reef, lunar: studio, cosmic: river, nature: garden, koi: rail };
+    const Icon = (icons[theme] || lineArt)[slot];
     return (
       <Icon
         className="session-badge line-badge"
         aria-hidden="true"
         data-slot={slot}
         size={36}
-        strokeWidth={tech ? 2.3 : 1.35}
+        strokeWidth={theme === "koi" ? 2.2 : 1.7}
       />
     );
   }
