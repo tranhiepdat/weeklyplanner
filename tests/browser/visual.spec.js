@@ -133,6 +133,63 @@ test("ten original themes load on a narrow phone and keep the list in the first 
   expect(errors).toEqual([]);
 });
 
+test("six new themes keep flat tasks and moving priority icons on phones and desktop", async ({ page }) => {
+  test.setTimeout(120000);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.setViewportSize({ width: 360, height: 780 });
+  const tasks = initial();
+  // Keep the priority icon inside the viewport where its animation is enabled.
+  tasks[1].planTier = "must";
+  tasks[2].planTier = null;
+  const { errors } = await setup(page, tasks);
+  const priority = row(page, "1");
+  for (const [skin, label] of [
+    ["radish", "Apple Picnic"],
+    ["apple", "Apple Web"],
+    ["meadow", "Meadow"],
+    ["ribbon", "Ribbon"],
+    ["radar", "Orbit FM"],
+    ["flight", "Skyline"],
+  ]) {
+    await name(page, "Đổi giao diện").click();
+    await name(page, label).click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page.locator("html[data-collection]")).toHaveAttribute("data-skin", skin);
+    await expect(page.locator(".scenery img")).toHaveAttribute("src", `/scenes/${skin}.svg?motion=1#live`);
+    await page.locator(".scenery img").evaluate((img) => img.decode());
+    for (const width of [360, 1230]) {
+      await test.step(`${label} at ${width}px`, async () => {
+        await page.setViewportSize({ width, height: 780 });
+        await expect(page.locator(".board-wide")).toHaveCount(width === 1230 ? 1 : 0);
+        await page.evaluate(() => document.fonts.ready);
+        await expect(active(page).first()).toBeInViewport();
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+        await expect(priority.locator(".urgent")).toBeVisible();
+        await expect(priority.locator(".important")).toBeVisible();
+        await expect(priority.locator(".thread")).toHaveCount(skin === "radar" ? 1 : 0);
+        const framed = await page.locator(".agenda .task").evaluateAll((cards) =>
+          cards
+            .filter((card) => {
+              const style = getComputedStyle(card);
+              return style.borderWidth !== "0px" || style.boxShadow !== "none" || style.outlineStyle !== "none";
+            })
+            .map((card) => card.dataset.row),
+        );
+        expect(framed).toEqual([]);
+        await expect
+          .poll(() =>
+            priority.locator(".task-orbit").evaluate((icon) => {
+              const style = getComputedStyle(icon, "::after");
+              return [style.animationName, style.backgroundImage];
+            }),
+          )
+          .toEqual(["deliver", expect.stringContaining(`/orbits/${skin}.svg`)]);
+      });
+    }
+  }
+  expect(errors).toEqual([]);
+});
+
 test("daily, monthly and yearly charts count only done tasks and highlight stronger days", async ({
   page,
 }) => {

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 48" stroke-linejoin="round" stroke-linecap="round">
+  <title>Cá heo đuổi sao</title>
+  <path fill="#bee9fc" d="M2 37Q15 28 31 36Q41 42 56 36Q66 33 78 40Q70 45 55 42Q45 46 35 43Q19 39 2 37"/>
+  <path d="M62 33C58 24 54 21 48 20Q41 26 31 23Q25 23 23 26Q16 27 20 21Q22 18 23 17Q26 7 41 8Q43 3 50 3L48 10Q63 15 65 32Q71 29 76 34Q71 37 65 36Q61 41 55 39Q55 34 62 33Z" fill="#75dfdd" stroke="#33779b" stroke-width="1.9"/>
+  <path d="M22 23Q29 17 42 18Q50 18 55 22Q48 20 43 23Q39 24 29 22Q26 22 22 24" fill="#ebffff"/>
+  <path d="M41 18Q43 26 51 26L47 20" fill="#6cd6dc" stroke="#33779b" stroke-width="1.7"/>
+  <circle cx="31" cy="16" r="1.8" fill="#24466b"/>
+  <path d="M34 12Q38 10 41 11" stroke="#efffff" stroke-width="2" fill="none"/>
+  <path d="M15 24Q17 23 18 29L24 30Q26 32 20 35L21 41Q20 43 15 39L9 41Q7 40 10 34L6 30Q4 27 12 29Z" fill="#ffe484" stroke="#d99448" stroke-width="1.7"/>
+  <path d="M15 29L13 31L11 31" stroke="white" stroke-width="1.5" fill="none"/>
+  <g fill="#a1e8ff" stroke="#5898c4"><circle cx="11" cy="18" r="2.5"/><circle cx="16" cy="11" r="1.8"/><circle cx="70" cy="19" r="2.1"/></g>
+</svg>

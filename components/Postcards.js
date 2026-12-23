@@ -1,13 +1,22 @@
 import { useEffect, useState } from "react";
 import { Check, ChevronLeft, ChevronRight } from "lucide-react";
-import { themes } from "./Header";
-import { scene } from "../lib/skin";
+import { classics, themes } from "./Header";
+import { collection, inCollection, scene } from "../lib/skin";
 
 const cards = {
+  radish: ["Giỏ táo đầu mùa", "Mèo đen nháy mắt sau miếng táo, bên những ngôi sao vàng."],
+  apple: ["Cửa sổ vườn táo", "Quả táo đỏ nhấp nhô trên nền ca-rô xanh nhạt."],
+  meadow: ["Một ngày ngoài đồng", "Nhóm bạn nhỏ nghỉ dưới tán sồi bên bờ suối."],
+  ribbon: ["Nơ và cúc trắng", "Mèo trắng cầm đũa phép hình tim trên dải ruy băng hồng."],
+  radar: ["Bắt sóng vườn sao", "Đĩa bay mỉm cười chiếu sáng những bông tulip hồng trên quỹ đạo xanh chanh."],
+  flight: ["Chuyến bay mùa hạ", "Cô bạn tóc bạc bên cánh máy bay trên nền trời xanh."],
   cozy: ["Mực và miếng táo", "Mèo Mực ló đầu bên miếng táo đỏ, giơ chân chào và chớp đôi mắt tròn."],
   cutie: ["Lá thư nơ hồng", "Mèo Mơ vẫy đũa phép trái tim bên phong thư thắt nơ hồng."],
   azure: ["Bưu tá giữa tầng mây", "Cô bạn tóc bạc trong bộ đồng phục thủy thủ đón gió dưới bầu trời xanh."],
-  signal: ["Bắt sóng ngoài quỹ đạo", "Thỏ DJ đeo tai nghe chỉnh nhạc giữa những vòng quỹ đạo và hoa tulip neon."],
+  signal: [
+    "Bắt sóng ngoài quỹ đạo",
+    "Thỏ DJ đeo tai nghe chỉnh nhạc giữa những vòng quỹ đạo và hoa tulip neon.",
+  ],
   dark: ["Vườn thủy tinh", "Sứa trong veo lướt giữa rạn san hô dưới những vệt nắng xuyên mặt nước."],
   cosmic: [
     "Đêm hội bên sông Hoài",
@@ -18,10 +27,11 @@ const cards = {
   light: ["Thư bình an", "Bồ câu trắng mang cành ô liu và phong thư trước ô kính hoa hồng."],
   nature: ["Dưới tán sồi", "Mèo đội mũ rơm và thỏ quàng khăn ngắm bướm dưới tán sồi bên bờ suối."],
 };
-const keys = Object.keys(themes);
+const books = [Object.keys(classics), Object.keys(collection)];
 const number = (n) => String(n).padStart(2, "0");
 
 export default function Postcards({ theme, change, live }) {
+  const keys = books[Number(inCollection(theme))];
   const [index, setIndex] = useState(() => keys.indexOf(theme));
   const key = keys[index];
   const [title, description] = cards[key];

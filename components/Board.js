@@ -26,6 +26,7 @@ import {
 } from "../lib/catalog";
 import { taskBaseScore } from "../lib/analytics";
 import { useFinishing } from "../lib/useFinishing";
+import { inCollection, useSkin } from "../lib/skin";
 import { sound } from "../lib/sound";
 import { Charm, FinishSeal } from "./Charms";
 import { PinSticker } from "./PinSticker";
@@ -83,6 +84,9 @@ export function Board({
   planning = false,
   undated = empty,
 }) {
+  const skin = useSkin();
+  // The illustrated paper themes use a moving icon without a traced contour.
+  const traceEdge = !inCollection(skin) || skin === "radar";
   const root = useRef(null);
   const [wide, setWide] = useState(
     () => !planning && typeof window !== "undefined" && matchMedia(desktopQuery).matches,
@@ -434,11 +438,13 @@ export function Board({
         {leaving && <FinishSeal />}
         {!planning && !task.done && !leaving && (pinned || urgent || important) && (
           <span ref={observeOrbit} className="task-orbit" aria-hidden="true">
-            <svg className="thread" width="100%" height="100%" fill="none" focusable="false">
-              <rect className="wash" width="100%" height="100%" rx="12" pathLength="100" />
-              <rect className="stroke" width="100%" height="100%" rx="12" pathLength="100" />
-              <rect className="nib" width="100%" height="100%" rx="12" pathLength="100" />
-            </svg>
+            {traceEdge && (
+              <svg className="thread" width="100%" height="100%" fill="none" focusable="false">
+                <rect className="wash" width="100%" height="100%" rx="12" pathLength="100" />
+                <rect className="stroke" width="100%" height="100%" rx="12" pathLength="100" />
+                <rect className="nib" width="100%" height="100%" rx="12" pathLength="100" />
+              </svg>
+            )}
           </span>
         )}
         {(urgent || important) && <span className="priority-stripes" aria-hidden="true" />}

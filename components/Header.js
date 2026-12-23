@@ -1,6 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   CalendarDays,
+  FolderOpen,
+  Heart,
+  Mail,
+  Home,
+  CloudSun,
+  Headphones,
   Expand,
   ChevronLeft,
   ChevronRight,
@@ -16,13 +22,13 @@ import {
   RefreshCw,
   BookHeart,
 } from "lucide-react";
-import { scene } from "../lib/skin";
+import { collection, scene } from "../lib/skin";
 import { sound, tune } from "../lib/sound";
 import { VERSES } from "../lib/verses";
 import { advance, dayIndex, dayNames } from "../lib/catalog";
 import { requestJson } from "../lib/planner-store";
 
-export const themes = {
+export const classics = {
   cozy: "Cozy",
   cutie: "Cutie",
   azure: "Azure",
@@ -34,6 +40,7 @@ export const themes = {
   light: "Sacred",
   nature: "Nature",
 };
+export const themes = { ...collection, ...classics };
 const volumes = [1, 0.55, 0.25, 0];
 export function stored(key, def) {
   try {
@@ -136,35 +143,43 @@ export function ThemePicker({ theme, change, ambience }) {
           {muted ? "Bật loa ở đầu trang để nghe thử" : "Bấm loa để nghe thử âm hoàn thành"}
         </small>
       </div>
-      <div className="theme-list">
-        {Object.entries(themes).map(([key, title]) => (
-          <div key={key} className="theme-option" data-skin={key}>
-            <button
-              aria-pressed={key === theme}
-              onClick={() => change(key)}
-              className="theme-sample"
-              data-skin={key}
-              aria-label={title}
-            >
-              <img alt="" src={scene(key)} decoding="async" />
-              <span>
-                {title}
-                {key === theme && <Check size={16} />}
-              </span>
-            </button>
-            <button
-              type="button"
-              className="listen"
-              aria-label={"Nghe thử " + title}
-              title={"Nghe thử " + title}
-              disabled={muted}
-              onClick={() => sound("done", key)}
-            >
-              {muted ? <VolumeX size={17} /> : <Volume2 size={17} />}
-            </button>
+      {[
+        ["Bộ sưu tập mới", collection],
+        ["Giao diện trước đây", classics],
+      ].map(([heading, group]) => (
+        <section className="theme-group" key={heading}>
+          <h3>{heading}</h3>
+          <div className="theme-list">
+            {Object.entries(group).map(([key, title]) => (
+              <div key={key} className="theme-option" data-skin={key}>
+                <button
+                  aria-pressed={key === theme}
+                  onClick={() => change(key)}
+                  className="theme-sample"
+                  data-skin={key}
+                  aria-label={title}
+                >
+                  <img alt="" src={scene(key)} decoding="async" />
+                  <span>
+                    {title}
+                    {key === theme && <Check size={16} />}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  className="listen"
+                  aria-label={"Nghe thử " + title}
+                  title={"Nghe thử " + title}
+                  disabled={muted}
+                  onClick={() => sound("done", key)}
+                >
+                  {muted ? <VolumeX size={17} /> : <Volume2 size={17} />}
+                </button>
+              </div>
+            ))}
           </div>
-        ))}
-      </div>
+        </section>
+      ))}
     </div>
   );
 }
@@ -200,6 +215,12 @@ export function Header({ wide, tab, selectTab, theme, onTheme, chat, demo }) {
     tune(theme, next);
     sound("lift");
   }
+  const tabIcons = {
+    apple: [Heart, FolderOpen, Mail],
+    meadow: [Home, FolderOpen, CloudSun],
+    radar: [Headphones, ChartColumn, BookOpen],
+    flight: [Home, ChartColumn, BookOpen],
+  }[theme] || [CalendarDays, ChartColumn, BookOpen];
   const palette = (
     <button
       className={wide ? "soft-btn palette" : "dock-tool palette"}
@@ -238,9 +259,9 @@ export function Header({ wide, tab, selectTab, theme, onTheme, chat, demo }) {
         </button>
         <nav aria-label="Điều hướng">
           {Object.entries({
-            plan: ["Kế hoạch", CalendarDays],
-            stats: ["Thống kê", ChartColumn],
-            word: ["Lời Chúa", BookOpen],
+            plan: ["Kế hoạch", tabIcons[0]],
+            stats: ["Thống kê", tabIcons[1]],
+            word: ["Lời Chúa", tabIcons[2]],
           }).map(([key, [label, Icon]]) => (
             <button key={key} aria-current={key === tab ? "page" : undefined} onClick={() => selectTab(key)}>
               <Icon size={18} />

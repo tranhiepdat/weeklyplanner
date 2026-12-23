@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 48" stroke-linecap="round" stroke-linejoin="round">
+  <title>Táo mật và dây ngọc</title>
+  <path fill="none" stroke="#c96935" stroke-width="2" d="M4 41Q34 42 52 13"/>
+  <defs>
+    <g id="bead">
+      <circle r="3.5" fill="#ffe8bc" stroke="#b95934" stroke-width="1.3"/>
+      <circle cx="-.8" cy="-1" r="1.5" fill="#fff"/>
+    </g>
+  </defs>
+  <use href="#bead" x="5" y="41"/>
+  <use href="#bead" x="13" y="40.5"/>
+  <use href="#bead" x="21" y="39"/>
+  <use href="#bead" x="28.5" y="35.7"/>
+  <use href="#bead" x="35.5" y="31.6"/>
+  <use href="#bead" x="42" y="26"/>
+  <g transform="rotate(17 58 28)">
+    <path d="M58 17Q56 9 61 5" fill="none" stroke="#773b29" stroke-width="4.5"/>
+    <path d="M57 14Q48 16 43 8Q54 5 57 14" fill="#99ba50" stroke="#8c6133" stroke-width="1.65"/>
+    <path d="M58 15C77 6 82 33 68 41Q63 44 58 42C39 49 33 17 48 14Q53 13 58 15Z" fill="#e9543f" stroke="#a7402c" stroke-width="1.9"/>
+    <path d="M58 20C70 12 76 32 65 37Q62 38 58 37C43 42 41 12 58 20" fill="#fff0c7"/>
+    <path d="M54 27L53 29M62 27L63 29" stroke="#743a29" stroke-width="2.4"/>
+  </g>
+  <path d="M26 8Q26 16 34 17Q26 17 26 26Q25 18 18 17Q25 16 26 8Z" fill="#ffde6f" stroke="#e28c3c" stroke-width="1.2"/>
+</svg>

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <title>Cánh hoa mận</title>
+  <path fill="#7db475" d="M8 13Q12 1 23 1Q23 12 8 13Z"/>
+  <path fill="#ffd7d1" d="M5 6Q11 5 12 10Q17 4 20 9Q23 14 15 16Q21 21 15 23Q10 24 9 19Q3 23 1 19Q-2 15 6 14Q1 12 2 9Z"/>
+  <path fill="#ed968c" d="M4 10L9 12L10 9L11 12L17 10L13 14L15 18L10 16L5 19L7 15L4 14L8 13Z"/>
+  <circle cx="10.3" cy="14" r="3.1" fill="#ffd55d"/>
+</svg>

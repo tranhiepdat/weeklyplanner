@@ -4,7 +4,7 @@ import { useSkin } from "../lib/skin";
 const decals = {
   work: (
     <>
-      <path d="M12 15v-3q0-4 5-4h6q5 0 5 4v3" fill="none" strokeWidth="3.2" />
+      <path d="M12 15v-3q0-4 5-4h6q5 0 5 4v3" fill="none" stroke="currentColor" strokeWidth="3.2" />
       <rect x="3" y="13" width="33" height="23" rx="5" />
       <path fill="#a9e7ff" d="M3 18q0-5 5-5h23q5 0 5 5v4l-16 4-17-4Z" />
       <rect x="16" y="22" width="7" height="7" rx="1.4" fill="#ffde63" />
@@ -15,7 +15,6 @@ const decals = {
       <rect x="5" y="9" width="29" height="23" rx="3.8" />
       <rect x="9" y="13" width="21" height="15" rx="2" fill="#ebdeff" strokeWidth="1.2" />
       <path d="M3 30h33q0 6-5 6H8q-5 0-5-6Z" fill="#bbaeef" />
-      <path d="M13 20h1m11 0h1m-9 2q2 4 5 0" fill="none" strokeWidth="2.5" />
     </>
   ),
   health: (
@@ -57,35 +56,43 @@ const decals = {
   neutral: (
     <>
       <rect x="6" y="9" width="27" height="27" rx="5" fill="#ffe983" />
-      <path d="M12 17h14m-14 6h10m-10 6h6" fill="none" />
+      <path d="M12 17h14m-14 6h10m-10 6h6" fill="none" stroke="currentColor" />
     </>
   ),
 };
 
 export function PinSticker({ type }) {
   const theme = useSkin();
+  const flat = ["radish", "apple", "meadow", "flight"].includes(theme);
   return (
     <span aria-hidden="true" className="pin-sticker" data-theme={theme} data-type={type}>
       <svg
         width="35"
         height="35"
         viewBox="0 0 40 40"
-        stroke="#422941"
+        color={flat ? "#763431" : "#422941"}
+        stroke={flat ? "none" : "currentColor"}
         strokeLinecap="round"
         strokeLinejoin="round"
         fill="var(--type)"
         strokeWidth="2.25"
       >
         {decals[type] || decals.neutral}
+        {type === "parttime" &&
+          (flat ? (
+            <path d="M13 18H22M13 23H18" fill="none" stroke="var(--type)" strokeWidth="2.6" />
+          ) : (
+            <path d="M13 20h1m11 0h1m-9 2q2 4 5 0" fill="none" strokeWidth="2.5" />
+          ))}
         <g transform="translate(32 8) rotate(34)">
           <g className="tack">
-            <path d="M0 4V14" stroke="#442635" strokeWidth="3" />
+            <path d="M0 4V14" fill="none" stroke="currentColor" strokeWidth={flat ? 2 : 3} />
             <path
               d="M-6-6H6V-3L4-2V3L7 6V7H-7V6L-4 3V-2L-6-3Z"
-              fill="var(--tack,#ed5141)"
+              fill={flat ? "#c53634" : "var(--tack,#ed5141)"}
               strokeWidth="1.8"
             />
-            <path d="M-3-4h4" stroke="white" strokeWidth="1.7" />
+            <rect x="-3" y="-4.8" width="5" height="1.7" rx=".85" fill="#fff1c8" stroke="none" />
           </g>
         </g>
       </svg>

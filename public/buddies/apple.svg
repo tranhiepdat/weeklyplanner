@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <title>Bạn táo hai hạt</title>
+  <g transform="rotate(16 50 54)">
+    <path fill="#705043" d="M48 27Q46 4 57 3Q64 4 58 11Q54 19 55 28Z"/>
+    <path fill="#a3b45f" d="M50 24Q31 29 20 9Q40 3 50 24Z"/>
+    <path fill="#c75c4d" d="M47 24Q52 26 56 24C86 12 103 46 86 78Q75 98 56 92Q50 90 43 92C14 101-8 47 18 27Q28 18 47 24"/>
+    <path fill="#fcf4d7" d="M46 42C51 47 55 40 62 39C86 36 81 67 70 76Q64 82 53 80Q50 79 43 81C26 84 13 44 32 39Q40 37 46 42"/>
+    <path fill="#f2a78b" d="M64 28Q76 25 83 39Q84 44 79 41Q74 32 65 32Q60 30 64 28Z"/>
+    <g fill="#483c34">
+      <ellipse cx="42" cy="60" rx="3.5" ry="5.8"/>
+      <ellipse cx="59" cy="60" rx="3.5" ry="5.8"/>
+    </g>
+  </g>
+</svg>

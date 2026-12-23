@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 48" stroke-linejoin="round" stroke-linecap="round" stroke="#963570" stroke-width="1.8">
+  <title>Đũa phép mèo nơ hồng</title>
+  <g transform="translate(0 2) rotate(12 49 25)">
+    <path d="M47 22H52V43Q50 47 47 43Z" fill="#ff8db9"/>
+    <path d="M50 33Q34 25 41 18Q46 15 50 21Q54 15 59 18Q65 25 50 33Z" fill="#ffddeb"/>
+    <path d="M35 12Q33 7 34 4Q35 0 44 7Q50 5 55 7Q63 0 64 4L64 12Q73 27 49 27Q26 27 35 12Z" fill="#fffafe"/>
+    <g fill="#702c5c" stroke="none"><ellipse cx="42" cy="16" rx="1.4" ry="1.8"/><ellipse cx="56" cy="16" rx="1.4" ry="1.8"/></g>
+    <path d="M46 18Q47 22 49 18Q51 22 52 18" stroke-width="1.45" fill="none"/>
+    <path d="M38 20H41M57 20H60" stroke="#ffb5d6" stroke-width="2.3"/>
+    <path d="M49 27Q38 16 38 26Q38 35 49 29Q60 35 60 26Q60 16 49 27Z" fill="#ff7db2"/>
+    <circle cx="49" cy="27" r="3.1" fill="#ffadd1"/>
+  </g>
+  <g transform="translate(18 31) rotate(-20)">
+    <path d="M0-6C4-17 13-9 6-3C17-4 14 8 6 4C11 15-3 14-1 6C-9 16-15 3-6 2C-16-2-7-12 0-6Z" fill="#ffbcdc"/>
+    <circle r="4.4" fill="#ffea7c" stroke-width="1.45"/>
+  </g>
+  <path d="M73 22Q74 28 78 28Q73 29 73 35Q72 29 67 28Q72 27 73 22Z" fill="#ffed99" stroke-width="1.25"/>
+</svg>

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke-linejoin="round" stroke-linecap="round">
+  <title>Nơ cánh tim</title>
+  <defs>
+    <g id="bow" stroke="#a33173" stroke-width="2.2">
+      <path d="M0-4C-23-24-31-18-27 3C-23 19-13 13 0 5C13 13 23 19 27 3C31-18 23-24 0-4Z" fill="#ff84b9"/>
+      <circle r="7.6" fill="#ff67ad"/>
+    </g>
+  </defs>
+  <use href="#bow" transform="translate(12 12) scale(.39) rotate(-12)"/>
+</svg>

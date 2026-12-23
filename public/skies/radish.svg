@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360">
+ <path id="sun" d="M0-18Q4-31 11-12L16-10Q40-8 18 7Q25 31 2 19Q-22 30-16 8Q-39-6-14-10L-6-11Z" fill="#ffe4a3" transform="translate(125 170) rotate(-8)"/>
+ <use href="#sun" x="715" y="-47" opacity=".58"/><use href="#sun" x="947" y="121"/>
+ <g fill="none" stroke="#ffdd8b" stroke-width="6"><circle cx="1065" cy="36" r="20"/><circle cx="387" cy="314" r="12"/><circle cx="199" cy="88" r="8"/></g>
+ <path d="M879 4Q855 112 924 98C973 85 926 53 911 86Q892 133 974 159" stroke="#ffdf91" stroke-width="7" fill="none" stroke-linecap="round"/>
+</svg>

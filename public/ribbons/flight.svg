@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 34" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <title>Đường bay</title>
+  <path d="M2 29Q39 27 89 14Q110 7 107 18Q104 30 95 21Q88 12 119 13L148 15M177 17Q256 8 300 26" stroke="#2259c9" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <g transform="translate(159 15) rotate(-12)">
+    <path d="M1-5 16-5Q24-4 24 0Q23 3 14 4L3 4-8 14-16 14-10 4-21 3-28 8-32 7-28-1-32-8-28-9-21-5-10-5-16-15-9-15Z" fill="#fffdf7" stroke="#2042af" stroke-width="1.8"/>
+    <path d="M1 4-8 14-16 14-10 4-23 2-24-4-21-4-20 0 20 0Q17 3 1 4" fill="#6bcfff"/>
+    <path d="M16-4L19-1 15-2M-27-1H-19M-4-11L-11-11" stroke="#1546ba" stroke-width="2"/>
+  </g>
+  <path d="M224 14Q211 15 216 8Q217 3 222 4Q228-4 232 7Q243 6 241 13Q236 15 224 14ZM58 25Q49 26 50 20Q49 16 55 16Q58 10 63 15Q69 15 69 20Q73 25 58 25Z" fill="#fff" stroke="#6abaff" stroke-width="1.4"/>
+  <path d="M82 5 84 10 89 11 85 14 85 19 81 16 76 18 77 13 74 9 79 10ZM264 17 266 21 270 22 267 25 267 30 263 27 259 29 260 24 257 21 261 21Z" fill="#ffd44c"/>
+</svg>
