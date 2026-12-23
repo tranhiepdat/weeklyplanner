@@ -229,15 +229,53 @@ test("idle warmup never stalls a press, ignores stale requests and skips already
   assert.equal(pending.length, 0);
 });
 
+// Compare energy over time in audible bands. A different cache key or a
+// small change in volume should not count as a new instrument.
+function spectrum(buffer) {
+  const x = buffer.getChannelData(0);
+  const bins = [];
+  const step = buffer.sampleRate / 50;
+  for (let start = 0; start < step * 5; start += step) {
+    for (let hz = 100; hz <= 1000; hz += 50) {
+      // Goertzel filter for a 20 ms slice.
+      const a = 2 * Math.cos((2 * Math.PI * hz) / buffer.sampleRate);
+      let prev = 0, last = 0;
+      for (let i = start; i < start + step; i++) {
+        const next = (x[i] || 0) + a * last - prev;
+        prev = last;
+        last = next;
+      }
+      bins.push(Math.sqrt(last ** 2 + prev ** 2 - a * last * prev));
+    }
+  }
+  const norm = Math.hypot(...bins);
+  return bins.map((value) => value / norm);
+}
+
+test("date contacts differ in their spectrum and timing even with volume normalized", async (t) => {
+  const { play } = await fixture(t);
+  const seen = new Map();
+  for (const skin of skins) {
+    const bins = spectrum(play("select", skin)[0].buffer);
+    for (const [other, sample] of seen) {
+      const similarity = bins.reduce((total, v, i) => total + v * sample[i], 0);
+      assert.ok(similarity < 0.96, skin + " / " + other + " sound too alike");
+    }
+    seen.set(skin, bins);
+  }
+});
+
 function finalRate(voice) {
   const { events, value } = voice.playbackRate;
   return events.at(-1)?.[1] ?? value;
 }
 
-test("each theme has a distinct timbre and chord voicing across hover, tap and completion", async (t) => {
+test("each theme has a distinct timbre, rhythm and completion melody", async (t) => {
   const { tune, play, contexts, primeSound } = await fixture(t);
   primeSound();
   const chords = new Set();
+  const rhythms = new Set();
+  const phraseLengths = new Set();
   const timbres = { hover: new Set(), rebound: new Set(), tone: new Set() };
   for (const skin of skins) {
     tune(skin, 0.55);
@@ -247,19 +285,45 @@ test("each theme has a distinct timbre and chord voicing across hover, tap and c
     timbres.rebound.add(signature(play("tap")[1]));
     const voices = play("done");
     const ctx = contexts[0];
-    assert.equal(voices.length, 6);
+    assert.ok(voices.length >= 4 && voices.length <= 6);
     assert.equal(voices[0].startTime, ctx.currentTime);
     const chord = voices.slice(2);
     timbres.tone.add(signature(chord[0]));
     const offsets = chord.map((v) => Math.round(1000 * (v.startTime - ctx.currentTime)));
-    assert.ok(offsets[0] <= 6 && offsets[3] >= 100 && offsets[3] <= 200);
+    assert.ok(offsets[0] <= 6 && offsets.at(-1) >= 40 && offsets.at(-1) <= 250);
+    assert.deepEqual(offsets, [...offsets].sort((a, b) => a - b));
+    rhythms.add(offsets.join());
+    phraseLengths.add(chord.length);
     assert.ok(chord.every((v) => v.buffer === chord[0].buffer && Math.abs(v.output.output.pan.value) < 0.25));
-    assert.equal(new Set(chord.map(finalRate)).size, 4);
+    assert.equal(new Set(chord.map(finalRate)).size, chord.length);
     chords.add(chord.map(finalRate).join());
   }
   for (const signatures of Object.values(timbres)) assert.equal(signatures.size, skins.length);
   assert.equal(chords.size, skins.length);
+  assert.equal(rhythms.size, skins.length);
+  assert.deepEqual(phraseLengths, new Set([2, 3, 4]));
   assert.equal(contexts.length, 1);
+});
+
+test("fast sound previews replace the previous phrase without blocking the next real press", async (t) => {
+  const { tune, sound, contexts } = await fixture(t);
+  tune("trail", 0.55);
+  sound("done", "haze");
+  const ctx = contexts[0];
+  const haze = [...ctx.sources];
+  ctx.currentTime += 0.04;
+  sound("done", "tide");
+  const tide = ctx.sources.slice(haze.length);
+  assert.ok(haze.length && tide.length);
+  assert.ok(haze.every((v) => v.stopped));
+  ctx.currentTime += 0.04;
+  sound("select");
+  const actual = ctx.sources.at(-2);
+  assert.ok(tide.every((v) => v.stopped));
+  assert.equal(actual.startTime, ctx.currentTime);
+  assert.notEqual(actual.buffer, tide[0].buffer);
+  sound("select", "trail");
+  assert.equal(ctx.sources.at(-2).buffer, actual.buffer);
 });
 
 test("repeated gestures vary key size without allocating new samples", async (t) => {

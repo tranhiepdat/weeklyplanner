@@ -100,6 +100,7 @@ export function useAmbience() {
 
 export function ThemePicker({ theme, change, ambience }) {
   const [hover, setHover] = useState(() => stored("hover", "on") !== "off");
+  const [cue, setCue] = useState("done");
   const muted = Number(stored("volume", 0.55)) === 0;
   return (
     <div className="modal-body theme-studio">
@@ -126,10 +127,20 @@ export function ThemePicker({ theme, change, ambience }) {
           />
           Chuyển động nền
         </label>
-        <small>
-          {ambience.reduced && "Máy đang bật Giảm chuyển động. "}
-          {muted ? "Bật loa ở đầu trang để nghe thử" : "Bấm loa để nghe thử âm hoàn thành"}
-        </small>
+        {ambience.reduced && <small>Máy đang bật Giảm chuyển động.</small>}
+        {muted ? (
+          <small>Bật loa ở đầu trang để nghe thử</small>
+        ) : (
+          <label className="preview-sound">
+            <Volume2 size={16} aria-hidden="true" />
+            Nghe thử
+            <select aria-label="Âm nghe thử" value={cue} onChange={(e) => setCue(e.target.value)}>
+              <option value="done">Hoàn thành việc</option>
+              <option value="select">Chọn ngày</option>
+              <option value="save">Lưu thay đổi</option>
+            </select>
+          </label>
+        )}
       </div>
       {themeGroups.map(([heading, group]) => (
         <section className="theme-group" key={heading}>
@@ -156,7 +167,7 @@ export function ThemePicker({ theme, change, ambience }) {
                   aria-label={"Nghe thử " + title}
                   title={"Nghe thử " + title}
                   disabled={muted}
-                  onClick={() => sound("done", key)}
+                  onClick={() => sound(cue, key)}
                 >
                   {muted ? <VolumeX size={17} /> : <Volume2 size={17} />}
                 </button>
