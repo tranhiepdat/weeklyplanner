@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360">
+  <defs>
+    <radialGradient id="light">
+      <stop stop-color="#fffde0"/><stop offset=".49" stop-color="#ffe781" stop-opacity=".5"/><stop offset="1" stop-color="#fff499" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="moss" x2=".8" y2="1">
+      <stop stop-color="#c2d65a"/><stop offset="1" stop-color="#417e3a"/>
+    </linearGradient>
+    <linearGradient id="wood" x2=".7" y2=".4">
+      <stop stop-color="#447344"/><stop offset="1" stop-color="#9cba3f"/>
+    </linearGradient>
+    <g id="leaf">
+      <path d="M0 0Q1-52 64-49C57-20 41 8 0 0" fill="url(#moss)"/>
+      <path d="M0 0Q41 8 64-49Q30-19 0 0" fill="#417546" opacity=".44"/>
+      <path d="M0 0Q31-14 57-43M19-10 20-26M33-20 47-20" stroke="#eef7a3" stroke-width="2.1" fill="none"/>
+    </g>
+    <g id="branch">
+      <path d="M-20 1Q60-13 171 55L107 29Q28 1-20 7Z" fill="url(#wood)"/>
+      <use href="#leaf" transform="translate(15 2) rotate(-29) scale(.95)"/>
+      <use href="#leaf" transform="translate(29 5) rotate(87) scale(.85)"/>
+      <use href="#leaf" transform="translate(66 13) rotate(5) scale(.86)"/>
+      <use href="#leaf" transform="translate(88 20) rotate(101) scale(.86)"/>
+      <use href="#leaf" transform="translate(126 34) rotate(24) scale(.64)"/>
+      <use href="#leaf" transform="translate(151 46) rotate(70) scale(.59)"/>
+      <path d="M70 14Q90-2 112 1Q99 11 70 14" fill="#dcba37"/>
+    </g>
+    <g id="lace">
+      <use href="#branch" transform="translate(-22 137) rotate(4)"/>
+      <use href="#branch" transform="translate(3 236) rotate(-27) scale(.71)"/>
+      <use href="#branch" transform="translate(114 70) rotate(31) scale(.75)"/>
+      <use href="#leaf" transform="translate(252 164) rotate(37) scale(.7)"/>
+      <use href="#leaf" transform="translate(248 190) rotate(107) scale(.48)"/>
+    </g>
+  </defs>
+  <ellipse cx="205" cy="161" rx="181" ry="121" fill="url(#light)"/>
+  <ellipse cx="709" cy="179" rx="221" ry="140" fill="url(#light)"/>
+  <ellipse cx="1157" cy="187" rx="182" ry="122" fill="url(#light)"/>
+  <g fill="none" stroke="#7ca04a" stroke-linecap="round" opacity=".26">
+    <path d="M-12 101Q46 131 118 111C243 76 238 269 393 225S535 119 628 163" stroke-width="3"/>
+    <path d="M1204 234C1038 205 988 117 906 137 790 167 786 244 683 221" stroke-width="3.4"/>
+    <path d="M407 221Q488 191 506 93M1076 187Q1020 150 1023 74" stroke-width="1.8"/>
+  </g>
+  <g opacity=".38">
+    <use href="#lace"/>
+    <use href="#lace" transform="translate(1200 350) scale(-1 -1)"/>
+  </g>
+  <g opacity=".28">
+    <use href="#branch" transform="translate(355 233) rotate(-39) scale(.94)"/>
+    <use href="#branch" transform="translate(495 91) rotate(17) scale(.82)"/>
+    <use href="#branch" transform="translate(810 172) rotate(-26) scale(.94)"/>
+    <use href="#branch" transform="translate(833 198) rotate(143) scale(.71)"/>
+    <use href="#leaf" transform="translate(1062 184) rotate(-102)"/>
+    <use href="#leaf" transform="translate(252 154) rotate(-129)"/>
+    <use href="#leaf" transform="translate(353 170) rotate(-106) scale(.7)"/>
+  </g>
+  <g fill="#fffde4" opacity=".8">
+    <circle cx="30" cy="172" r="7"/><circle cx="197" cy="154" r="11"/><circle cx="184" cy="178" r="4"/>
+    <circle cx="410" cy="135" r="7"/><circle cx="570" cy="190" r="8"/><circle cx="667" cy="154" r="16"/>
+    <circle cx="697" cy="160" r="4"/><circle cx="816" cy="194" r="8"/><circle cx="1030" cy="157" r="6"/><circle cx="1186" cy="153" r="10"/>
+  </g>
+</svg>

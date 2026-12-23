@@ -1,5 +1,5 @@
-/* A gesture belongs to its control. Never animate layout, create scattered nodes
-   or leave a loop running between interactions. */
+/* Keep input feedback local. Idle scenery and priority borders live separately
+   in ambience.css. */
 [data-skin="cozy"] {
   --gesture: knead;
   --stamp: seal-press;

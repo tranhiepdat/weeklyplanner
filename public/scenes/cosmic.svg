@@ -1,11 +1,38 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 240" fill="none" stroke-linejoin="round" stroke-linecap="round">
+<svg xmlns="http://www.w3.org/2000/svg" id="live" viewBox="0 0 360 240" fill="none" stroke-linejoin="round" stroke-linecap="round">
   <title>Bưu điện trên lưng cá voi</title>
   <style>
     @media (prefers-reduced-motion: no-preference) {
-      .glint { animation: glimmer 1.65s ease-out }
-      .post { transform-origin: 213px 138px; animation: drift 1.85s ease-out }
-      @keyframes glimmer { 0%,65% {opacity:.35} 30%,100% {opacity:1} }
-      @keyframes drift { 0% {transform:rotate(-18deg)} 35% {transform:rotate(12deg)} 70% {transform:rotate(-4deg)} }
+      :root:target .nebula { animation: tide 23s ease-in-out infinite }
+      :root:target .current { animation: stream 17s ease-in-out infinite }
+      :root:target .clouds { animation: swell 12s ease-in-out infinite }
+      :root:target .planet { transform-origin: 197px 125px; animation: orbit 48s linear infinite }
+      :root:target .venus { animation: twinkle 5.6s ease-in-out infinite }
+      :root:target .sirius { animation: twinkle 7.8s -3s ease-in-out infinite }
+      :root:target .vega { animation: twinkle 6.5s -4.2s ease-in-out infinite }
+      :root:target .whale { transform-origin: 195px 136px; animation: swim 10s ease-in-out infinite }
+      :root:target .fin { transform-origin: 165px 147px; animation: stroke 10s ease-in-out infinite }
+      :root:target .post { transform-origin: 214px 137px; animation: trail 10s ease-in-out infinite }
+      :root:target .scope { transform-origin: 199px 62px; animation: search 16s ease-in-out infinite }
+      :root:target .beacon { animation: beacon 7s ease-in-out infinite }
+      :root:target .lights { animation: beacon 5s -2s ease-in-out infinite }
+      @keyframes tide { 48%,54% { transform: translate(15px,-7px); opacity:.63 } }
+      @keyframes stream { 50% { transform: translate(-11px,8px) } }
+      @keyframes swell { 46%,54% { transform: translate(4px,-4px) } }
+      @keyframes orbit { to { transform: rotate(360deg) } }
+      @keyframes twinkle {
+        0%,30%,100% { opacity:.55; transform: scale(.73) }
+        49% { opacity:1; transform: scale(1.24) }
+        64% { opacity:.87; transform: scale(.95) }
+      }
+      @keyframes swim {
+        0%,8%,100% { transform: none }
+        45%,51% { transform: translate(-3px,-5px) rotate(1.4deg) }
+        79% { transform: translate(1px,-1px) rotate(-.6deg) }
+      }
+      @keyframes stroke { 12% { transform:rotate(-3deg) } 34%,40% { transform:rotate(8deg) } 76% { transform:rotate(-4deg) } }
+      @keyframes trail { 28% { transform:rotate(-14deg) } 64% { transform:rotate(12deg) } 84% { transform:rotate(-4deg) } }
+      @keyframes search { 0%,20%,100% { transform:none } 45%,58% { transform:rotate(-13deg) } 81% { transform:rotate(6deg) } }
+      @keyframes beacon { 0%,18%,100% { opacity:.5 } 53%,68% { opacity:1 } }
     }
   </style>
   <defs>
@@ -52,9 +79,11 @@
   </defs>
   <path fill="url(#sky)" d="M0 0H360V240H0Z"/>
   <!-- Star currents, a brass astrolabe, and a waning moon -->
-  <path fill="url(#galaxy)" opacity=".4" d="M0 96C63 21 134 126 233 65S304 1 360 0V32C279 26 287 85 221 110S82 78 0 168Z"/>
-  <path fill="url(#galaxy)" opacity=".7" d="M0 139C94 23 175 185 293 25Q326-10 360 0V9C292 0 284 100 205 100S55 58 0 162Z"/>
-  <path d="M0 111C69 50 134 121 223 79S300-1 360 3M0 135C64 40 156 138 239 74S323 27 360 14" stroke="#dabffe" stroke-width=".65" opacity=".56"/>
+  <path class="nebula" fill="url(#galaxy)" opacity=".4" d="M-20 123C56 13 134 126 233 65S304 1 360 0V32C279 26 287 85 221 110S82 78-20 188Z"/>
+  <g class="current">
+    <path fill="url(#galaxy)" opacity=".7" d="M0 139C94 23 175 185 293 25Q332-16 380 4V14C292-5 284 100 205 100S55 58 0 162Z"/>
+    <path d="M0 111C69 50 134 121 223 79S300-1 380 5M0 135C64 40 156 138 239 74S323 27 380 9" stroke="#dabffe" stroke-width=".65" opacity=".56"/>
+  </g>
   <path d="M0 0H360V240H0Z" fill="url(#dust)"/>
   <path d="M52 148 9 107 20 63 56 46 48 20M264 23 303 40 319 28 340 47 330 68 354 70" stroke="#dcbdff" stroke-width=".65" opacity=".59"/>
   <path d="M52 148h.1M9 107h.1M20 63h.1M56 46h.1M48 20h.1M264 23h.1M303 40h.1M319 28h.1M340 47h.1M330 68h.1M354 70h.1" stroke="#ffe79e" stroke-width="2.5"/>
@@ -67,84 +96,108 @@
   <path d="M231 31Q262 7 314-1M251 54Q304 11 353 9M322 35l32-8M22 88 76 62" stroke="#aaa6fc" stroke-width=".65"/>
   <path d="M251 54h.1M231 31h.1M322 35h.1M22 88h.1" stroke="#fff6da" stroke-width="2.1"/>
   <use href="#jewel" x="197" y="13"/>
+  <!-- The ringed planet travels behind the moon, the clouds and the observatory. -->
+  <g class="planet">
+    <g transform="translate(140 221.41)">
+      <circle r="14" fill="url(#bloom)"/>
+      <circle r="6" stroke="#ffd882" stroke-width=".8"/>
+      <use href="#spark"/>
+    </g>
+    <g transform="translate(254 28.59) rotate(-24)">
+      <circle r="17" fill="url(#bloom)"/>
+      <ellipse rx="12" ry="2.8" stroke="#f4af77" stroke-width="1.3"/>
+      <circle r="6.6" fill="url(#sea)" stroke="#ffedb2" stroke-width="1.2"/>
+      <path d="M-12 0A12 2.8 0 0 0 12 0" stroke="url(#foil)" stroke-width="1.8"/>
+      <path d="M-4-2Q-3-4-1-4" stroke="#fffce4" stroke-width="1.1"/>
+    </g>
+  </g>
   <circle cx="123" cy="66" r="56" fill="url(#bloom)"/>
   <path d="M136 37A32 32 0 1 0 154 78 27 27 0 1 1 136 37Z" fill="url(#foil)" stroke="#fff5c8" stroke-width="1.15"/>
   <path d="M106 44Q90 57 96 77T127 97M100 59l3 3-3 4-2-4ZM104 79q3 7 11 10" stroke="#d49145" stroke-width=".9"/>
-  <g class="glint">
-    <use href="#spark" x="139" y="61"/><use href="#spark" x="75" y="98"/><use href="#spark" x="281" y="56"/>
-    <use href="#spark" transform="translate(242 17) scale(.65)"/><use href="#spark" transform="translate(177 34) scale(.45)"/>
-    <use href="#spark" transform="translate(327 122) scale(.65)"/><use href="#spark" transform="translate(94 28) scale(.57)"/>
-  </g>
+  <g transform="translate(139 61)"><use class="venus" href="#spark"/></g>
+  <g transform="translate(75 98)"><use class="vega" href="#spark"/></g>
+  <g transform="translate(282 60)"><use class="sirius" href="#spark"/></g>
+  <g transform="translate(232 16) scale(.65)"><use class="vega" href="#spark"/></g>
+  <g transform="translate(177 34) scale(.45)"><use class="sirius" href="#spark"/></g>
+  <g transform="translate(327 122) scale(.65)"><use class="venus" href="#spark"/></g>
+  <g transform="translate(94 28) scale(.57)"><use class="vega" href="#spark"/></g>
   <!-- Distant vapour and the observatory's warm beacon -->
   <path fill="url(#galaxy)" d="M0 147Q44 119 68 146C74 124 108 139 117 158L254 162C263 135 280 145 292 154Q321 121 340 145Q347 127 360 126V240H0Z"/>
-  <path fill="url(#cloud)" stroke="#ffc7e3" stroke-width="1.1" d="M-5 118Q16 111 27 142C50 127 65 160 66 164C85 141 116 172 112 179Q136 168 171 187L218 188C244 170 252 173 261 176Q270 154 291 165C292 136 340 151 331 164Q346 158 365 165V250H-5Z"/>
-  <path stroke="#ffdfb7" stroke-width=".7" d="M36 147Q54 148 61 167M80 172q15-6 23 7M279 169q7-3 16 4M295 156q17-18 33-1M335 172q13-6 29 0"/>
-  <circle cx="193" cy="88" r="55" fill="url(#bloom)"/>
-  <g stroke="#392051" stroke-width="1.35">
-    <path d="M168 87V42" stroke="#f3c179" stroke-width="1.65"/>
-    <path d="M168 44C160 49 157 40 146 47L152 51 147 56C156 51 159 58 168 53Z" fill="#eb5c66" stroke="#ffcf87" stroke-width=".9"/>
-    <circle cx="168" cy="41" r="1.8" fill="#fff5ba" stroke="#e7a258"/>
-    <g fill="url(#foil)" stroke-width=".85">
-      <path d="m199 61 21-20 5 8-22 17Z"/>
-      <path d="m211 47 11-10 8 12-14 6Z" fill="#544579" stroke="#f1b969" stroke-width="1.6"/>
-      <path d="m220 37 4-3 9 14-4 2Z"/>
+  <g class="clouds">
+    <path fill="url(#cloud)" stroke="#ffc7e3" stroke-width="1.1" d="M-5 118Q16 111 27 142C50 127 65 160 66 164C85 141 116 172 112 179Q136 168 171 187L218 188C244 170 252 173 261 176Q270 154 291 165C292 136 340 151 331 164Q346 158 365 165V250H-5Z"/>
+    <path stroke="#ffdfb7" stroke-width=".7" d="M36 147Q54 148 61 167M80 172q15-6 23 7M279 169q7-3 16 4M295 156q17-18 33-1M335 172q13-6 29 0"/>
+  </g>
+  <g class="whale">
+    <circle class="beacon" cx="193" cy="88" r="55" fill="url(#bloom)"/>
+    <g stroke="#392051" stroke-width="1.35">
+      <path d="M168 87V42" stroke="#f3c179" stroke-width="1.65"/>
+      <path d="M168 44C160 49 157 40 146 47L152 51 147 56C156 51 159 58 168 53Z" fill="#eb5c66" stroke="#ffcf87" stroke-width=".9"/>
+      <circle cx="168" cy="41" r="1.8" fill="#fff5ba" stroke="#e7a258"/>
+      <g class="scope" fill="url(#foil)" stroke-width=".85">
+        <path d="m199 61 21-20 5 8-22 17Z"/>
+        <path d="m211 47 11-10 8 12-14 6Z" fill="#544579" stroke="#f1b969" stroke-width="1.6"/>
+        <path d="m220 37 4-3 9 14-4 2Z"/>
+      </g>
+      <path d="M171 100V75Q194 66 212 75V106Z" fill="#904243"/>
+      <path d="M176 97V78Q192 71 207 78V101Z" fill="url(#lamp)" stroke="#c67239"/>
+      <ellipse class="beacon" cx="192" cy="86" rx="20" ry="16" fill="url(#bloom)" stroke="none"/>
+      <path d="M184 75V98M194 75V101M202 75V101M177 83Q192 78 207 83" stroke="#914233" stroke-width="2.4"/>
+      <path d="M170 73C169 44 211 43 213 74Q191 70 170 73Z" fill="url(#roof)" stroke="#ffdf93"/>
+      <path d="M179 71Q180 53 191 51Q203 54 204 72M191 51V72M172 63Q193 59 210 64" stroke="#efba6f" stroke-width=".88"/>
+      <path d="M167 77V72Q189 66 215 72V77Q192 71 167 77Z" fill="url(#foil)"/>
+      <path d="M191 52V43M186 52H196" stroke="#ffdb7c" stroke-width="2.4"/>
+      <use href="#spark" transform="translate(191 43) scale(.53)" stroke="none"/>
+      <path d="M213 104V90H227V105ZM214 86V73H220V86" fill="#aa5754"/>
+      <path d="M203 91 218 78 234 93 222 91Z" fill="url(#roof)" stroke="#ffc578"/>
+      <path d="M206 103V92L216 83 225 92V107Z" fill="#c47445"/>
+      <path d="M211 102V95C211 88 219 88 219 95V104Z" fill="url(#lamp)"/>
+      <path d="M151 107V88L166 77 180 88V103Z" fill="#a85c47"/>
+      <path d="M146 90 159 75H169L184 88 178 90 165 80 153 91Z" fill="url(#roof)" stroke="#ffd57e"/>
+      <path d="M160 101V92C160 85 170 85 170 92V100Z" fill="url(#lamp)"/>
+      <path d="M143 98Q188 85 236 104L232 111 142 105Z" fill="#7c4047" stroke="#ffc46f"/>
     </g>
-    <path d="M171 100V75Q194 66 212 75V106Z" fill="#904243"/>
-    <path d="M176 97V78Q192 71 207 78V101Z" fill="url(#lamp)" stroke="#c67239"/>
-    <path d="M184 75V98M194 75V101M202 75V101M177 83Q192 78 207 83" stroke="#914233" stroke-width="2.4"/>
-    <path d="M170 73C169 44 211 43 213 74Q191 70 170 73Z" fill="url(#roof)" stroke="#ffdf93"/>
-    <path d="M179 71Q180 53 191 51Q203 54 204 72M191 51V72M172 63Q193 59 210 64" stroke="#efba6f" stroke-width=".88"/>
-    <path d="M167 77V72Q189 66 215 72V77Q192 71 167 77Z" fill="url(#foil)"/>
-    <path d="M191 52V43M186 52H196" stroke="#ffdb7c" stroke-width="2.4"/>
-    <use href="#spark" transform="translate(191 43) scale(.53)" stroke="none"/>
-    <path d="M213 104V90H227V105ZM214 86V73H220V86" fill="#aa5754"/>
-    <path d="M203 91 218 78 234 93 222 91Z" fill="url(#roof)" stroke="#ffc578"/>
-    <path d="M206 103V92L216 83 225 92V107Z" fill="#c47445"/>
-    <path d="M211 102V95C211 88 219 88 219 95V104Z" fill="url(#lamp)"/>
-    <path d="M151 107V88L166 77 180 88V103Z" fill="#a85c47"/>
-    <path d="M146 90 159 75H169L184 88 178 90 165 80 153 91Z" fill="url(#roof)" stroke="#ffd57e"/>
-    <path d="M160 101V92C160 85 170 85 170 92V100Z" fill="url(#lamp)"/>
-    <path d="M143 98Q188 85 236 104L232 111 142 105Z" fill="#7c4047" stroke="#ffc46f"/>
-  </g>
-  <g stroke="#ffda7f" stroke-width=".92">
-    <path d="M124 108 136 85Q152 101 166 77M216 82Q237 107 244 89L251 119"/>
-    <path d="M135 86V103M244 89V112" stroke-width="1.7"/>
-  </g>
-  <g class="glint">
-    <use href="#lampion" x="136" y="85"/><use href="#lampion" x="143" y="90"/><use href="#lampion" x="151" y="92"/>
-    <use href="#lampion" x="224" y="89"/><use href="#lampion" x="234" y="94"/><use href="#lampion" x="244" y="88"/>
-  </g>
-  <!-- A blue whale, pleated throat and saddle, carrying the midnight mail -->
-  <path d="M166 165Q159 191 140 186L145 167Z" fill="#344889" stroke="#ffc786"/>
-  <path d="M97 139C95 114 121 98 154 97C204 94 228 116 251 115Q280 114 281 100C264 100 249 87 252 70C274 71 281 81 286 91C303 72 317 81 324 79C318 94 307 99 291 102C278 146 228 181 161 178C120 177 99 160 97 139Z" fill="url(#sea)" stroke="#26214c" stroke-width="2"/>
-  <path d="M97 139C95 114 121 98 154 97C204 94 228 116 251 115Q280 114 281 100C264 100 249 87 252 70C274 71 281 81 286 91C303 72 317 81 324 79C318 94 307 99 291 102Q286 119 271 133" stroke="#ffe4a2" stroke-width="1.4"/>
-  <path d="M103 126C122 95 172 99 209 110Q247 125 263 117C222 136 157 95 103 126Z" fill="#7de2f0" opacity=".55"/>
-  <path d="M107 119Q119 106 147 102M152 102l8-.5M193 105q21 6 32 9M258 75Q278 83 282 98M293 96Q303 85 318 83" stroke="#c3ffea" stroke-width="1.25"/>
-  <path d="M99 145Q117 154 142 144C172 152 229 174 273 128C254 155 215 181 161 178Q112 176 99 145Z" fill="url(#pearl)" stroke="#302650" stroke-width="1.45"/>
-  <path d="M110 150Q116 163 141 174M122 149Q130 165 155 177M134 147Q146 166 173 178M147 146Q166 168 192 175M161 150Q184 167 207 172M222 165Q232 160 237 153" stroke="#6876b1" stroke-width=".88"/>
-  <path d="M102 146Q120 154 142 144Q175 157 208 155" stroke="#fff2c5" stroke-width="1.4"/>
-  <path d="M121 129Q129 139 139 128M135 132l5 .5" stroke="#16193b" stroke-width="2.6"/>
-  <path d="M121 127Q129 136 138 126" stroke="#eaddff" stroke-width="1.1"/>
-  <ellipse cx="143" cy="137" rx="6.3" ry="2.6" fill="#ffa0aa" opacity=".85"/>
-  <path d="m142 137 .8-1m2 1 .8-1" stroke="#ffd9bd"/>
-  <g stroke="#ffdc90" stroke-width="1.05">
-    <path d="M163 99C169 121 195 122 209 108C214 134 188 142 184 127C180 114 202 117 195 126Q191 130 189 125M182 115Q189 147 213 138C235 131 231 116 231 114Q245 145 278 113"/>
-    <path d="M170 100Q182 117 205 106M215 110Q220 126 236 130Q255 138 273 119" stroke-width=".72"/>
-    <path d="M236 114Q251 130 264 115" stroke-dasharray=".5 2.85" stroke-width="1.65"/>
-    <path d="M152 114 166 122 159 132 173 137" stroke-width=".65"/>
-  </g>
-  <use href="#jewel" transform="translate(180 115) scale(.72)"/>
-  <use href="#spark" transform="translate(153 114) scale(.56)"/><use href="#spark" transform="translate(242 132) scale(.46)"/>
-  <path d="M166 122h.1M159 132h.1M173 137h.1M233 143h.1M248 141h.1M267 107h.1M122 115h.1M114 130h.1M176 125h.1" stroke="#fff6b7" stroke-width="2.4"/>
-  <path d="M164 144C184 134 187 170 217 185C194 201 165 180 162 152" fill="url(#sea)" stroke="#ffdc88" stroke-width="1.5"/>
-  <path d="M169 151Q178 165 193 174M170 159Q180 180 208 185" stroke="#a9e9f6" stroke-width="1.2"/>
-  <use href="#spark" transform="translate(182 171) scale(.45)"/>
-  <g class="post">
-    <path d="M214 137v9" stroke="#ffd782" stroke-width="1.4"/>
-    <g transform="translate(214 147) rotate(-12)">
-      <rect x="-10" y="-5" width="20" height="13" rx="1.4" fill="#fff2cd" stroke="#8a473a"/>
-      <path d="M-9 7 0-1 9 7M-9-4 0 3 9-4" stroke="#be8236" stroke-width="1"/>
-      <circle cy="2" r="2.7" fill="#c23545"/><circle cy="2" r="1.4" stroke="#ff9876" stroke-width=".7"/>
+    <g stroke="#ffda7f" stroke-width=".92">
+      <path d="M124 108 136 85Q152 101 166 77M216 82Q237 107 244 89L251 119"/>
+      <path d="M135 86V103M244 89V112" stroke-width="1.7"/>
+    </g>
+    <g class="lights">
+      <use href="#lampion" x="136" y="85"/><use href="#lampion" x="143" y="90"/><use href="#lampion" x="151" y="92"/>
+      <use href="#lampion" x="224" y="89"/><use href="#lampion" x="234" y="94"/><use href="#lampion" x="244" y="88"/>
+    </g>
+    <!-- A blue whale, pleated throat and saddle, carrying the midnight mail -->
+    <path d="M166 165Q159 191 140 186L145 167Z" fill="#344889" stroke="#ffc786"/>
+    <path d="M97 139C95 114 121 98 154 97C204 94 228 116 251 115Q280 114 281 100C264 100 249 87 252 70C274 71 281 81 286 91C303 72 317 81 324 79C318 94 307 99 291 102C278 146 228 181 161 178C120 177 99 160 97 139Z" fill="url(#sea)" stroke="#26214c" stroke-width="2"/>
+    <path d="M97 139C95 114 121 98 154 97C204 94 228 116 251 115Q280 114 281 100C264 100 249 87 252 70C274 71 281 81 286 91C303 72 317 81 324 79C318 94 307 99 291 102Q286 119 271 133" stroke="#ffe4a2" stroke-width="1.4"/>
+    <path d="M103 126C122 95 172 99 209 110Q247 125 263 117C222 136 157 95 103 126Z" fill="#7de2f0" opacity=".55"/>
+    <path d="M107 119Q119 106 147 102M152 102l8-.5M193 105q21 6 32 9M258 75Q278 83 282 98M293 96Q303 85 318 83" stroke="#c3ffea" stroke-width="1.25"/>
+    <path d="M99 145Q117 154 142 144C172 152 229 174 273 128C254 155 215 181 161 178Q112 176 99 145Z" fill="url(#pearl)" stroke="#302650" stroke-width="1.45"/>
+    <path d="M110 150Q116 163 141 174M122 149Q130 165 155 177M134 147Q146 166 173 178M147 146Q166 168 192 175M161 150Q184 167 207 172M222 165Q232 160 237 153" stroke="#6876b1" stroke-width=".88"/>
+    <path d="M102 146Q120 154 142 144Q175 157 208 155" stroke="#fff2c5" stroke-width="1.4"/>
+    <path d="M121 129Q129 139 139 128M135 132l5 .5" stroke="#16193b" stroke-width="2.6"/>
+    <path d="M121 127Q129 136 138 126" stroke="#eaddff" stroke-width="1.1"/>
+    <ellipse cx="143" cy="137" rx="6.3" ry="2.6" fill="#ffa0aa" opacity=".85"/>
+    <path d="m142 137 .8-1m2 1 .8-1" stroke="#ffd9bd"/>
+    <g stroke="#ffdc90" stroke-width="1.05">
+      <path d="M163 99C169 121 195 122 209 108C214 134 188 142 184 127C180 114 202 117 195 126Q191 130 189 125M182 115Q189 147 213 138C235 131 231 116 231 114Q245 145 278 113"/>
+      <path d="M170 100Q182 117 205 106M215 110Q220 126 236 130Q255 138 273 119" stroke-width=".72"/>
+      <path d="M236 114Q251 130 264 115" stroke-dasharray=".5 2.85" stroke-width="1.65"/>
+      <path d="M152 114 166 122 159 132 173 137" stroke-width=".65"/>
+    </g>
+    <use href="#jewel" transform="translate(180 115) scale(.72)"/>
+    <use href="#spark" transform="translate(153 114) scale(.56)"/><use href="#spark" transform="translate(242 132) scale(.46)"/>
+    <path d="M166 122h.1M159 132h.1M173 137h.1M233 143h.1M248 141h.1M267 107h.1M122 115h.1M114 130h.1M176 125h.1" stroke="#fff6b7" stroke-width="2.4"/>
+    <g class="fin">
+      <path d="M164 144C184 134 187 170 217 185C194 201 165 180 162 152" fill="url(#sea)" stroke="#ffdc88" stroke-width="1.5"/>
+      <path d="M169 151Q178 165 193 174M170 159Q180 180 208 185" stroke="#a9e9f6" stroke-width="1.2"/>
+      <use href="#spark" transform="translate(182 171) scale(.45)"/>
+    </g>
+    <g class="post">
+      <path d="M214 137v9" stroke="#ffd782" stroke-width="1.4"/>
+      <g transform="translate(214 147) rotate(-12)">
+        <rect x="-10" y="-5" width="20" height="13" rx="1.4" fill="#fff2cd" stroke="#8a473a"/>
+        <path d="M-9 7 0-1 9 7M-9-4 0 3 9-4" stroke="#be8236" stroke-width="1"/>
+        <circle cy="2" r="2.7" fill="#c23545"/><circle cy="2" r="1.4" stroke="#ff9876" stroke-width=".7"/>
+      </g>
     </g>
   </g>
   <!-- Foaming night clouds -->
@@ -152,7 +205,9 @@
   <path d="M-2 171C27 151 48 184 42 196C62 167 105 189 102 211Q118 190 155 211Q207 229 248 202C259 194 267 174 297 188C302 166 342 171 342 191Q349 179 363 177V245H-2Z" fill="url(#dusk)" stroke="#c49bed" stroke-width="1.4"/>
   <path d="M17 175Q37 180 35 204C47 187 86 185 94 210Q103 233 128 216Q139 210 148 216M237 214C256 209 262 189 282 192M273 215Q318 197 304 179M311 196Q331 175 347 199M253 226Q313 222 338 208" stroke="#c796d5" stroke-width=".7"/>
   <path d="M6 190C55 207 77 195 117 219S213 217 248 204S320 205 360 176" stroke="#ffcf8e" stroke-width=".9"/>
-  <use href="#spark" x="86" y="180"/><use href="#spark" x="251" y="179"/><use href="#spark" x="310" y="200"/>
+  <g transform="translate(86 180)"><use class="sirius" href="#spark"/></g>
+  <g transform="translate(251 179)"><use class="vega" href="#spark"/></g>
+  <g transform="translate(310 200)"><use class="venus" href="#spark"/></g>
   <use href="#jewel" transform="translate(148 229) scale(.86)"/><use href="#jewel" transform="translate(275 198) scale(.64)"/>
   <path d="M193 225Q212 224 225 217M187 225h-3M79 201Q93 206 105 214M321 223q17-3 31-12" stroke="#ffdd92" stroke-width=".74" stroke-dasharray=".2 3"/>
   <path d="M45 215h.1M82 225h.1M108 193h.1M268 161h.1M233 225h.1M282 182h.1M345 212h.1M54 195h.1" stroke="#ffe5a2" stroke-width="2"/>

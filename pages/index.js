@@ -11,6 +11,7 @@ import {
   ThemePicker,
   Scripture,
   useVerse,
+  useAmbience,
   stored,
   store,
   themes,
@@ -55,6 +56,8 @@ export default function Home() {
   const [selected, setDate] = useState(today);
   const lastToday = useRef(today);
   const [modal, show] = useState(null);
+  const ambience = useAmbience();
+  const animatePage = ambience.live && !modal;
   const [toast, tell] = useState(null);
   const [remoteProjects, setProjects] = useState([]);
   const projectRequest = useRef(0);
@@ -257,6 +260,7 @@ export default function Home() {
   const banner = (
     <Banner
       verse={scripture.verse}
+      live={animatePage}
       open={() => selectTab("word")}
       openArt={() => show({ kind: "postcards", title: "Thư gửi ngày mai" })}
       dayTasks={dayTasks}
@@ -278,7 +282,20 @@ export default function Home() {
         chat={chat}
       />
       <PlannerSyncNotice onEdit={editor} />
-      <main className={"wrap view-" + tab} key={tab}>
+      <main className={"wrap view-" + tab} key={tab} data-live={animatePage || undefined}>
+        <div className="atmosphere" aria-hidden="true">
+          <div className="horizon" />
+          <div className="sky-detail" />
+          {theme === "cosmic" && (
+            <>
+              <div className="constellation" />
+              <div className="orrery">
+                <i />
+                <i />
+              </div>
+            </>
+          )}
+        </div>
         {showPlan && banner}
         <div className="workspace">
           {showPlan && (
@@ -374,8 +391,10 @@ export default function Home() {
       </main>
       {modal && (
         <Modal title={modal.title} kind={modal.kind} onClose={close}>
-          {modal.kind === "postcards" && <Postcards theme={theme} change={changeTheme} />}
-          {modal.kind === "themes" && <ThemePicker theme={theme} change={changeTheme} />}
+          {modal.kind === "postcards" && (
+            <Postcards theme={theme} change={changeTheme} live={ambience.live} />
+          )}
+          {modal.kind === "themes" && <ThemePicker theme={theme} change={changeTheme} ambience={ambience} />}
           {modal.kind === "chat" && (
             <Chat
               onOpenTask={editor}

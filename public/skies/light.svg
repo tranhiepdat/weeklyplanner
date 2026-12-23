@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360">
+ <defs>
+  <linearGradient id="ray" x2="0" y2="1"><stop stop-color="#b6748f" stop-opacity="0"/><stop offset=".4" stop-color="#b6748f" stop-opacity=".22"/><stop offset=".6" stop-color="#e8b15b" stop-opacity=".28"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  <g id="pane" stroke-width="2.5" stroke="#b1844d"><path d="M0-13Q-65-74 0-132Q65-74 0-13" fill="#eaa2a5" fill-opacity=".6"/><path d="M0-51Q-31-85 0-114Q31-85 0-51" fill="#fff7ce"/><path d="M0-13-8-36 0-55 8-36Z" fill="#84baba"/></g>
+  <g id="quarter"><use href="#pane"/><use href="#pane" transform="rotate(30)"/><use href="#pane" transform="rotate(60)"/></g>
+  <g id="window" stroke="#aa7950" fill="none" stroke-width="2">
+    <circle r="152" stroke-dasharray="1 6" stroke-width="5"/><circle r="146"/><circle r="136" fill="#ffe2a2"/>
+    <use href="#quarter"/><use href="#quarter" transform="rotate(90)"/><use href="#quarter" transform="rotate(180)"/><use href="#quarter" transform="rotate(270)"/><circle r="18" fill="#fff6c4"/>
+  </g>
+ </defs>
+ <path d="M140 8h185L99 349H0V211ZM395 8h53L226 358H189ZM730 8h182L636 350H412ZM991 8h30L839 355H780ZM1188 8h31L1071 347h-90Z" fill="url(#ray)"/>
+ <g opacity=".25">
+   <use href="#window" transform="translate(93 184) rotate(5) scale(.88)"/>
+   <use href="#window" transform="translate(725 163) rotate(-13)"/>
+   <use href="#window" transform="translate(1120 179) scale(.64)"/>
+ </g>
+ <path d="M-20 137Q180 190 403 147T843 180T1220 115M-20 215Q180 240 403 184T843 150T1220 215" fill="none" stroke="#b48332" stroke-width="2.6" stroke-dasharray="1 8" opacity=".38"/>
+</svg>

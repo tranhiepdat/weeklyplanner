@@ -79,7 +79,29 @@ export function Modal({ title, onClose, children, kind }) {
     </dialog>
   );
 }
-export function ThemePicker({ theme, change }) {
+export function useAmbience() {
+  const [enabled, setEnabled] = useState(() => stored("ambient", "on") !== "off");
+  const [query] = useState(() => matchMedia("(prefers-reduced-motion: reduce)"));
+  const [reduced, setReduced] = useState(query.matches);
+  const [visible, setVisible] = useState(!document.hidden);
+  useEffect(() => {
+    const preference = () => setReduced(query.matches);
+    const visibility = () => setVisible(!document.hidden);
+    query.addEventListener("change", preference);
+    document.addEventListener("visibilitychange", visibility);
+    return () => {
+      query.removeEventListener("change", preference);
+      document.removeEventListener("visibilitychange", visibility);
+    };
+  }, [query]);
+  function toggle(value) {
+    store("ambient", value ? "on" : "off");
+    setEnabled(value);
+  }
+  return { enabled, reduced, live: enabled && !reduced && visible, toggle };
+}
+
+export function ThemePicker({ theme, change, ambience }) {
   const [hover, setHover] = useState(() => stored("hover", "on") !== "off");
   const muted = Number(stored("volume", 0.55)) === 0;
   return (
@@ -98,7 +120,19 @@ export function ThemePicker({ theme, change }) {
           />
           Âm khi rê chuột
         </label>
-        <small>{muted ? "Bật loa ở đầu trang để nghe thử" : "Bấm loa để nghe thử âm hoàn thành"}</small>
+        <label>
+          <input
+            type="checkbox"
+            checked={ambience.enabled && !ambience.reduced}
+            disabled={ambience.reduced}
+            onChange={(e) => ambience.toggle(e.target.checked)}
+          />
+          Chuyển động nền
+        </label>
+        <small>
+          {ambience.reduced && "Máy đang bật Giảm chuyển động. "}
+          {muted ? "Bật loa ở đầu trang để nghe thử" : "Bấm loa để nghe thử âm hoàn thành"}
+        </small>
       </div>
       <div className="theme-list">
         {Object.entries(themes).map(([key, title]) => (
@@ -246,7 +280,7 @@ function Progress({ name, items }) {
     </div>
   );
 }
-export function Banner({ verse, open, openArt, dayTasks, weekTasks, theme, selected, today }) {
+export function Banner({ verse, open, openArt, live, dayTasks, weekTasks, theme, selected, today }) {
   return (
     <div className="banner">
       <button
@@ -255,7 +289,7 @@ export function Banner({ verse, open, openArt, dayTasks, weekTasks, theme, selec
         aria-haspopup="dialog"
         onClick={openArt}
       >
-        <img key={theme} alt="" src={scene(theme)} fetchPriority="high" />
+        <img key={theme} alt="" src={scene(theme, live)} fetchPriority="high" />
         <span data-feedback-face>
           <Expand size={15} />
         </span>

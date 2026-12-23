@@ -1,0 +1,441 @@
+/* All decorative layers live below the content, except the little courier
+   on a task edge. No full-screen canvas, per-frame handlers or hit targets. */
+.sound-tools small {
+  flex-basis: 100%;
+}
+.atmosphere {
+  position: fixed;
+  pointer-events: none;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  contain: strict;
+}
+.horizon,
+.sky-detail,
+.constellation {
+  position: absolute;
+  inset: 0;
+}
+.horizon {
+  inset: 110px -9% auto;
+  height: clamp(290px, 34vw, 490px);
+  background: var(--sky) center / cover no-repeat;
+}
+.sky-detail {
+  inset: auto -8% -50px;
+  height: clamp(215px, 28vw, 380px);
+  background: var(--sky) center / cover no-repeat;
+  transform: scale(-1);
+  opacity: 0.62;
+}
+[data-skin="cosmic"] {
+  --sky: url(/skies/cosmic.svg);
+  --courier: url(/orbits/cosmic.svg);
+  --trail: #ffdda0;
+  --period-sky: 22s;
+  --cross-sky: nebula;
+}
+[data-skin="cosmic"] .horizon {
+  opacity: 0.74;
+  top: calc(305px - clamp(145px, 17vw, 245px));
+}
+[data-skin="cosmic"] .sky-detail {
+  background-position: 70% 50%;
+  inset-inline: -24%;
+  rotate: 15deg;
+}
+.constellation {
+  background: url(/skies/stars.svg) 5% 10% / 510px 310px;
+  opacity: 0.73;
+}
+.constellation::before {
+  position: absolute;
+  content: "";
+  inset: 0;
+  background: url(/skies/stars.svg) 86% 66% / 371px 226px;
+  transform: scaleX(-1);
+  opacity: 0.43;
+}
+/* Keep the moon and planet round on the inclined orbits. The ellipses
+   stay still, so only the two small travelers need to be composited. */
+.orrery {
+  width: clamp(470px, 72vw, 1250px);
+  aspect-ratio: 100 / 29;
+  position: absolute;
+  top: 315px;
+  left: 52%;
+  transform: translate(-50%, -50%) rotate(-12deg);
+}
+.orrery i {
+  position: absolute;
+  inset: 0;
+  border: 1.6px solid #eac7fc77;
+  border-radius: 50%;
+}
+.orrery i + i {
+  inset: 9%;
+  border-color: #f4d38073;
+  border-style: dashed;
+}
+.orrery i::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  offset-path: ellipse(50% 50% at 50% 50%);
+  offset-rotate: 0deg;
+  background: radial-gradient(circle at 30% 34%, #f8ffff 2%, #76bcff 30%, #564ccf 62%, #301b65);
+  box-shadow: 0 0 13px #96c6ffac;
+}
+.orrery i + i::before {
+  offset-distance: 50%;
+  background: #352051;
+  box-shadow:
+    inset 5px -2px 0 #ffdf93,
+    0 0 12px #ffa065ad;
+}
+[data-skin="cosmic"] .board-column {
+  background-color: color-mix(in srgb, var(--lane-bg) 87%, transparent);
+}
+[data-skin="cosmic"] :is(.agenda.card, .agenda .calendar) {
+  background-color: color-mix(in srgb, var(--paper) 91%, transparent);
+}
+[data-skin="cosmic"] .actions h2 {
+  text-shadow: 0 1px 4px #141129;
+}
+[data-skin="cosmic"] .banner {
+  background-image: url(/skies/stars.svg), radial-gradient(ellipse at 78% 60%, #664ba344, transparent 70%);
+  background-size:
+    380px auto,
+    auto;
+  background-position: 48% 40%;
+  background-blend-mode: soft-light, normal;
+}
+@media (min-width: 1100px) {
+  [data-skin="cosmic"] .calendar {
+    background-image: linear-gradient(#211d3cbc, #211d3cda), url(/skies/stars.svg);
+  }
+}
+@media (max-width: 1099px) {
+  [data-live] .atmosphere .constellation::after {
+    top: 226px;
+  }
+  .orrery {
+    top: 240px;
+    left: 58%;
+  }
+  [data-skin="cosmic"] .agenda .calendar {
+    background-color: transparent;
+  }
+  [data-skin="cosmic"] .horizon {
+    top: 92px;
+  }
+  .horizon {
+    background-size: auto 100%;
+  }
+}
+/* Each world has its own illustrated skyline and mail carrier. */
+[data-skin="cozy"] {
+  --sky: url(/skies/cozy.svg);
+  --courier: url(/orbits/cozy.svg);
+  --trail: #ed7536;
+  --cross-sky: lanterns;
+}
+[data-skin="cutie"] {
+  --sky: url(/skies/cutie.svg);
+  --courier: url(/orbits/cutie.svg);
+  --trail: #f3589f;
+  --cross-sky: sugar-cloud;
+}
+[data-skin="dark"] {
+  --sky: url(/skies/dark.svg);
+  --courier: url(/orbits/dark.svg);
+  --trail: #2394f8;
+  --cross-sky: air-current;
+  --period-sky: 8s;
+}
+[data-skin="lunar"] {
+  --sky: url(/skies/lunar.svg);
+  --courier: url(/orbits/lunar.svg);
+  --trail: #89fff5;
+  --cross-sky: pixel-transit;
+  --period-sky: 23s;
+}
+[data-skin="koi"] {
+  --sky: url(/skies/koi.svg);
+  --courier: url(/orbits/koi.svg);
+  --trail: #458b8a;
+  --cross-sky: pond;
+}
+[data-skin="nature"] {
+  --sky: url(/skies/nature.svg);
+  --courier: url(/orbits/nature.svg);
+  --trail: #69993c;
+  --cross-sky: canopy;
+  --period-sky: 10s;
+}
+[data-skin="light"] {
+  --sky: url(/skies/light.svg);
+  --courier: url(/orbits/light.svg);
+  --trail: #d59f43;
+  --cross-sky: prism;
+  --period-sky: 18s;
+}
+[data-skin="lunar"] .sky-detail {
+  transform: none;
+  bottom: -5px;
+}
+[data-skin="cozy"] .sky-detail {
+  opacity: 0.38;
+}
+[data-skin="nature"] .horizon {
+  transform-origin: 50% 10%;
+}
+@keyframes nebula {
+  from {
+    transform: translate3d(-5%, 6%, 0) rotate(-5deg);
+    opacity: 0.55;
+  }
+  to {
+    transform: translate3d(5%, -6%, 0) rotate(6deg);
+    opacity: 0.94;
+  }
+}
+@keyframes shimmer {
+  0%,
+  100% {
+    opacity: 0.32;
+  }
+  50% {
+    opacity: 0.94;
+  }
+}
+@keyframes revolution {
+  from {
+    offset-distance: 0%;
+  }
+  to {
+    offset-distance: 100%;
+  }
+}
+/* A single long exposure above the horizon, with time between passes. */
+@keyframes shooting-star {
+  0%,
+  78% {
+    opacity: 0;
+    transform: translate3d(-10vw, 32px, 0) rotate(-8deg) scaleX(0.28);
+  }
+  83% {
+    opacity: 1;
+  }
+  94%,
+  100% {
+    opacity: 0;
+    transform: translate3d(36vw, -32px, 0) rotate(-8deg);
+  }
+}
+@keyframes lanterns {
+  0%,
+  100% {
+    transform: rotate(-0.65deg) translateY(-4px);
+    opacity: 0.68;
+  }
+  55% {
+    transform: rotate(0.8deg) translateY(6px);
+    opacity: 1;
+  }
+}
+@keyframes sugar-cloud {
+  0% {
+    transform: translate(-3%, -3%);
+  }
+  55% {
+    transform: translate(1%, 3%) rotate(1deg);
+  }
+  100% {
+    transform: translate(3%, -2%);
+  }
+}
+@keyframes air-current {
+  0% {
+    transform: translate(-6%, 4%);
+    opacity: 0.24;
+  }
+  36%,
+  80% {
+    opacity: 0.98;
+  }
+  100% {
+    transform: translate(5%, -6%);
+    opacity: 0.52;
+  }
+}
+@keyframes pixel-transit {
+  to {
+    transform: translateX(6%);
+  }
+}
+@keyframes pond {
+  from {
+    transform: scale(0.96) translate(-2%, 3%);
+  }
+  to {
+    transform: scale(1.08) translate(2%, -3%);
+  }
+}
+@keyframes canopy {
+  0% {
+    transform: rotate(-1.2deg);
+  }
+  40% {
+    transform: rotate(0.7deg) translateY(-5px);
+  }
+  85%,
+  100% {
+    transform: rotate(-0.1deg);
+  }
+}
+@keyframes prism {
+  from {
+    transform: translateX(-4%) skew(-3deg);
+    opacity: 0.6;
+  }
+  to {
+    transform: translateX(4%) skew(3deg);
+    opacity: 1;
+  }
+}
+@keyframes far-current {
+  from {
+    translate: 4% -3%;
+  }
+  to {
+    translate: -4% 4%;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-live] .horizon {
+    animation: var(--cross-sky) var(--period-sky, 14s) ease-in-out infinite alternate;
+  }
+  [data-live] .sky-detail {
+    animation: far-current 19s ease-in-out infinite alternate;
+  }
+  [data-live] .constellation {
+    animation: shimmer 5.6s ease-in-out infinite;
+  }
+  [data-live] .constellation::before {
+    animation: shimmer 4.2s ease-in-out -2s infinite;
+  }
+  [data-live] .orrery i::before {
+    animation: revolution 38s linear -3s infinite;
+  }
+  [data-live] .orrery i + i::before {
+    animation-duration: 24s;
+    animation-delay: -14s;
+  }
+  [data-live] .constellation::after {
+    position: absolute;
+    content: "";
+    width: clamp(82px, 11vw, 162px);
+    height: 18px;
+    top: 298px;
+    left: 22%;
+    background:
+      url(/orbits/cosmic.svg) right center / 18px 18px no-repeat,
+      linear-gradient(90deg, transparent, #a7adfc88, #fff3bd) left center / calc(100% - 8px) 1px no-repeat;
+    animation: shooting-star 13s ease-in -6s infinite;
+  }
+  [data-skin="lunar"] [data-live] .horizon {
+    animation-timing-function: steps(60, end);
+  }
+}
+@media (max-width: 599px) {
+  .constellation {
+    background-size: 342px 208px;
+  }
+  .constellation::before {
+    display: none;
+  }
+  .horizon {
+    top: 100px;
+  }
+  .sky-detail {
+    background-size: auto 100%;
+  }
+}
+.task-orbit {
+  position: absolute;
+  inset: -1px;
+  z-index: 2;
+  pointer-events: none;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--priority-color, var(--type)) 52%, var(--trail));
+  --period-trip: 12s;
+  --delay-trip: -1.4s;
+}
+.task:nth-child(2n) .task-orbit {
+  --delay-trip: -6.6s;
+}
+.task:nth-child(3n) .task-orbit {
+  --delay-trip: -4s;
+}
+.board-column[data-group="1"] .task-orbit {
+  --period-trip: 13s;
+}
+.board-column[data-group="2"] .task-orbit {
+  --period-trip: 14s;
+}
+.task:is(.pinned, [data-urgent][data-important]) .task-orbit {
+  --period-trip: 8.5s;
+}
+.task.flying .task-orbit {
+  display: none;
+}
+@keyframes deliver {
+  from {
+    offset-distance: 0%;
+  }
+  to {
+    offset-distance: 100%;
+  }
+}
+@supports (offset-path: inset(0 round 15px)) {
+  @media (prefers-reduced-motion: no-preference) {
+    [data-live] .board:not(.dragging) .task-orbit[data-visible]::before,
+    [data-live] .board:not(.dragging) .task-orbit[data-visible]::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 16px;
+      height: 16px;
+      offset-path: inset(0 round var(--tile));
+      offset-rotate: 0deg;
+      background: var(--courier) center/contain no-repeat;
+      animation: deliver var(--period-trip) linear var(--delay-trip) infinite;
+    }
+    [data-live] .board:not(.dragging) .task-orbit[data-visible]::before {
+      width: 30px;
+      height: 6px;
+      offset-anchor: 100% 50%;
+      offset-rotate: auto;
+      background: linear-gradient(90deg, transparent, var(--trail));
+      clip-path: polygon(0 50%, 100% 28%, 100% 72%);
+    }
+    [data-skin="cosmic"] [data-live] .board:not(.dragging) .task-orbit[data-visible]::after {
+      width: 20px;
+      height: 20px;
+      background:
+        var(--courier) center/contain no-repeat,
+        radial-gradient(closest-side, #ffa03bb5, transparent);
+    }
+    [data-skin="koi"] [data-live] .board:not(.dragging) .task-orbit[data-visible]::after,
+    [data-skin="nature"] [data-live] .board:not(.dragging) .task-orbit[data-visible]::after {
+      offset-rotate: auto 22deg;
+    }
+  }
+}

@@ -1,12 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 240">
+<svg id="live" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 240">
   <title>Tiệm bánh Mây Hồng</title>
   <desc>Thỏ Bông bắt kem lên bánh phong thư, đặt dâu tây làm dấu sáp.</desc>
   <style>
     @media (prefers-reduced-motion:no-preference){
-      #glint {transform-origin:248px 162px;animation:glow 1.6s ease-out}
-      #eye {transform-origin:0 0;animation:wink 2.1s ease}
-      @keyframes glow {0%,30% {transform:scale(.15);opacity:0}60% {transform:scale(1.22)}}
-      @keyframes wink {0%,40%,53%,100%{transform:scaleY(1)}46%{transform:scaleY(.09)}}
+      :root:target #glint {transform-origin:248px 162px;animation:glow 3.8s ease-in-out infinite}
+      :root:target #eye {transform-origin:0 0;animation:wink 6.4s ease infinite}
+      :root:target .fondant {transform-origin:166px 161px;animation:pipe 6s ease-in-out infinite}
+      :root:target .bunny {transform-origin:220px 128px;animation:nod 6s ease-in-out infinite}
+      :root:target .kiss {animation:float 4.2s ease-in-out infinite}
+      :root:target .kiss + .kiss {animation-delay:-2.2s}
+      :root:target .crown {transform-origin:216px 56px;animation:bow 6s ease-in-out infinite}
+      @keyframes glow {0%,49%,100%{transform:scale(.45);opacity:.34}66%{transform:scale(1.25);opacity:1}}
+      @keyframes wink {0%,40%,46%,100%{transform:scaleY(1)}43%{transform:scaleY(.09)}}
+      @keyframes pipe {0%,66%,100%{transform:rotate(0)}20%{transform:rotate(-7deg)}35%{transform:rotate(4deg)}45%{transform:rotate(-1deg)}}
+      @keyframes nod {0%,60%,100%{transform:none}22%{transform:rotate(-4deg) translateY(3px)}42%{transform:rotate(2deg) translateY(-2px)}}
+      @keyframes float {0%,100%{transform:translateY(3px)}50%{transform:translateY(-6px)}}
+      @keyframes bow {0%,18%,65%,100%{transform:none}29%{transform:rotate(-6deg)}43%{transform:rotate(4deg)}}
     }
   </style>
   <defs>
@@ -44,13 +53,14 @@
     <rect x="314" y="44" width="30" height="10" rx="4" fill="#f492b6"/>
     <rect x="281" y="97" width="88" height="9" rx="4"/>
   </g>
-  <use href="#heart" transform="translate(329 81) scale(.8)"/>
+  <g class="kiss"><use href="#heart" transform="translate(329 81) scale(.8)"/></g>
   <path d="M0 154H360V240H0Z" fill="url(#cloth)" stroke="#bb7490" stroke-width="3"/>
   <ellipse cx="202" cy="213" rx="119" ry="14" fill="#8f7cb8" opacity=".32"/>
   <!-- Bông, piped heart bow and raspberry apron -->
   <g stroke="#773957" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
     <path d="M166 153Q166 108 215 100Q260 100 271 159Z" fill="#ff7596"/>
     <path d="M200 132l18 17 20-18 13 28h-66" fill="#ffdf92"/>
+    <g class="bunny">
     <g transform="rotate(9 210 92)">
       <path d="M172 73C133 53 132 14 151 12Q171 8 191 60M219 61C229-4 267-2 280 26C289 49 262 53 255 30L241 71" fill="#fffbeb"/>
       <path d="M176 61C156 56 144 21 155 23Q166 25 180 56M227 58Q235 21 253 21Q245 24 236 61" stroke="none" fill="#ffaabc"/>
@@ -66,17 +76,23 @@
       <path d="M199 106Q206 111 215 105Q210 124 202 114Z" fill="#ff8297" stroke-width="2.2"/>
       <path d="M204 102l3 2 3-2" fill="none"/>
       <path d="M165 109l3-3m3 4 3-3m68 1 3-3m3 4 3-3" stroke="#fff8dc" stroke-width="1.7"/>
+      <g class="crown">
       <path d="M216 52C189 20 185 38 187 52S196 70 215 58C242 73 249 65 244 43Q240 24 216 52Z" fill="#ff7394" stroke-width="2.5"/>
       <path d="M201 49l10 5m18-5-8 6" stroke="#c64267" stroke-width="2"/>
       <use href="#berry" transform="translate(215 55) scale(.94)"/>
     </g>
+    </g>
+    </g>
     <!-- Pastry bag and mittens -->
+    <g class="fondant">
     <path d="M104 100L91 77 108 77 116 68 124 94" fill="#ffe68d"/>
     <path d="M119 90C91 86 86 114 99 124L150 154 158 145Z" fill="#fff5de"/>
     <path d="M103 99L144 144M114 105L149 143" stroke="#ff9faf" stroke-width="4"/>
     <path d="M145 153L157 141 167 161Z" fill="#aee1ee" stroke-width="2"/>
     <use href="#heart" transform="translate(109 93) rotate(-28)"/>
-    <path d="M129 146Q110 139 119 122C123 116 131 116 134 122Q151 123 147 138Q143 149 129 146ZM263 157Q239 154 244 139Q246 130 255 131Q264 121 273 136Q282 151 263 157Z" fill="#fffaec"/>
+    <path d="M129 146Q110 139 119 122C123 116 131 116 134 122Q151 123 147 138Q143 149 129 146Z" fill="#fffaec"/>
+    </g>
+    <path d="M263 157Q239 154 244 139Q246 130 255 131Q264 121 273 136Q282 151 263 157Z" fill="#fffaec"/>
     <!-- Letter cake on a fluted china plate -->
     <ellipse cx="197" cy="203" rx="105" ry="17" fill="#c994de"/>
     <ellipse cx="197" cy="198" rx="106" ry="16" fill="#fff8dc" stroke-width="2.4"/>
@@ -96,8 +112,8 @@
   <use href="#mac" transform="translate(324 163) rotate(14)" color="#ff95b2"/>
   <use href="#berry" transform="translate(293 201) rotate(-45)"/>
   <use href="#berry" transform="translate(102 207) rotate(36)"/>
-  <use href="#heart" transform="translate(126 56) rotate(-18) scale(.83)"/>
-  <use href="#heart" transform="translate(287 75) rotate(20) scale(1.1)"/>
+  <g class="kiss"><use href="#heart" transform="translate(126 56) rotate(-18) scale(.83)"/></g>
+  <g class="kiss"><use href="#heart" transform="translate(287 75) rotate(20) scale(1.1)"/></g>
   <use href="#twinkle" x="291" y="122"/>
   <use href="#twinkle" x="95" y="151"/>
   <g id="glint"><use href="#twinkle" x="248" y="162"/></g>

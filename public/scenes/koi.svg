@@ -1,8 +1,50 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 240" stroke-linecap="round" stroke-linejoin="round">
+<svg id="live" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 240" stroke-linecap="round" stroke-linejoin="round">
   <style>
     @media (prefers-reduced-motion: no-preference) {
-      .boat {transform-origin:267px 111px;animation: land 1.7s cubic-bezier(.19,.66,.33,1)}
-      @keyframes land {from {transform:translate(13px,-6px) rotate(7deg)} 67% {transform:translate(-2px,1px) rotate(-2deg)} to {transform:none}}
+      :root:target .swimmer {transform-origin:180px 132px;animation: glide 8.2s ease-in-out infinite}
+      :root:target .tail {transform-origin:125px 171px;animation: sweep 4.1s ease-in-out infinite}
+      :root:target .fins {transform-origin:180px 121px;animation: paddle 4.1s -.28s ease-in-out infinite}
+      :root:target .boat {transform-origin:269px 112px;animation: float 8.2s ease-in-out infinite}
+      :root:target .wake {transform-origin:266px 115px;animation: spread 4.1s ease-out infinite}
+      :root:target .lotus {transform-origin:267px 181px;animation: rock 6.7s ease-in-out infinite}
+      @keyframes glide {
+        0%, 93%, 100% {transform:none}
+        21% {transform:translate(7px,-4px) rotate(3deg)}
+        39% {transform:translate(8px,1px) rotate(7deg)}
+        62% {transform:translate(-6px,6px) rotate(2deg)}
+        75% {transform:translate(-9px,4px) rotate(-3deg)}
+      }
+      @keyframes sweep {
+        0%, 80%, 100% {transform:none}
+        13% {transform:rotate(15deg) scaleY(.86)}
+        34% {transform:rotate(-14deg) scaleY(.85)}
+        52% {transform:rotate(10deg) scaleY(.91)}
+        68% {transform:rotate(-5deg)}
+      }
+      @keyframes paddle {
+        0%, 78%, 100% {transform:none}
+        17% {transform:rotate(-8deg) scale(.95)}
+        40% {transform:rotate(5deg)}
+        60% {transform:rotate(-4deg)}
+      }
+      @keyframes float {
+        0%, 96%, 100% {transform:none}
+        14% {transform:translate(4px,-4px) rotate(4deg)}
+        28% {transform:translate(9px,2px) rotate(-4deg)}
+        44% {transform:translate(8px,-2px) rotate(2deg)}
+        66% {transform:translate(-3px,3px) rotate(-4deg)}
+        84% {transform:translate(-5px,-3px) rotate(2deg)}
+      }
+      @keyframes spread {
+        0% {transform:scale(.46,.48);opacity:0}
+        23% {opacity:.95}
+        89%, 100% {transform:scale(1.42,1.88);opacity:0}
+      }
+      @keyframes rock {
+        0%, 84%, 100% {transform:none}
+        27% {transform:translate(3px,2px) rotate(4deg)}
+        58% {transform:translate(-2px,-2px) rotate(-3deg)}
+      }
     }
   </style>
   <defs>
@@ -55,33 +97,47 @@
   <path d="M231 15Q216 6 237 5 237-5 247 4 259-1 259 9 240 8 243 16 238 24 231 15M293 11Q290 1 303 4 308-6 315 5 332 0 331 13 322 17 316 12 307 27 302 14ZM333 45Q346 29 350 43 367 33 360 52 346 46 347 53Z" fill="#ffccb0"/>
   <path d="M0 132Q50 115 123 133T270 134Q317 119 360 108V240H0Z" fill="#10646f"/>
   <g stroke="#95d4c1" stroke-width="1.8" fill="none">
-    <ellipse cx="260" cy="115" rx="57" ry="12"/>
+    <ellipse cx="266" cy="115" rx="53" ry="12" opacity=".72"/>
+    <ellipse class="wake" cx="266" cy="115" rx="55" ry="12" opacity="0"/>
     <path d="M310 103C374 120 277 146 210 128M63 146C-4 166 44 201 134 202S281 173 205 151M115 192Q213 193 225 171M121 185Q208 181 205 159M93 187C42 180 53 158 87 152M232 194Q291 180 354 205M166 207Q247 193 298 222"/>
   </g>
   <use href="#pad" transform="translate(65 104) rotate(6)"/>
   <use href="#bloom" transform="translate(64 101) scale(.75)"/>
   <use href="#pad" transform="translate(338 100) rotate(-10) scale(.83)"/>
   <use href="#crest" transform="translate(76 111) rotate(7) scale(.86)"/>
+  <path d="M0 162Q61 214 159 214C246 214 257 175 360 173V240H0Z" fill="#143c52"/>
+  <use href="#crest" transform="translate(336 136) scale(-1.1 1.15)"/>
+  <use href="#crest" transform="translate(0 171) scale(.92 .8)"/>
+  <g fill="none" stroke="#65b8a8" stroke-width="2">
+    <path d="M9 189Q80 237 203 214T347 186M5 199Q98 245 198 220T344 193M36 222Q111 245 215 223M101 237Q188 243 303 212"/>
+  </g>
+  <g class="swimmer">
   <g fill="url(#scales)" stroke="#273939" stroke-width="2.4">
-    <path d="M184 112Q158 91 131 108C154 107 148 132 171 133ZM195 125Q219 126 224 145C210 136 200 163 182 143Z"/>
-    <path d="M128 167C99 165 106 131 65 130 84 139 75 160 100 170 76 170 84 188 56 190 86 209 112 178 129 175"/>
-    <use href="#body"/>
+      <g class="fins">
+        <path d="M184 112Q158 91 131 108C154 107 148 132 171 133ZM195 125Q219 126 224 145C210 136 200 163 182 143Z"/>
+        <path d="M155 122 140 109M159 119 149 110M192 134Q201 133 212 139M187 138Q196 146 210 140" fill="none" stroke="#894935" stroke-width="1.4"/>
+      </g>
+      <g class="tail">
+        <path d="M128 167C99 165 106 131 65 130 84 139 75 160 100 170 76 170 84 188 56 190 86 209 112 178 129 175"/>
+        <path d="M118 169Q97 159 85 143M110 169 97 164M116 174 75 191M102 175 86 181" fill="none" stroke="#894935" stroke-width="1.4"/>
+      </g>
+      <use href="#body"/>
+    </g>
+    <path d="M117 166Q124 169 130 167L132 174 119 175Z" fill="#fff0cd"/>
+    <g clip-path="url(#fish)">
+      <path d="M197 88Q213 84 218 94C214 115 190 111 197 88M159 100Q177 100 184 112C188 119 202 110 207 124L184 149C182 140 159 146 152 127ZM133 147Q149 142 158 153C161 157 175 153 177 168L149 181Q143 166 132 162Z" fill="url(#red)"/>
+      <path d="M154 102Q176 100 190 129L177 156 150 187 126 170Z" fill="url(#pattern)"/>
+      <path d="M176 91Q181 113 189 98L186 88ZM196 127Q193 118 183 124L189 134ZM155 135Q168 128 169 146L161 151 147 145ZM137 173Q147 169 152 181L134 180Z" fill="#193136"/>
+      <path d="M191 90Q183 97 192 108M205 110Q199 116 194 116M164 131Q164 114 178 109M178 139Q169 154 159 158" fill="none" stroke="#8f4130" stroke-width="1.5"/>
+    </g>
+    <path d="M205 117Q212 119 223 106M152 143Q151 129 160 122L168 132Q165 142 152 143" stroke="#633e31" stroke-width="1.6" fill="none"/>
+    <g fill="none" stroke="#894935" stroke-width="1.4">
+      <path d="M226 94Q232 85 225 78M226 97Q241 103 242 95M224 90 226 99"/>
+    </g>
+    <circle cx="204" cy="86" r="3" fill="#163842" stroke="#f8cd80"/>
+    <circle cx="219" cy="104" r="4" fill="#163842" stroke="#f8cd80" stroke-width="1.5"/>
+    <circle cx="220" cy="103" r="1" fill="#fff"/>
   </g>
-  <path d="M117 166Q124 169 130 167L132 174 119 175Z" fill="#fff0cd"/>
-  <g clip-path="url(#fish)">
-    <path d="M197 88Q213 84 218 94C214 115 190 111 197 88M159 100Q177 100 184 112C188 119 202 110 207 124L184 149C182 140 159 146 152 127ZM133 147Q149 142 158 153C161 157 175 153 177 168L149 181Q143 166 132 162Z" fill="url(#red)"/>
-    <path d="M154 102Q176 100 190 129L177 156 150 187 126 170Z" fill="url(#pattern)"/>
-    <path d="M176 91Q181 113 189 98L186 88ZM196 127Q193 118 183 124L189 134ZM155 135Q168 128 169 146L161 151 147 145ZM137 173Q147 169 152 181L134 180Z" fill="#193136"/>
-    <path d="M191 90Q183 97 192 108M205 110Q199 116 194 116M164 131Q164 114 178 109M178 139Q169 154 159 158" fill="none" stroke="#8f4130" stroke-width="1.5"/>
-  </g>
-  <path d="M205 117Q212 119 223 106M152 143Q151 129 160 122L168 132Q165 142 152 143" stroke="#633e31" stroke-width="1.6" fill="none"/>
-  <g fill="none" stroke="#894935" stroke-width="1.4">
-    <path d="M155 122 140 109M159 119 149 110M192 134Q201 133 212 139M187 138Q196 146 210 140M118 169Q97 159 85 143M110 169 97 164M116 174 75 191M102 175 86 181"/>
-    <path d="M226 94Q232 85 225 78M226 97Q241 103 242 95M224 90 226 99"/>
-  </g>
-  <circle cx="204" cy="86" r="3" fill="#163842" stroke="#f8cd80"/>
-  <circle cx="219" cy="104" r="4" fill="#163842" stroke="#f8cd80" stroke-width="1.5"/>
-  <circle cx="220" cy="103" r="1" fill="#fff"/>
   <g class="boat" stroke="#62362b" stroke-width="1.8">
     <g transform="translate(252 81) rotate(-9)">
       <rect width="31" height="23" rx="1.5" fill="#fff7d5"/>
@@ -92,15 +148,11 @@
     <path d="M255 114 269 104 303 93 282 114Z" fill="#edb969"/>
     <path d="M268 105 282 114" stroke="#b2743c" stroke-width="1.5"/>
   </g>
-  <path d="M0 162Q61 214 159 214C246 214 257 175 360 173V240H0Z" fill="#143c52"/>
-  <use href="#crest" transform="translate(336 136) scale(-1.1 1.15)"/>
-  <use href="#crest" transform="translate(0 171) scale(.92 .8)"/>
-  <g fill="none" stroke="#65b8a8" stroke-width="2">
-    <path d="M9 189Q80 237 203 214T347 186M5 199Q98 245 198 220T344 193M36 222Q111 245 215 223M101 237Q188 243 303 212"/>
-  </g>
+  <g class="lotus">
   <use href="#pad" transform="translate(263 183) rotate(-8) scale(-1.14 1.16)"/>
-  <use href="#pad" transform="translate(322 199) rotate(-3) scale(1.4)"/>
-  <use href="#bloom" transform="translate(269 178) rotate(4) scale(1.08)"/>
+    <use href="#pad" transform="translate(322 199) rotate(-3) scale(1.4)"/>
+    <use href="#bloom" transform="translate(269 178) rotate(4) scale(1.08)"/>
+  </g>
   <use href="#pad" transform="translate(59 230) scale(1.5)"/>
   <path d="M124 88Q134 78 143 85 130 94 124 88M238 139Q247 127 255 135 246 141 238 139M189 185Q197 176 205 184 195 190 189 185M306 79Q303 69 312 65 315 77 306 79M294 214Q296 205 309 209 303 217 294 214" fill="#ffac96"/>
 </svg>
