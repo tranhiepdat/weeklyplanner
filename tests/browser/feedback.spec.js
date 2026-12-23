@@ -153,8 +153,8 @@ test("mouse and keyboard feedback stays local and idle motion is limited to scen
   expect(await effects(page)).toEqual([]);
   expect(await palette.boundingBox()).toEqual(resting);
   await palette.press("Enter");
-  await sample(page, "cosmic").click();
-  await expect(page.locator("html")).toHaveAttribute("data-skin", "cosmic");
+  await sample(page, "nature").click();
+  await expect(page.locator("html")).toHaveAttribute("data-skin", "nature");
   await page.locator('[data-row="job-1"] .task-title').click();
   await expect(page.locator('.completed-group [data-row="job-1"]')).toBeVisible();
   const seen = await effects(page);
@@ -182,7 +182,7 @@ test("mouse and keyboard feedback stays local and idle motion is limited to scen
   expect(loops.length).toBeGreaterThan(0);
   expect(loops.filter(([, allowed]) => !allowed)).toEqual([]);
   expect(loops.map(([name]) => name)).toEqual(
-    expect.arrayContaining(["deliver", "shimmer", "revolution", "paint-stroke", "breathe", "buoy"]),
+    expect.arrayContaining(["deliver", "canopy", "far-current", "paint-stroke", "breathe", "buoy"]),
   );
   expect(errors).toEqual([]);
 });
@@ -195,8 +195,8 @@ test("reduced motion changes skins without inserting any feedback animation", as
   await sample(page, "cutie").click();
   await expect(page.locator("html")).toHaveAttribute("data-skin", "cutie");
   await page.locator(".palette").press("Enter");
-  await sample(page, "koi").press("Space");
-  await expect(page.locator("html")).toHaveAttribute("data-skin", "koi");
+  await sample(page, "aura").press("Space");
+  await expect(page.locator("html")).toHaveAttribute("data-skin", "aura");
   await page.evaluate(
     () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
   );
@@ -250,8 +250,8 @@ test("priority charms and completion seals follow the theme, then leave no effec
   const row = page.locator('[data-row="job-0"]');
   await expect(row.locator(".urgent .charm")).toHaveAttribute("data-charm", "cozy-urgent");
   await page.locator(".palette").click();
-  await sample(page, "lunar").click();
-  await expect(row.locator(".important .charm")).toHaveAttribute("data-charm", "lunar-important");
+  await sample(page, "light").click();
+  await expect(row.locator(".important .charm")).toHaveAttribute("data-charm", "light-important");
   const names = await row.evaluate(
     (el) =>
       new Promise((resolve) => {
@@ -266,7 +266,7 @@ test("priority charms and completion seals follow the theme, then leave no effec
         el.querySelector(".task-title").click();
       }),
   );
-  expect(names).toEqual(expect.arrayContaining(["ink-trail", "sheen", "seal-vinyl", "draw-seal"]));
+  expect(names).toEqual(expect.arrayContaining(["ink-trail", "sheen", "seal-engrave", "draw-seal"]));
   await expect(row).toHaveClass(/completed/);
   await expect(page.locator(".finish-seal")).toHaveCount(0);
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -291,11 +291,11 @@ test("theme sound previews keep the current skin and the hover switch works inde
     };
   });
   await page.locator(".palette").click();
-  await expect(page.locator(".listen:disabled")).toHaveCount(22);
+  await expect(page.locator(".listen:disabled")).toHaveCount(16);
   await page.keyboard.press("Escape");
   await page.locator(".tools button[aria-label^='Âm lượng']").click();
   await page.locator(".palette").click();
-  const listen = page.getByRole("button", { name: "Nghe thử Alpine Express" });
+  const listen = page.getByRole("button", { name: "Nghe thử Peach" });
   await expect(listen).toBeEnabled();
   const count = () => page.evaluate(() => window.attacks.length);
   const before = await count();
@@ -313,7 +313,7 @@ test("theme sound previews keep the current skin and the hover switch works inde
   // Allow the preview chord to decay before an intentional pointer entry.
   await page.waitForTimeout(650);
   const taps = await count();
-  await sample(page, "cosmic").hover();
+  await sample(page, "nature").hover();
   await expect.poll(count).toBeGreaterThan(taps);
   expect(errors).toEqual([]);
 });
@@ -395,8 +395,8 @@ test("ambient motion pauses in dialogs, honors the system setting, and remembers
   await page.locator(".palette").click();
   await expect(toggle).not.toBeChecked();
   await toggle.check();
-  await sample(page, "cosmic").click();
-  await expect(art).toHaveAttribute("src", "/scenes/cosmic.svg?motion=1#live");
+  await sample(page, "nature").click();
+  await expect(art).toHaveAttribute("src", "/scenes/nature.svg?motion=1#live");
   await expect.poll(loops).toBeGreaterThan(0);
   expect(errors).toEqual([]);
 });

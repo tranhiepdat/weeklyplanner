@@ -22,25 +22,12 @@ import {
   RefreshCw,
   BookHeart,
 } from "lucide-react";
-import { collection, scene, wellbeing, isWellbeing, useSkin } from "../lib/skin";
+import { themeGroups, themes, scene, isWellbeing, useSkin } from "../lib/skin";
 import { sound, tune } from "../lib/sound";
 import { VERSES } from "../lib/verses";
 import { advance, dayIndex, dayNames } from "../lib/catalog";
 import { requestJson } from "../lib/planner-store";
 
-export const classics = {
-  cozy: "Cozy",
-  cutie: "Cutie",
-  azure: "Azure",
-  signal: "Signal",
-  dark: "Ocean Glass",
-  cosmic: "Hội An",
-  koi: "Alpine Express",
-  lunar: "Vinyl Club",
-  light: "Sacred",
-  nature: "Nature",
-};
-export const themes = { ...wellbeing, ...collection, ...classics };
 const volumes = [1, 0.55, 0.25, 0];
 export function stored(key, def) {
   try {
@@ -143,11 +130,7 @@ export function ThemePicker({ theme, change, ambience }) {
           {muted ? "Bật loa ở đầu trang để nghe thử" : "Bấm loa để nghe thử âm hoàn thành"}
         </small>
       </div>
-      {[
-        ["Bộ sưu tập mới", wellbeing],
-        ["Tranh minh họa", collection],
-        ["Giao diện trước đây", classics],
-      ].map(([heading, group]) => (
+      {themeGroups.map(([heading, group]) => (
         <section className="theme-group" key={heading}>
           <h3>{heading}</h3>
           <div className="theme-list">

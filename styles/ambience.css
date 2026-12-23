@@ -12,8 +12,7 @@
   contain: strict;
 }
 .horizon,
-.sky-detail,
-.constellation {
+.sky-detail {
   position: absolute;
   inset: 0;
 }
@@ -29,118 +28,7 @@
   transform: scale(-1);
   opacity: 0.62;
 }
-[data-skin="cosmic"] {
-  --sky: url(/skies/cosmic.svg);
-  --courier: url(/orbits/cosmic.svg);
-  --trail: #ffdda0;
-  --star: url(/orbits/star.svg);
-  --period-sky: 11s;
-  --cross-sky: river;
-}
-[data-skin="cosmic"] .task[data-important] .task-orbit {
-  --courier: var(--star);
-}
-[data-skin="cosmic"] .horizon {
-  opacity: 0.74;
-  top: calc(305px - clamp(145px, 17vw, 245px));
-}
-[data-skin="cosmic"] .sky-detail {
-  background-position: 70% 50%;
-  inset-inline: -24%;
-  rotate: 15deg;
-}
-.constellation {
-  background:
-    url(/skies/stars.svg) 5% 10% / 510px 310px,
-    radial-gradient(ellipse 38% 17% at 38% 28%, #9f76ff61, transparent),
-    radial-gradient(ellipse 40% 24% at 80% 14%, #21909c6e, transparent);
-  opacity: 0.73;
-}
-.constellation::before {
-  position: absolute;
-  content: "";
-  inset: 0;
-  background: url(/skies/stars.svg) 86% 66% / 371px 226px;
-  transform: scaleX(-1);
-  opacity: 0.43;
-}
-/* Keep the moon and planet round on the inclined orbits. The ellipses
-   stay still, so only the two small travelers need to be composited. */
-.orrery {
-  width: clamp(470px, 72vw, 1250px);
-  aspect-ratio: 100 / 29;
-  position: absolute;
-  top: 315px;
-  left: 52%;
-  transform: translate(-50%, -50%) rotate(-12deg);
-}
-.orrery i {
-  position: absolute;
-  inset: 0;
-  border: 1.6px solid #eac7fc77;
-  border-radius: 50%;
-}
-.orrery i + i {
-  inset: 9%;
-  border-color: #f4d38073;
-  border-style: dashed;
-}
-.orrery i::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  offset-path: ellipse(50% 50% at 50% 50%);
-  offset-rotate: 0deg;
-  background: radial-gradient(circle at 30% 34%, #f8ffff 2%, #76bcff 30%, #564ccf 62%, #301b65);
-  box-shadow: 0 0 13px #96c6ffac;
-}
-.orrery i + i::before {
-  offset-distance: 50%;
-  background: #152746;
-  box-shadow:
-    inset 5px -2px 0 #ffdf93,
-    0 0 12px #ffa065ad;
-}
-[data-skin="cosmic"] .board-column {
-  background-color: color-mix(in srgb, var(--lane-bg) 87%, transparent);
-}
-[data-skin="cosmic"] :is(.agenda.card, .agenda .calendar) {
-  background-color: color-mix(in srgb, var(--paper) 91%, transparent);
-}
-[data-skin="cosmic"] .actions h2 {
-  text-shadow: 0 1px 4px #141129;
-}
-[data-skin="cosmic"] .banner {
-  background-image: url(/skies/stars.svg), radial-gradient(ellipse at 78% 60%, #664ba344, transparent 70%);
-  background-size:
-    380px auto,
-    auto;
-  background-position: 48% 40%;
-  background-blend-mode: soft-light, normal;
-}
-@media (min-width: 1100px) {
-  [data-skin="cosmic"] .calendar {
-    background-image: linear-gradient(#13243ebf, #13243eb8), url(/skies/stars.svg);
-  }
-}
 @media (max-width: 1099px) {
-  [data-live] .atmosphere .constellation::after {
-    top: 226px;
-  }
-  .orrery {
-    top: 240px;
-    left: 58%;
-  }
-  [data-skin="cosmic"] .agenda .calendar {
-    background-color: transparent;
-  }
-  [data-skin="cosmic"] .horizon {
-    top: 92px;
-  }
   .horizon {
     background-size: auto 100%;
   }
@@ -158,26 +46,6 @@
   --trail: #f3589f;
   --cross-sky: sugar-cloud;
 }
-[data-skin="dark"] {
-  --sky: url(/skies/dark.svg);
-  --courier: url(/orbits/dark.svg);
-  --trail: #078498;
-  --cross-sky: ocean-current;
-  --period-sky: 8s;
-}
-[data-skin="lunar"] {
-  --sky: url(/skies/lunar.svg);
-  --courier: url(/orbits/lunar.svg);
-  --trail: #ff9768;
-  --cross-sky: turntable;
-  --period-sky: 13s;
-}
-[data-skin="koi"] {
-  --sky: url(/skies/koi.svg);
-  --courier: url(/orbits/koi.svg);
-  --trail: #458b8a;
-  --cross-sky: rail;
-}
 [data-skin="nature"] {
   --sky: url(/skies/nature.svg);
   --courier: url(/orbits/nature.svg);
@@ -192,58 +60,11 @@
   --cross-sky: prism;
   --period-sky: 18s;
 }
-[data-skin="lunar"] .sky-detail {
-  transform: none;
-  bottom: -5px;
-}
 [data-skin="cozy"] .sky-detail {
   opacity: 0.38;
 }
 [data-skin="nature"] .horizon {
   transform-origin: 50% 10%;
-}
-@keyframes river {
-  from {
-    transform: translate3d(-5%, 6%, 0) rotate(-5deg);
-    opacity: 0.55;
-  }
-  to {
-    transform: translate3d(5%, -6%, 0) rotate(6deg);
-    opacity: 0.94;
-  }
-}
-@keyframes shimmer {
-  0%,
-  100% {
-    opacity: 0.32;
-  }
-  50% {
-    opacity: 0.94;
-  }
-}
-@keyframes revolution {
-  from {
-    offset-distance: 0%;
-  }
-  to {
-    offset-distance: 100%;
-  }
-}
-/* A single long exposure above the horizon, with time between passes. */
-@keyframes shooting-star {
-  0%,
-  78% {
-    opacity: 0;
-    transform: translate3d(-10vw, 32px, 0) rotate(-8deg) scaleX(0.28);
-  }
-  83% {
-    opacity: 1;
-  }
-  94%,
-  100% {
-    opacity: 0;
-    transform: translate3d(36vw, -32px, 0) rotate(-8deg);
-  }
 }
 @keyframes lanterns {
   0%,
@@ -265,20 +86,6 @@
   }
   100% {
     transform: translate(3%, -2%);
-  }
-}
-@keyframes ocean-current {
-  0% {
-    transform: translate(-6%, 4%);
-    opacity: 0.24;
-  }
-  36%,
-  80% {
-    opacity: 0.98;
-  }
-  100% {
-    transform: translate(5%, -6%);
-    opacity: 0.52;
   }
 }
 @keyframes turntable {
@@ -331,42 +138,8 @@
   [data-live] .sky-detail {
     animation: far-current 13s ease-in-out infinite alternate;
   }
-  [data-live] .constellation {
-    animation: shimmer 5.6s ease-in-out infinite;
-  }
-  [data-live] .constellation::before {
-    animation: shimmer 4.2s ease-in-out -2s infinite;
-  }
-  [data-live] .orrery i::before {
-    animation: revolution 38s linear -3s infinite;
-  }
-  [data-live] .orrery i + i::before {
-    animation-duration: 24s;
-    animation-delay: -14s;
-  }
-  [data-live] .constellation::after {
-    position: absolute;
-    content: "";
-    width: clamp(82px, 11vw, 162px);
-    height: 18px;
-    top: 298px;
-    left: 22%;
-    background:
-      var(--star) right center / 18px 18px no-repeat,
-      linear-gradient(90deg, transparent, #a7adfc88, #fff3bd) left center / calc(100% - 8px) 1px no-repeat;
-    animation: shooting-star 13s ease-in -6s infinite;
-  }
-  [data-skin="lunar"] [data-live] .horizon {
-    animation-timing-function: ease-in-out;
-  }
 }
 @media (max-width: 599px) {
-  .constellation {
-    background-size: 342px 208px, auto, auto;
-  }
-  .constellation::before {
-    display: none;
-  }
   .horizon {
     top: 100px;
   }
@@ -676,26 +449,6 @@ html {
     rotate: 12deg;
   }
 }
-@keyframes record-spin {
-  to {
-    rotate: 360deg;
-  }
-}
-@keyframes rise {
-  0%,
-  100% {
-    translate: 0 2px;
-    scale: 1 0.93;
-  }
-  33% {
-    translate: 3px -3px;
-    scale: 0.94 1.04;
-  }
-  68% {
-    translate: -3px -2px;
-    scale: 1;
-  }
-}
 @media (prefers-reduced-motion: no-preference) {
   [data-live] .daylight::before {
     animation: crosswind 9s ease-in-out infinite alternate;
@@ -708,12 +461,6 @@ html {
   }
   [data-live] .passing {
     animation: promenade 11s linear infinite alternate;
-  }
-  [data-skin="lunar"] [data-live] .daylight i:first-child {
-    animation: record-spin 4.5s linear infinite;
-  }
-  [data-skin="dark"] [data-live] .daylight i:first-child {
-    animation: rise 3.8s ease infinite;
   }
 }
 @media (max-width: 1099px) {
@@ -814,26 +561,6 @@ html[data-skin] .board-column > .session-title > i {
 }
 html[data-skin="light"] .board-column > .session-title > i {
   background: linear-gradient(90deg, transparent, #b8893d);
-}
-html[data-skin="lunar"] .board-column > .session-title > i {
-  height: 14px;
-  clip-path: polygon(
-    0% 49%,
-    24% 18%,
-    44% 42%,
-    55% 2%,
-    63% 38%,
-    82% 16%,
-    100% 41%,
-    100% 60%,
-    82% 84%,
-    63% 62%,
-    55% 98%,
-    44% 58%,
-    24% 82%,
-    0% 51%
-  );
-  background: repeating-linear-gradient(90deg, var(--tone) 0 2px, transparent 2px 4px);
 }
 html[data-skin] .task:not(.completed, .finishing):has(.task-orbit) {
   background-image: linear-gradient(

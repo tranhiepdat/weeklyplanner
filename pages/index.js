@@ -24,13 +24,12 @@ import {
   useAmbience,
   stored,
   store,
-  themes,
 } from "../components/Header";
 import { Mood, useMoods } from "../components/Mood";
 import { Board } from "../components/Board";
 import { advance, dayIndex, dayNames, shortDate, weekOf } from "../lib/catalog";
 import { taskBaseScore } from "../lib/analytics";
-import { defaultSkin, inCollection, isWellbeing, SkinContext } from "../lib/skin";
+import { resolveSkin, inCollection, isWellbeing, SkinContext } from "../lib/skin";
 import { useFeedback } from "../lib/feedback";
 import { sound, tune } from "../lib/sound";
 
@@ -99,7 +98,7 @@ export default function Home() {
   const planner = usePlanner();
   useFeedback();
   const { today, tasks, sync, isDemo, getSnapshot, changeBoard, undoBoard } = planner;
-  const [theme, setTheme] = useState(() => pref("theme", themes, defaultSkin));
+  const [theme, setTheme] = useState(() => resolveSkin(stored("theme", "")));
   const [tab, setTab] = useState(() => pref("tab", { plan: 1, stats: 1, word: 1 }, "plan"));
   const [mode, setMode] = useState(() => pref("sortmode", modes, "priority"));
   const [selected, setDate] = useState(today);
@@ -363,15 +362,6 @@ export default function Home() {
           <div className="horizon" />
           <div className="sky-detail" />
           <div className="passing" />
-          {theme === "cosmic" && (
-            <>
-              <div className="constellation" />
-              <div className="orrery">
-                <i />
-                <i />
-              </div>
-            </>
-          )}
         </div>
         {showPlan && banner}
         {moodFirst && moodCard}
