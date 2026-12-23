@@ -18,8 +18,7 @@ import {
   flags,
   group,
   movePatches,
-  sessionIndex,
-  sortTasks,
+  sortDayTasks,
   targetAt,
   typeIndex,
   TYPES,
@@ -113,28 +112,14 @@ export function Board({
   // Pointer movement only changes the insertion marker. Reuse the sorted lanes
   // and their layout signature until the underlying list changes.
   const { groups, doneCount, pending, layout } = useMemo(() => {
+    const { bySession, doneCount, pending } = sortDayTasks(items, mode, finishing);
     const groups = sections.map(([key, name, Icon, label]) => ({
       key,
       name,
       Icon,
       label,
-      rows: [],
-      finished: [],
+      ...bySession.get(key),
     }));
-    const bySession = new Map(groups.map((section) => [section.key, section]));
-    let doneCount = 0,
-      pending = false;
-    for (const task of items) {
-      const section = bySession.get(sessionIndex(task));
-      if (task.done && !finishing(task)) {
-        section.finished.push(task);
-        doneCount++;
-      } else {
-        section.rows.push(task);
-        if (task.id.startsWith("temp-")) pending = true;
-      }
-    }
-    for (const section of groups) section.rows = sortTasks(section.rows, mode);
     const layout = JSON.stringify([
       ...groups.map((g) => g.rows.map((t) => [t.id, group(t, mode), t.planOrder, t.done])),
       ...groups.map((g) => g.finished.map((t) => t.id)),

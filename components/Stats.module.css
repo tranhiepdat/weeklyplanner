@@ -16,6 +16,12 @@
 :global(html[data-skin="cosmic"]) .panel :is(.periods, .todayAward, .empty, .insight, .strip, .bar, .column) {
   border-radius: 0;
 }
+:global(html[data-skin="cosmic"]) .panel {
+  font-weight: 400;
+}
+:global(html[data-skin="cosmic"]) .panel :is(button, strong, small, b, h2, h3, summary, .todayAward) {
+  font-weight: 500;
+}
 
 .panel button {
   color: inherit;

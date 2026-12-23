@@ -1,11 +1,20 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { contacts } from "../lib/contacts.js";
 
 const skins = [
-  "trail", "tide", "lime", "haze", "peach", "cosmic",
-  "radish", "apple", "meadow", "ribbon",
-  "cutie", "light", "nature",
+  "trail",
+  "tide",
+  "lime",
+  "haze",
+  "peach",
+  "cosmic",
+  "radish",
+  "apple",
+  "meadow",
+  "ribbon",
+  "cutie",
+  "light",
+  "nature",
 ];
 const actions = [
   "tap",
@@ -121,8 +130,7 @@ test("ambient, error and unknown actions stay silent even after activation", asy
   assert.equal(soundCount(), 9);
 });
 
-test("the contact bank includes only active skins and the default sound is Forest Walk", async (t) => {
-  assert.deepEqual(new Set(Object.keys(contacts)), new Set(skins));
+test("the default and unknown themes sound like Forest Walk", async (t) => {
   const { play, tune } = await fixture(t);
   const initial = play("select")[0].buffer;
   tune("trail", 1);
@@ -143,10 +151,10 @@ test("hover stays silent before and after audio activation and cannot interfere 
   sound("hover", "cosmic");
   assert.equal(ctx.sources.length, 0);
   sound("tap");
-  assert.equal(ctx.sources.length, 2);
+  assert.equal(ctx.sources.length, 1);
   ctx.currentTime += 1;
   sound("hover");
-  assert.equal(ctx.sources.length, 2);
+  assert.equal(ctx.sources.length, 1);
   ctx.state = "suspended";
   sound("hover");
   assert.equal(ctx.resumes, 0);
@@ -214,11 +222,10 @@ test("idle warmup never stalls a press, ignores stale requests and skips already
   assert.equal(ctx.buffers.length, 0);
   primeSound();
   run(10);
-  assert.equal(ctx.buffers.length, 2);
+  assert.equal(ctx.buffers.length, 1);
   assert.equal(ctx.sources.length, 0);
-  sound("done");
+  sound("tap");
   assert.equal(ctx.buffers[0], ctx.sources[0].buffer);
-  assert.equal(ctx.buffers[1], ctx.sources[1].buffer);
   primeSound();
   assert.equal(pending.length, 0);
 });
@@ -233,7 +240,8 @@ function spectrum(buffer) {
     for (let hz = 100; hz <= 1000; hz += 50) {
       // Goertzel filter for a 20 ms slice.
       const a = 2 * Math.cos((2 * Math.PI * hz) / buffer.sampleRate);
-      let prev = 0, last = 0;
+      let prev = 0,
+        last = 0;
       for (let i = start; i < start + step; i++) {
         const next = (x[i] || 0) + a * last - prev;
         prev = last;
@@ -246,7 +254,7 @@ function spectrum(buffer) {
   return bins.map((value) => value / norm);
 }
 
-test("date contacts differ in their spectrum and timing even with volume normalized", async (t) => {
+test("date selections differ in their spectrum and timing even with volume normalized", async (t) => {
   const { play } = await fixture(t);
   const seen = new Map();
   for (const skin of skins) {
@@ -264,34 +272,29 @@ function finalRate(voice) {
   return events.at(-1)?.[1] ?? value;
 }
 
-test("each theme has a unique pair of recorded strokes and a distinct completion rhythm", async (t) => {
+test("themes have distinct taps and completion phrases, with a longer final reward", async (t) => {
   const { tune, play, contexts } = await fixture(t);
-  const rhythms = new Set();
-  const recordings = new Set();
+  const taps = new Set();
+  const phrases = new Set();
   for (const skin of skins) {
     tune(skin, 0.55);
-    const [down, up] = play("tap");
-    for (const v of [down, up])
-      recordings.add(v.buffer.getChannelData(0).slice(60, 180).join());
+    const [tap] = play("tap");
+    taps.add(tap.buffer.getChannelData(0).slice(60, 180).join());
     const ctx = contexts[0];
-    for (const [action, keys] of [["save", 2], ["add", 2], ["done", 2], ["win", 3]]) {
-      const voices = play(action);
-      assert.equal(voices.length, 2 * keys);
-      assert.equal(voices[0].startTime, ctx.currentTime);
-      for (let i = 0; i < voices.length; i++) {
-        assert.equal(voices[i].buffer, i % 2 ? up.buffer : down.buffer);
-        if (i) assert.ok(voices[i].startTime > voices[i - 1].startTime);
-        if (i > 1) assert.ok(voices[i].output.gain.value < voices[i - 2].output.gain.value);
-      }
-      if (action === "done") {
-        const gap = Math.round(1000 * (voices[2].startTime - voices[0].startTime));
-        assert.ok(gap >= 105 && gap <= 170);
-        rhythms.add(gap);
-      }
-    }
+    const done = play("done");
+    assert.ok(done.length >= 4);
+    const signature = done.map((v) => [
+      Math.round((v.startTime - ctx.currentTime) * 1000),
+      spectrum(v.buffer),
+    ]);
+    phrases.add(JSON.stringify(signature));
+    const win = play("win");
+    assert.equal(win.length, done.length + 1);
+    assert.ok(win.at(-1).startTime > win.at(-2).startTime);
+    assert.ok(win.at(-1).output.gain.value < win[0].output.gain.value);
   }
-  assert.equal(recordings.size, skins.length * 2);
-  assert.equal(rhythms.size, skins.length);
+  assert.equal(taps.size, skins.length);
+  assert.equal(phrases.size, skins.length);
   assert.equal(contexts.length, 1);
 });
 
@@ -316,7 +319,7 @@ test("fast sound previews replace the previous phrase without blocking the next 
   assert.equal(ctx.sources.at(-2).buffer, actual.buffer);
 });
 
-test("repeated gestures vary key size without allocating new samples", async (t) => {
+test("repeated gestures vary pitch slightly without allocating new samples", async (t) => {
   const { play, primeSound } = await fixture(t);
   primeSound();
   for (const gesture of ["select", "tap"]) {
@@ -326,30 +329,22 @@ test("repeated gestures vary key size without allocating new samples", async (t)
   }
 });
 
-test("soft recorded attacks have no pitch sweep, sustained tone or added melodic layers", async (t) => {
+test("short, rounded taps preview the same notes as the actual controls", async (t) => {
   const { tune, play } = await fixture(t);
   for (const skin of skins) {
     tune(skin, 1);
-    const [down, up] = play("tap", skin);
-    for (const voice of [down, up]) {
-      const samples = voice.buffer.getChannelData(0);
-      const ms = voice.buffer.sampleRate / 1000;
-      const energy = (from, to) => samples.subarray(from * ms, to * ms).reduce((sum, x) => sum + x * x, 0);
-      const total = energy(0, 120);
-      assert.ok(energy(0, 4) < total * .01, skin);
-      assert.ok(energy(4, 45) > total * .85, skin);
-      assert.ok(energy(70, 120) < total * .01, skin);
-    }
+    const [preview] = play("tap", skin);
+    const samples = preview.buffer.getChannelData(0);
+    const ms = preview.buffer.sampleRate / 1000;
+    const energy = (from, to) => samples.subarray(from * ms, to * ms).reduce((sum, x) => sum + x * x, 0);
+    const total = energy(0, 120);
+    assert.ok(energy(0, 2) < total * 0.01, skin);
+    assert.ok(energy(2, 45) > total * 0.85, skin);
+    assert.ok(energy(70, 120) < total * 0.01, skin);
     const [actual] = play("tap");
-    assert.equal(actual.buffer, down.buffer);
-    assert.equal(actual.output.gain.value, down.output.gain.value);
-    assert.equal(finalRate(actual), finalRate(down));
-    for (const action of actions) {
-      for (const voice of play(action)) {
-        assert.ok([down.buffer, up.buffer].includes(voice.buffer));
-        assert.deepEqual(voice.playbackRate.events, []);
-      }
-    }
+    assert.equal(actual.buffer, preview.buffer);
+    assert.equal(actual.output.gain.value, preview.output.gain.value);
+    assert.equal(finalRate(actual), finalRate(preview));
   }
 });
 
@@ -359,16 +354,16 @@ test("quick presses fade the preceding key and recover full strength after a pau
   const ctx = contexts[0];
   const initial = [...ctx.sources];
   const level = initial[0].output.gain.value;
-  ctx.currentTime = .09;
+  ctx.currentTime = 0.09;
   sound("tap");
   for (const voice of initial) {
     assert.ok(voice.stopped);
-    assert.deepEqual(voice.output.gain.events.at(-1), ["linear", 0, ctx.currentTime + .012]);
+    assert.deepEqual(voice.output.gain.events.at(-1), ["linear", 0, ctx.currentTime + 0.012]);
   }
-  assert.ok(ctx.sources.at(-2).output.gain.value < level);
-  ctx.currentTime = .4;
+  assert.ok(ctx.sources.at(-1).output.gain.value < level);
+  ctx.currentTime = 0.4;
   sound("tap");
-  assert.equal(ctx.sources.at(-2).output.gain.value, level);
+  assert.equal(ctx.sources.at(-1).output.gain.value, level);
 });
 
 test("saving, adding, checking and moving have distinct attacks, materials and release timing", async (t) => {
@@ -398,22 +393,19 @@ test("saving, adding, checking and moving have distinct attacks, materials and r
 
 test("bounded, non-looping one-shots reuse a small cache with smooth edges and damped tails", async (t) => {
   const { tune, play, contexts } = await fixture(t);
-  let cached;
-  for (let pass = 0; pass < 2; pass++) {
-    for (const skin of skins) {
-      tune(skin, 1);
-      for (const cue of actions) play(cue);
-    }
-    cached ??= contexts[0].buffers.length;
-    assert.equal(contexts[0].buffers.length, cached);
+  for (const skin of skins) {
+    tune(skin, 1);
+    for (const cue of actions) play(cue);
+    const count = contexts[0].buffers.length;
+    // Reusing one theme must be allocation-free after every action has played.
+    for (const cue of actions) play(cue);
+    assert.equal(contexts[0].buffers.length, count);
   }
   const { buffers, sources } = contexts[0];
-  let bytes = 0;
   for (const buffer of buffers) {
     const samples = buffer.getChannelData(0);
-    bytes += samples.byteLength;
     assert.equal(buffer.channels, 1);
-    assert.equal(buffer.sampleRate, 16000);
+    assert.equal(buffer.sampleRate, 24000);
     assert.ok(buffer.duration > 0.04 && buffer.duration < 0.91);
     assert.ok(samples[0] === 0 && samples.at(-1) === 0);
     let peak = 0,
@@ -427,14 +419,13 @@ test("bounded, non-looping one-shots reuse a small cache with smooth edges and d
       if (i > samples.length * 0.8) tail += sample * sample;
       if (i) edge += (sample - samples[i - 1]) ** 2;
     }
-    // Normalize energy, not peaks: the natural crest of each recorded key varies.
-    assert.ok(peak > 0.3 && peak < 0.9);
-    assert.ok(energy >= 10 && energy <= 16);
+    // PCM is scaled by the per-note gain before mixing.
+    assert.ok(peak > 0.5 && peak < 1.5);
     assert.ok(energy > 1 && tail / energy < 0.002);
     // Catch unfiltered noise or an accidental high-frequency carrier.
     assert.ok(edge / energy < 0.65);
   }
-  assert.ok(bytes < 160000);
+  assert.ok(buffers.length < skins.length * 32);
   for (const voice of sources) {
     assert.ok(!voice.loop);
     const rate = voice.playbackRate;
@@ -517,31 +508,55 @@ test("audio failures and browsers without Web Audio do not block actions", async
   assert.equal(soundCount(), 3);
 });
 
-test("each key pairs one press with its shorter and softer recorded release", async (t) => {
-  const { play, primeSound, tune } = await fixture(t);
-  primeSound();
-  const timing = new Set();
-  for (const skin of skins) {
-    tune(skin, 1);
-    const [down, up, ...extra] = play("tap");
-    const ms = Math.round((up.startTime - down.startTime) * 1000);
-    timing.add(ms);
-    assert.equal(extra.length, 0, "taps have no backing chord");
-    assert.ok(ms >= 45 && ms <= 90, skin);
-    assert.ok(up.output.gain.value < down.output.gain.value * 0.6);
-    assert.equal(finalRate(up), finalRate(down));
-    assert.notEqual(up.buffer, down.buffer);
-    assert.ok(ms + 1000 * up.buffer.duration / finalRate(up) < 180);
-    assert.ok(up.buffer.duration < down.buffer.duration);
-    const reward = play("done");
-    assert.equal(reward[0].buffer, down.buffer);
-    assert.equal(reward[1].buffer, up.buffer);
-    assert.ok(reward.slice(2).every((v) => v.output.gain.value < down.output.gain.value * 0.6));
+// Compare the strongest frequency with the original melodies. Measure
+// the rendered signal, not the preset table, so a tuning error is audible here.
+function fundamental(buffer) {
+  const x = buffer.getChannelData(0);
+  const size = Math.min(x.length, Math.floor(0.08 * buffer.sampleRate));
+  let best = 0,
+    hz = 0;
+  for (let f = 100; f <= 1650; f += 2) {
+    const a = 2 * Math.cos((2 * Math.PI * f) / buffer.sampleRate);
+    let last = 0,
+      prev = 0;
+    for (let i = 0; i < size; i++) {
+      const next = x[i] + a * last - prev;
+      prev = last;
+      last = next;
+    }
+    const power = last ** 2 + prev ** 2 - a * last * prev;
+    if (power > best) {
+      best = power;
+      hz = f;
+    }
   }
-  assert.equal(timing.size, skins.length);
+  return hz;
+}
+
+test("classic themes retain their tap, save and completion motifs without the old Cozy typing burst", async (t) => {
+  const { play } = await fixture(t);
+  // The wooden taps glide down from 300 and 392 Hz, so the strongest
+  // frequencies over the first 80 ms fall below the initial pitches.
+  for (const [skin, tap, melody, timing] of [
+    ["light", 282, [262, 330, 392, 523, 785], [0, 80, 160, 240, 240]],
+    ["nature", 384, [392, 494, 587, 784, 880], [0, 80, 160, 240, 320]],
+    ["cutie", 1318, [523, 659, 784, 1047, 1319, 1568], [0, 70, 140, 210, 280, 350]],
+  ]) {
+    assert.ok(Math.abs(fundamental(play("tap", skin)[0].buffer) - tap) < 6, skin);
+    for (const action of ["save", "done"]) {
+      const notes = play(action, skin);
+      if (action === "done")
+        assert.deepEqual(
+          notes.map((v) => Math.round(1000 * (v.startTime - notes[0].startTime))),
+          timing,
+        );
+      else assert.equal(notes.length, skin === "light" ? 3 : melody.length - 1);
+      notes.forEach(({ buffer }, i) => assert.ok(Math.abs(fundamental(buffer) - melody[i]) < 5, skin));
+    }
+  }
 });
 
-test("all cues stay smooth even at their fastest pitch, including the return stroke", async (t) => {
+test("even the highest glockenspiel notes stay smooth at their fastest pitch", async (t) => {
   const { tune, play, primeSound } = await fixture(t);
   primeSound();
   const fastest = new Map();
@@ -566,7 +581,7 @@ test("all cues stay smooth even at their fastest pitch, including the return str
       energy += x[i] ** 2;
       roughness += (x[i] - 3 * x[i - 1] + 3 * x[i - 2] - x[i - 3]) ** 2;
     }
-    const limit = 2 * Math.sin((Math.PI * 970) / (buffer.sampleRate * rate));
+    const limit = 2 * Math.sin((Math.PI * 1750) / (buffer.sampleRate * rate));
     assert.ok(roughness / energy < limit ** 6);
   }
 });

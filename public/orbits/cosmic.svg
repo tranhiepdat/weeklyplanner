@@ -1,12 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
   <defs>
     <radialGradient id="flare">
-      <stop stop-color="#fff9ed"/>
+      <stop stop-color="#fff"/>
       <stop offset=".18" stop-color="#dae4ff" stop-opacity=".7"/>
       <stop offset=".6" stop-color="#bbc9e8" stop-opacity=".26"/>
       <stop offset="1" stop-color="#7188ff" stop-opacity="0"/>
     </radialGradient>
   </defs>
   <circle cx="12" cy="12" r="12" fill="url(#flare)"/>
-  <path d="M12 1Q12.6 11.4 22 12Q12.6 12.6 12 23Q11.4 12.6 2 12Q11.4 11.4 12 1" fill="#fff9ed"/>
+  <path d="M12 1Q12.6 11.4 22 12Q12.6 12.6 12 23Q11.4 12.6 2 12Q11.4 11.4 12 1" fill="#fff"/>
 </svg>

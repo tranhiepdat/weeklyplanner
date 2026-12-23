@@ -475,16 +475,44 @@ test("Cosmic dials counter-rotate only in the live artwork and respect reduced m
   await expect.poll(() => page.evaluate(() => document.getAnimations().length)).toBe(0);
 });
 
-test("a button fills from contact without moving the hit area, then clears its fill", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "no-preference" });
+test("Cosmic keeps its cards translucent, titles light and selected controls white", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
   const errors = await openPlanner(page, sampleTasks().slice(0, 2), "cosmic");
   const pinned = page.locator(".agenda .task.pinned");
-  await expect(pinned).toHaveCSS("border-top-color", "rgb(255, 255, 255)");
-  await expect(pinned).toHaveCSS("background-image", /linear-gradient.*rgb\(0, 0, 0\)/);
-  await expect(page.locator(".agenda .task:not(.pinned)")).not.toHaveCSS(
-    "border-top-color",
-    "rgb(255, 255, 255)",
-  );
+  const ordinary = page.locator(".agenda .task:not(.pinned)");
+  const white = "rgb(255, 255, 255)";
+  await expect(pinned).toHaveCSS("border-top-color", white);
+  await expect(ordinary).not.toHaveCSS("border-top-color", white);
+  await expect(pinned).toHaveCSS("background-image", /linear-gradient/);
+  for (const task of [pinned, ordinary]) {
+    const surface = await task.evaluate((el) => {
+      // Let the browser resolve both rgb() and color(srgb ...) from color-mix.
+      const ctx = document.createElement("canvas").getContext("2d");
+      const rgba = (color) => {
+        ctx.clearRect(0, 0, 1, 1);
+        ctx.fillStyle = color;
+        ctx.fillRect(0, 0, 1, 1);
+        return Array.from(ctx.getImageData(0, 0, 1, 1).data);
+      };
+      const { backgroundColor, backgroundImage } = getComputedStyle(el);
+      const end = backgroundImage.match(/((?:rgba?|color)\([^)]+\))(?: [\d.]+%)?\)$/);
+      return { alpha: rgba(backgroundColor)[3], end: end && rgba(end[1]) };
+    });
+    expect(surface.alpha).toBeLessThan(255);
+    if (task === pinned) {
+      expect(surface.end).not.toBeNull();
+      expect(surface.end.slice(0, 3)).toEqual([0, 0, 0]);
+      expect(surface.end[3]).toBeGreaterThan(0);
+      expect(surface.end[3]).toBeLessThan(255);
+    }
+    const title = task.locator(".task-title");
+    await expect(title).toHaveCSS("font-family", /^["']?Lora(?: Variable)?["']?,.*serif$/);
+    expect(await title.evaluate((el) => Number(getComputedStyle(el).fontWeight))).toBeLessThanOrEqual(500);
+  }
+  for (const selector of [".agenda .primary.add", ".days button[aria-pressed=true]"]) {
+    await expect(page.locator(selector)).toHaveCSS("background-color", white);
+    await expect(page.locator(selector)).toHaveCSS("background-image", "none");
+  }
   for (const frame of [
     ".banner",
     ".agenda .calendar",
@@ -492,6 +520,12 @@ test("a button fills from contact without moving the hit area, then clears its f
     ".agenda .task.pinned",
   ])
     await expect(page.locator(frame)).toHaveCSS("border-radius", "0px");
+  expect(errors).toEqual([]);
+});
+
+test("a button fills from contact without moving the hit area, then clears its fill", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const errors = await openPlanner(page, sampleTasks().slice(0, 2), "cosmic");
   const button = page.locator(".agenda .add");
   const sampleFill = (target = button) =>
     target.evaluate((el) => {
