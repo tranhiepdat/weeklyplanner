@@ -1,27 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 34" fill="none" stroke-linejoin="round" stroke-linecap="round">
- <title>Thư mới ngang qua những mái ngói</title>
- <style>@media(prefers-reduced-motion:no-preference){.mail{animation:deliver 1s ease-out;transform-origin:147px 17px}@keyframes deliver{0%{transform:translate(-20px,-3px) rotate(6deg)}75%{transform:translate(2px,0) rotate(-3deg)}}}</style>
- <defs>
-  <g id="roof">
-   <path d="M0 0h27v18H0Z" fill="#f9ce79"/>
-   <path d="M-3 0 12-9 30 0v3L12-3-3 3Z" fill="#d75a30"/>
-   <path d="M4 7h7v9H4zm12 0h7v9h-7z" fill="#448477"/>
-   <path d="M2 13h24" stroke="#ae7246" stroke-width="1.5"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 34" fill="none" stroke-linecap="round">
+  <defs>
+    <g id="apple">
+      <path d="M0-5Q-1-10 3-12" stroke="#7e2d32" stroke-width="2.7"/>
+      <path d="M0-6Q-4-13-10-10Q-8-5 0-6" fill="#98ba36"/>
+      <path d="M0-6C11-11 14 6 5 9Q3 10 0 9Q-5 11-9 5C-13-3-8-10 0-6Z" fill="#d14a42"/>
+    </g>
+    <path id="star" d="M0-9Q2-9 4-4Q13-3 7 1L5 3Q8 11 0 6Q-8 11-5 3Q-13-3-4-4Q-2-9 0-9" fill="#f4ba43"/>
+  </defs>
+  <path d="M5 26C43 1 90 32 116 23C135 16 117 2 112 16C106 34 184 35 180 14Q177 3 170 16C160 35 231 3 292 26" stroke="#9d4232" stroke-width="2.5"/>
+  <use href="#apple" transform="translate(56 17) rotate(-14) scale(.87)"/><use href="#star" transform="translate(83 14) rotate(11) scale(.58)"/>
+  <use href="#apple" transform="translate(211 16) rotate(22) scale(.67)"/><use href="#star" transform="translate(248 16) rotate(-13)"/>
+  <g transform="translate(147 16) rotate(9)" fill="#221d20">
+    <path d="M-17 19Q-23-2-12-1Q-18-19-5-9Q2-13 7-9Q22-18 15-2Q25 11 18 18Z"/>
+    <circle cx="-6" cy="2" r="5" fill="#fff5cb"/><circle cx="7" cy="2" r="5" fill="#fff5cb"/>
+    <circle cx="-6" cy="2" r="3"/><circle cx="7" cy="2" r="3"/><path d="M0 6h2" stroke="#e78580" stroke-width="2"/>
   </g>
-  <g id="stamp" stroke="#985036" stroke-width="1.15">
-   <rect width="18" height="12" rx="2" fill="#fff1c5"/>
-   <path d="m1 1 8 6 8-6" stroke="#d39356"/><circle cx="9" cy="7" r="2" fill="#f35a37" stroke="none"/>
-  </g>
-  <path id="daisy" d="M0 1Q-9-4-3-4L0-3Q5-10 5-2L3 0Q9 4 2 4L0 3Q-7 9-5 2Z" fill="#f56357"/>
- </defs>
- <path d="M0 33V11l18 7 17-7 13 7 11-8 15 18 10-9 25 15H0Zm205 0 24-16 10 2 19-12 13 8 29-6v25" fill="#f9daa1"/>
- <use href="#roof" x="35" y="17"/><use href="#roof" x="64" y="24"/><use href="#roof" x="244" y="17"/><use href="#roof" x="215" y="25"/>
- <path d="M0 34V16q7-11 14-3 11-22 26 1 9 1 10 16l58 4H0Zm300 0-51-1q7-4 10-5-1-12 10-12 0-22 22-8l9-5Z" fill="#839d43"/>
- <g><use href="#daisy" x="31" y="9"/><use href="#daisy" x="22" y="17"/><use href="#daisy" x="39" y="20"/><use href="#daisy" x="272" y="17"/><use href="#daisy" x="282" y="8"/></g>
- <path d="M74 3q26 23 66 15m22-2q34 9 68-13" stroke="#814e2d" stroke-width="1.3" stroke-dasharray="3 5"/>
- <use href="#stamp" transform="translate(91 7) rotate(16)"/><use href="#stamp" transform="translate(190 14) rotate(-20)"/>
- <g class="mail">
-  <path d="M139 15q-7-10-19-6 1 7 9 8-3 6 10 6m23-7q9-12 20-8-3 7-9 8 2 5-10 7" fill="#ffe17b" stroke="#c87c31" stroke-width="1.5"/>
-  <use href="#stamp" transform="translate(135 6) scale(1.7)"/>
- </g>
 </svg>

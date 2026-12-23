@@ -1,22 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" fill="none" stroke-linecap="round">
   <defs>
-    <radialGradient id="light"><stop stop-color="#fffacc"/><stop offset=".34" stop-color="#ffcf70" stop-opacity=".68"/><stop offset="1" stop-color="#ffbe4c" stop-opacity="0"/></radialGradient>
-    <g id="bulb">
-      <circle cy="13" r="40" fill="url(#light)"/>
-      <circle cy="13" r="9" fill="#fff8c6" stroke="#eba953" stroke-width="2"/>
-      <rect x="-4" y="-3" width="8" height="9" rx="2" fill="#b17850"/>
-      <path d="M-4 14q-1-3 2-4" stroke="#fff" stroke-width="3"/>
+    <g id="paw" fill="#f4b955">
+      <path d="M-17 5Q-6-14 4-9Q14-4 21 8Q26 21 9 18Q3 14-10 19Q-27 21-17 5"/>
+      <ellipse cx="-23" cy="-6" rx="6" ry="8" transform="rotate(-30 -23 -6)"/><ellipse cx="-10" cy="-18" rx="7" ry="10"/>
+      <ellipse cx="7" cy="-20" rx="7" ry="10"/><ellipse cx="22" cy="-8" rx="6" ry="8" transform="rotate(20 22 -8)"/>
     </g>
-    <g id="bouquet">
-      <path d="M0 0Q28-24 56-1Q9 14 0 0M0 0Q11-48-33-58Q-33-16 0 0M0 4Q-36-21-45-7Q-20 17 0 4" fill="#8fbc67"/>
-      <path d="M1-1 37-6M-3 0-25-40M2 0-32-5" stroke="#fff0b8" stroke-width="2"/>
-      <path d="M-7 5Q-48 3-26-16L-13-11Q-5-44 8-14L6-6Q34-12 20 7L7 10Q22 28-5 24L-10 14 -21 20Q-39 15-7 5" fill="#f58a69"/>
-      <circle cx="-3" cy="5" r="5" fill="#fff3b2"/>
-    </g>
+    <path id="star" d="M-5-16Q-2-28 6-16L10-9Q31-9 18 4L14 8Q19 26 4 17L-1 15Q-22 28-15 6Q-33-10-9-9Z" fill="#ffd672"/>
   </defs>
-  <g opacity=".59">
-    <path d="M-20 94Q220 287 430 139Q639 261 803 119Q986 259 1220 116M-20 161Q203 51 404 168T808 161T1220 185" stroke="#ad7349" stroke-width="2" opacity=".63"/>
-    <use href="#bulb" x="34" y="133"/><use href="#bulb" x="139" y="185"/><use href="#bulb" x="255" y="197"/><use href="#bulb" x="361" y="176"/><use href="#bulb" x="471" y="160"/><use href="#bulb" x="572" y="191"/><use href="#bulb" x="664" y="186"/><use href="#bulb" x="758" y="153"/><use href="#bulb" x="856" y="153"/><use href="#bulb" x="956" y="187"/><use href="#bulb" x="1062" y="183"/><use href="#bulb" x="1164" y="147"/>
-    <use href="#bouquet" transform="translate(102 160) rotate(-28)"/><use href="#bouquet" transform="translate(433 137) scale(.79)"/><use href="#bouquet" transform="translate(827 170) rotate(123)"/><use href="#bouquet" transform="translate(1104 153) scale(.72)"/>
+  <g opacity=".56">
+    <use href="#paw" transform="translate(114 125) rotate(27) scale(.85)"/><use href="#paw" transform="translate(530 80) rotate(-24) scale(.73)"/>
+    <use href="#paw" transform="translate(969 270) rotate(22) scale(1.18)"/><use href="#paw" transform="translate(880 125) rotate(-20) scale(.6)"/>
+    <use href="#star" transform="translate(1100 125) rotate(11) scale(1.1)"/><use href="#star" transform="translate(336 201) rotate(-8) scale(.84)"/>
+    <use href="#star" transform="translate(725 215) rotate(14) scale(.53)"/><use href="#star" transform="translate(144 244) rotate(-10) scale(1.2)"/>
+    <path d="M236 130a8 8 0 1 0 1 0M593 195a11 11 0 1 0 1 0M1043 58a13 13 0 1 0 1 0" stroke="#ffce5f" stroke-width="5"/>
   </g>
 </svg>

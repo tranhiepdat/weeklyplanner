@@ -139,7 +139,7 @@ test("all skins identify the exact hovered control and keyboard focus without mo
   await open(page);
   const palette = page.locator(".palette");
   const active = card(page, "both");
-  for (const skin of ["cozy", "cutie", "dark", "koi", "nature", "lunar", "light", "cosmic"]) {
+  for (const skin of ["cozy", "cutie", "dark", "koi", "nature", "lunar", "light", "cosmic", "azure", "signal"]) {
     await palette.click();
     await page.locator(`.theme-sample[data-skin="${skin}"]`).click();
     await expect(page.locator("html")).toHaveAttribute("data-skin", skin);

@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 58 28">
+  <g id="pad" fill="#df9d43"><path d="M4 16Q9 5 15 16Q19 22 10 20Q1 22 4 16"/><ellipse cx="3" cy="10" rx="2.5" ry="3.3"/><ellipse cx="8" cy="5.5" rx="2.5" ry="3.2"/><ellipse cx="14" cy="6" rx="2.4" ry="3.2"/><ellipse cx="18" cy="11" rx="2.4" ry="3"/></g>
+  <use href="#pad" transform="translate(29 11) rotate(-17) scale(.76)"/>
+</svg>

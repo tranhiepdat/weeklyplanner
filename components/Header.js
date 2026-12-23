@@ -25,6 +25,8 @@ import { requestJson } from "../lib/planner-store";
 export const themes = {
   cozy: "Cozy",
   cutie: "Cutie",
+  azure: "Azure",
+  signal: "Signal",
   dark: "Ocean Glass",
   cosmic: "Hội An",
   koi: "Alpine Express",
@@ -295,6 +297,7 @@ export function Banner({ verse, open, openArt, live, dayTasks, weekTasks, theme,
         </span>
       </button>
       <div className="banner-inner">
+        <i className="banner-mark" aria-hidden="true" />
         <h1>
           {dayNames[dayIndex(selected)]}, {Number(selected.slice(8))} tháng {Number(selected.slice(5, 7))}
         </h1>

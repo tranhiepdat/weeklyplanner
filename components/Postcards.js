@@ -4,8 +4,10 @@ import { themes } from "./Header";
 import { scene } from "../lib/skin";
 
 const cards = {
-  cozy: ["Quầy thư đầu hẻm", "Mực ôm lá thư đầu ngày bên ly cà phê phin dưới giàn hoa giấy."],
-  cutie: ["Tiệm bánh Mây Hồng", "Thỏ Bông bắt kem lên chiếc bánh hình phong thư có dấu sáp bằng dâu tây."],
+  cozy: ["Mực và miếng táo", "Mèo Mực ló đầu bên miếng táo đỏ, giơ chân chào và chớp đôi mắt tròn."],
+  cutie: ["Lá thư nơ hồng", "Mèo Mơ vẫy đũa phép trái tim bên phong thư thắt nơ hồng."],
+  azure: ["Bưu tá giữa tầng mây", "Cô bạn tóc bạc trong bộ đồng phục thủy thủ đón gió dưới bầu trời xanh."],
+  signal: ["Bắt sóng ngoài quỹ đạo", "Thỏ DJ đeo tai nghe chỉnh nhạc giữa những vòng quỹ đạo và hoa tulip neon."],
   dark: ["Vườn thủy tinh", "Sứa trong veo lướt giữa rạn san hô dưới những vệt nắng xuyên mặt nước."],
   cosmic: [
     "Đêm hội bên sông Hoài",
@@ -14,7 +16,7 @@ const cards = {
   koi: ["Qua đèo tuyết", "Đoàn tàu đỏ băng qua cầu cạn giữa những đỉnh núi tuyết của dãy Alps."],
   lunar: ["Mặt đĩa lúc nửa đêm", "Đĩa than xoay dưới kim đọc bên đồng hồ đo âm lượng trong phòng thu."],
   light: ["Thư bình an", "Bồ câu trắng mang cành ô liu và phong thư trước ô kính hoa hồng."],
-  nature: ["Hòm thư dưới tán cây", "Chim cổ đỏ mang thư về bưu cục nhỏ trong thân cây."],
+  nature: ["Dưới tán sồi", "Mèo đội mũ rơm và thỏ quàng khăn ngắm bướm dưới tán sồi bên bờ suối."],
 };
 const keys = Object.keys(themes);
 const number = (n) => String(n).padStart(2, "0");

@@ -39,10 +39,34 @@ const charms = {
       <path d="M16 29Q1 16 8 9q5-5 8 1 4-6 8-1 7 7-8 20Z" fill="#ff708f" />
       <path d="M16 14v5m0 3v.3" stroke="white" strokeWidth="3" />
     </g>,
-    <g key="bun">
-      <path fill="#fff8f8" d="M8 13C-1 1 10-3 14 11h4C22-3 33 1 24 13Q37 29 16 29T8 13Z" />
+    <g key="kitten" stroke="#94275d">
+      <path fill="#fff8f8" d="M4 16 5 5 13 10H19L27 5 28 16Q34 29 16 29T4 16Z" />
+      <path d="M3 20h4m-4 4 4-1m22-3h-4m4 4-4-1" />
       {smile}
-      <g transform="translate(23 11) scale(.48) translate(-16 -16)">{star}</g>
+      <g className="charm-detail" fill="#ff77ae">
+        <path d="M22 8Q13-1 16 13L22 11Q32 18 29 5Z" />
+        <circle r="2" cx="22" cy="9" fill="#fff39a" />
+      </g>
+    </g>,
+  ],
+  azure: [
+    <g key="bolt" stroke="#193994">
+      <path className="charm-detail" d="M16 2 4 19h9l-2 11 17-18H17l5-10Z" fill="#ff6593" />
+    </g>,
+    <g key="flight" stroke="#163993">
+      <path d="M1 10 13 14H19L31 10Q29 19 21 22H10Q3 19 1 10Z" fill="white" />
+      <g className="charm-detail" fill="#ffde47">{star}</g>
+    </g>,
+  ],
+  signal: [
+    <g key="levels" stroke="#312165" fill="#ff7bc5">
+      <rect width="28" height="26" x="2" y="3" rx="8" />
+      <path d="M6 16h5l2-6 4 13 3-9 2 2h4" fill="none" strokeWidth="2.5" className="charm-detail" />
+    </g>,
+    <g key="planet" stroke="#282254">
+      <circle cx="16" cy="16" r="11" fill="#ddff62" />
+      <ellipse cx="16" cy="16" rx="16" ry="5" transform="rotate(-23 16 16)" fill="none" className="charm-detail" />
+      <path d="m12 11 2-1" stroke="white" strokeWidth="3" />
     </g>,
   ],
   dark: [

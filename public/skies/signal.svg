@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" stroke-linejoin="round" stroke-linecap="round">
+  <title>Radar dạ quang</title>
+  <defs>
+    <g id="planet" stroke="#ddff71">
+      <circle r="23" fill="#16183e" stroke-width="2.2"/>
+      <path d="M-21 0Q-23-15-4-21Q17-22 21-6Q20 11-21 7Z" fill="#a897ff" stroke="none"/>
+      <path d="M-20 5Q-16-9-7-5T11-11Q18-14 21-4Q24 3 11 8Q-8 17-20 5Z" fill="#fa92db" stroke="none"/>
+      <ellipse cx="-7" cy="-11" rx="7" ry="4.4" fill="#f5ffd4" stroke="none"/>
+      <path d="M-22-3C-61-2-49 9 1 10C50 8 59 0 23-3" stroke-width="3.3" fill="none"/>
+      <path d="M-14 12Q-4 19 13 14" fill="none" stroke="#fff" stroke-width="1.9"/>
+      <circle cx="38" cy="4" r="4.2" fill="#ff8ddc" stroke-width="1.8"/>
+    </g>
+    <pattern id="grain" width="4.25" height="4.25" patternUnits="userSpaceOnUse" patternTransform="rotate(-23)">
+      <circle cx="2" cy="2" r="1" fill="#ffe8fa"/>
+    </pattern>
+    <linearGradient id="beam" x1=".1" y1=".2" x2=".78" y2=".9">
+      <stop stop-color="#ddff62"/><stop offset=".33" stop-color="#ffb6f7"/><stop offset=".84" stop-color="#c4affe"/><stop offset="1" stop-color="#95bcfa"/>
+    </linearGradient>
+    <path id="flash" d="M0-11L3-3L10 0L3 3L0 12L-3 3L-10 0L-3-3Z" fill="#e6ff6b"/>
+    <path id="cross" d="M-6-6L6 6M6-6L-6 6" fill="none" stroke="#fa9dd9" stroke-width="4.5"/>
+    <g id="scope" fill="none" stroke="#dbff6d">
+      <circle r="70" stroke-width="1.3"/>
+      <circle r="64" stroke-width="3" stroke-dasharray=".12 5.44"/>
+      <circle r="54" stroke="#eb9ddb" stroke-width="1.6"/>
+      <circle r="36" opacity=".66"/>
+      <circle r="18" stroke="#dd99ff" stroke-width="2"/>
+      <path d="M-84 0H84M0-84V84M-40-40L40 40M-40 40L40-40" stroke-width=".8"/>
+      <g class="scan">
+        <path d="M0 0V-68A68 68 0 0 1 54-41Z" fill="#dcff72" opacity=".24" stroke="none"/>
+        <path d="M1-2V-68" stroke-width="2.7"/>
+      </g>
+      <g fill="#fbb4e3" stroke="#fff3fd" stroke-width=".8">
+        <circle cx="-30" cy="-26" r="4"/>
+        <circle cx="11" cy="34" r="2.8"/>
+        <circle cx="40" cy="18" r="3"/>
+      </g>
+    </g>
+    <g id="tulip" stroke="#daff59" stroke-width="1.9">
+      <path d="M0 0Q1 31 8 47M7 45Q-10 38-15 17Q0 22 7 45M6 46Q7 21 21 16Q19 34 6 46" fill="#918bea"/>
+      <path d="M0 0Q-15-4-11-27L-4-20L0-29L6-20L11-25Q15-3 0 0Z" fill="#ff98cd"/>
+      <path d="M-4-20L0-15L6-20M-7-15Q-7-7 0-4" stroke="#ffdeeb" fill="none" stroke-width="1.4"/>
+    </g>
+  </defs>
+  <path d="M10 257L370 16H579L142 296ZM642 335L1089 36H1139L802 330Z" fill="url(#beam)" opacity=".15"/>
+    <path d="M20 301L397 21H680L318 278ZM449 320L948 5H1190L783 311Z" fill="url(#grain)" opacity=".35"/>
+    <use href="#scope" transform="translate(1007 145) rotate(0) scale(1.44)"/><use href="#scope" transform="translate(259 85) rotate(0) scale(0.94)"/>
+    <g stroke="#dbff6c" fill="none">
+      <ellipse cx="568" cy="181" rx="390" ry="29" transform="rotate(-8 565 165)" opacity="0.39" stroke-width="1"/><ellipse cx="568" cy="181" rx="459" ry="54" transform="rotate(-8 565 165)" opacity="0.49" stroke-width="1"/><ellipse cx="568" cy="181" rx="528" ry="79" transform="rotate(-8 565 165)" opacity="0.5900000000000001" stroke-width="3"/><ellipse cx="568" cy="181" rx="597" ry="104" transform="rotate(-8 565 165)" opacity="0.6900000000000001" stroke-width="1"/><ellipse cx="568" cy="181" rx="666" ry="129" transform="rotate(-8 565 165)" opacity="0.79" stroke-width="1"/>
+      <path d="M0 161H70L90 143H307L331 160H362L372 134L379 163L394 148L401 166L424 165L434 194L452 92L477 214L489 168L500 182L517 164H642L659 146H711L724 177L734 166H753L769 116L779 190L798 108L810 166H822L844 187H907L941 155H1233" stroke-width="2.2"/>
+      <path d="M-11 178H70L83 168H188M817 206H911L937 178H1189" stroke-dasharray="4 7" stroke-width="4" stroke="#ff9ade"/>
+    </g>
+    <use href="#planet" transform="translate(116 174) rotate(-17) scale(1.41)"/><use href="#planet" transform="translate(701 87) rotate(24) scale(1.1)"/><use href="#planet" transform="translate(1054 232) rotate(-27) scale(0.88)"/>
+    <use href="#tulip" transform="translate(584 161) rotate(-23) scale(0.84)"/><use href="#tulip" transform="translate(623 124) rotate(12) scale(1.56)"/><use href="#tulip" transform="translate(646 160) rotate(35) scale(0.78)"/>
+    <use href="#cross" transform="translate(22 95) rotate(6) scale(0.64)"/><use href="#flash" transform="translate(112 154) rotate(6) scale(1.01)"/><use href="#flash" transform="translate(202 213) rotate(6) scale(0.64)"/><use href="#cross" transform="translate(292 113) rotate(6) scale(1.01)"/><use href="#flash" transform="translate(382 172) rotate(6) scale(0.64)"/><use href="#flash" transform="translate(472 231) rotate(6) scale(1.01)"/><use href="#cross" transform="translate(562 131) rotate(6) scale(0.64)"/><use href="#flash" transform="translate(652 190) rotate(6) scale(1.01)"/><use href="#flash" transform="translate(742 249) rotate(6) scale(0.64)"/><use href="#cross" transform="translate(832 149) rotate(6) scale(1.01)"/><use href="#flash" transform="translate(922 208) rotate(6) scale(0.64)"/><use href="#flash" transform="translate(1012 108) rotate(6) scale(1.01)"/><use href="#cross" transform="translate(1102 167) rotate(6) scale(0.64)"/><use href="#flash" transform="translate(1192 226) rotate(6) scale(1.01)"/>
+</svg>

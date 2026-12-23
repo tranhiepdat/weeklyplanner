@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="34" viewBox="0 0 300 34" preserveAspectRatio="none" stroke-linejoin="round">
+  <defs>
+    <g id="wing">
+      <path d="M9 10Q56 5 93 11L134 14 143 26 95 25 83 21 62 20Z" fill="#71bdfd" stroke="#2c5ad9" stroke-width="1.5"/>
+      <path d="M9 10Q53 6 100 11L134 14 135 19 91 17 77 14 44 15Z" fill="#fff"/>
+      <path d="M42 15 78 15M113 20 132 21" stroke="#2d6ded" stroke-width="1.6"/>
+      <path d="M76 17 84 17 87 21 79 20Z" fill="#f96093"/>
+      <path d="M110 22 115 25 106 25Z" fill="#fff"/>
+    </g>
+    <g id="star">
+      <path d="M0-8 2.4-2.8 8-2.8 4 1.5 5 7 0 4.4-5 7-4 1.5-8-2.8-2.4-2.8Z" fill="#ffce3d" stroke="#1b46a9" stroke-width="1.2"/>
+      <path d="M0-6 .4-.4-5-2Z" fill="#fff"/>
+    </g>
+  </defs>
+  <use href="#wing"/><use href="#wing" transform="translate(300) scale(-1 1)"/>
+  <use href="#star" transform="translate(76 12) rotate(-15)"/><use href="#star" transform="translate(224 12) rotate(15)"/>
+  <path d="M138 28 129 7 151 1 171 7 162 28 150 33Z" fill="#3f82ff" stroke="#173caa" stroke-width="1.7"/>
+  <path d="m140 26-8-17 18-5 18 5-8 17-10 4Z" fill="none" stroke="#aeeaff" stroke-width="1"/>
+  <g transform="translate(150 17) rotate(-12)">
+    <path d="M-11-5 15-10 0 11-2 4-7 2Z" fill="#fff" stroke="#102e93" stroke-width="1.6"/>
+    <path d="m-4 2 17-11L-1 4 0 9Z" fill="#91eaff" stroke="#275bdf" stroke-width=".7"/>
+  </g>
+  <path d="M32 4h21m184 0h19M18 20h24M260 20h24" fill="none" stroke="#2782f5" stroke-width="1.5" stroke-linecap="round"/>
+</svg>
