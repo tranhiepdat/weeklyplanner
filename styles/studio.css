@@ -177,6 +177,17 @@ html[data-skin] .board .task .tags :is(.urgent, .important) {
   color: var(--muted);
   font-size: 0.75rem;
 }
+.sound-tools .preview-sound {
+  flex-basis: 100%;
+  margin-top: 6px;
+}
+.preview-sound select {
+  margin-left: auto;
+  min-height: 38px;
+  padding: 0 10px;
+  border: 0;
+  background: var(--soft);
+}
 @media (max-width: 379px) {
   .theme-studio .theme-sample span {
     padding-left: 5px;
