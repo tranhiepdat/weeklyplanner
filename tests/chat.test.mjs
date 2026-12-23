@@ -126,12 +126,13 @@ function model(t) {
       }),
     );
   });
-  return async (content, reply, tasks = [task]) => {
+  return async (content, reply, tasks = [task], { history = [], focusIds = [], context } = {}) => {
+    sent = undefined;
     response = reply;
-    const context = compactChatContext(tasks, today, { query: content });
+    context ??= compactChatContext(tasks, today, { query: content, focusIds });
     let data;
     await handler(
-      { method: "POST", body: { messages: [{ role: "user", content }], context } },
+      { method: "POST", body: { messages: [...history, { role: "user", content }], context } },
       {
         setHeader() {},
         status() {
@@ -396,4 +397,146 @@ test("standalone project creation needs a direct request and an explicit matchin
   const imaginary = await ask("Tạo dự án Gió", { project, applyImmediately: true });
   assert.equal(imaginary.data.project, undefined);
   assert.equal(imaginary.data.needsClarification, true);
+});
+
+test("a date answer completes the original request, including its type and project", async (t) => {
+  const ask = model(t);
+  const history = [
+    { role: "user", content: "Thêm việc duyệt màu cho cậu Tuân, dự án mới Hồ Thu" },
+    { role: "assistant", content: "Bạn muốn lên lịch duyệt màu ngày nào?", clarifying: true },
+  ];
+  const input = { name: "Duyệt bản màu", date: advance(today, 1), session: "Chiều", project: ["Hồ Thu"] };
+  const { data, sent } = await ask("chiều mai nha", { tasks: [input] }, [], { history });
+  assert.equal(data.applyImmediately, true);
+  assert.deepEqual(data.tasks, [{ ...input, session: SESSIONS[1], taskType: TASK_TYPES[1] }]);
+  assert.deepEqual(data.newProjects, ["Hồ Thu"]);
+  assert.deepEqual(sent.messages[1], { role: "assistant", content: history[1].content });
+  assert.ok(sent.messages.at(-1).content.includes('"mai":"' + advance(today, 1) + '"'));
+});
+
+test("source date and session can distinguish repeated tasks but the destination alone cannot", async (t) => {
+  const ask = model(t);
+  const early = { ...task, session: SESSIONS[0] };
+  const late = { ...task, id: "late", session: SESSIONS[2] };
+  const move = { edits: [{ ref: 1, patch: { date: advance(today, 1) } }] };
+  const identified = await ask("Dời Dựng cảnh buổi sáng sang mai", move, [early, late]);
+  assert.equal(identified.data.edits[0].id, task.id);
+  const duplicate = { ...early, id: "tomorrow", date: advance(today, 1) };
+  const ambiguous = await ask("Dời Dựng cảnh sang mai", move, [early, duplicate]);
+  assert.equal(ambiguous.data.needsClarification, true);
+  const answer = await ask("Tick Dựng cảnh ngày mai", { edits: [{ ref: 2, patch: { done: true } }] }, [
+    early,
+    duplicate,
+  ]);
+  assert.equal(answer.data.edits[0].id, "tomorrow");
+});
+
+test("short corrections target the last saved task and preserve unrelated fields without a model call", async (t) => {
+  const ask = model(t);
+  const row = {
+    ...task,
+    name: "Xuất poster cho cậu Tuân",
+    taskType: TASK_TYPES[0],
+    priority: [PRIORITIES[0]],
+  };
+  const rows = [{ ...row, id: "another" }, row];
+  for (const [text, patch] of [
+    ["tối mai nha", { date: advance(today, 1), session: SESSIONS[2] }],
+    ["Cho nó qua chiều mai nha", { date: advance(today, 1), session: SESSIONS[1] }],
+    ["Dời sang mai", { date: advance(today, 1) }],
+    ["Sáng mai nhé", { date: advance(today, 1), session: SESSIONS[0] }],
+    ["Để buổi tối nhé", { session: SESSIONS[2] }],
+    ["Đổi thành Part-time", { taskType: TASK_TYPES[1] }],
+    ["Part-time nhé", { taskType: TASK_TYPES[1] }],
+    ["Quan trọng luôn nha", { priority: PRIORITIES }],
+    ["ghim", { planTier: "must" }],
+    ["Xong rồi", { done: true }],
+  ]) {
+    const { data, sent } = await ask(text, { needsClarification: true }, rows, { focusIds: [row.id] });
+    assert.equal(sent, undefined, text);
+    assert.equal(data.applyImmediately, true, text);
+    assert.deepEqual(data.edits, [{ id: row.id, name: row.name, patch }], text);
+  }
+});
+
+test("a correction after a batch offers numbered titles and accepts one choice", async (t) => {
+  const ask = model(t);
+  const rows = [task, { ...task, name: "Đọc sách", id: "another" }];
+  const context = compactChatContext(rows, today, { focusIds: rows.map((t) => t.id) });
+  const { data: choices } = await ask("Quan trọng nhé", {}, rows, { context });
+  assert.deepEqual(choices.edits, []);
+  assert.match(choices.reply, /#1 · Dựng cảnh/);
+  assert.match(choices.reply, /#2 · Đọc sách/);
+  const history = [
+    { role: "user", content: "Quan trọng nhé" },
+    { role: "assistant", content: choices.reply, clarifying: true },
+  ];
+  for (const text of ["#2", "2"]) {
+    const { data } = await ask(text, {}, rows, { context, history });
+    assert.deepEqual(data.edits, [{ id: "another", name: "Đọc sách", patch: { priority: [PRIORITIES[1]] } }]);
+  }
+  const { data } = await ask("#3", {}, rows, { context, history });
+  assert.deepEqual(data.edits, []);
+});
+
+test("number selection retains pin intent, explicit new names win over recent focus, IDs stay private", async (t) => {
+  const ask = model(t);
+  const rows = [task, { ...task, id: "next", date: advance(today, 1) }];
+  const context = compactChatContext(rows, today);
+  const history = [
+    { role: "user", content: "Ghim dựng cảnh" },
+    { role: "assistant", content: "Chọn #1 hay #2?", clarifying: true },
+  ];
+  const reply = { edits: [{ ref: 2, patch: { planTier: "must" } }] };
+  const { data } = await ask("#2", reply, rows, { context, history });
+  assert.deepEqual(data.edits, [{ id: "next", name: task.name, patch: { planTier: "must" } }]);
+  const other = { ...task, id: "other-task", name: "Duyệt storyboard" };
+  const response = await ask(
+    "Duyệt storyboard quan trọng nhé",
+    { edits: [{ ref: 1, patch: { priority: ["Important"] } }] },
+    [task, other],
+    { focusIds: [task.id] },
+  );
+  assert.equal(response.data.edits[0].id, other.id);
+  assert.deepEqual(response.data.edits[0].patch.priority, [PRIORITIES[1]]);
+  const payload = JSON.stringify(response.sent);
+  assert.ok(!payload.includes(task.id) && !payload.includes(other.id));
+  assert.ok(payload.includes("focusRefs"));
+});
+
+test("a shorthand schedule can create paraphrased tasks without an imperative verb", async (t) => {
+  const ask = model(t);
+  const date = advance(today, 1);
+  const { data } = await ask("mai sáng render logo, chiều gửi bản nháp", {
+    tasks: [
+      { name: "Xuất bản render logo", date, session: "Sáng" },
+      { name: "Gửi khách bản nháp", date, session: "Office" },
+    ],
+  });
+  assert.equal(data.applyImmediately, true);
+  assert.deepEqual(
+    data.tasks.map((t) => t.session),
+    SESSIONS.slice(0, 2),
+  );
+});
+
+test("recent focus cannot turn a question, refusal or thanks into an edit", async (t) => {
+  const ask = model(t);
+  for (const text of [
+    "Đừng ghim cái này",
+    "Không muốn ghim việc này",
+    "Mình làm xong chưa",
+    "Chiều mai?",
+    "Cảm ơn nhé",
+    "Thôi",
+  ]) {
+    const { data } = await ask(
+      text,
+      { applyImmediately: true, edits: [{ ref: 1, patch: { done: true } }] },
+      [task],
+      { focusIds: [task.id] },
+    );
+    assert.deepEqual(data.edits, [], text);
+    assert.equal(data.applyImmediately, false, text);
+  }
 });

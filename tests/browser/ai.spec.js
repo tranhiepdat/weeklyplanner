@@ -2,7 +2,7 @@ const { test, expect } = require("@playwright/test");
 const { TASK_TYPES } = require("../../lib/catalog.js");
 
 const day = "2026-09-07";
-async function openChat(page, reply, { failFirstProject = false } = {}) {
+async function openChat(page, reply, { failFirstProject = false, secondDate } = {}) {
   const tasks = [
     {
       id: "t1",
@@ -18,6 +18,7 @@ async function openChat(page, reply, { failFirstProject = false } = {}) {
       icon: "",
     },
   ];
+  if (secondDate) tasks.push({ ...tasks[0], id: "t2", date: secondDate });
   let projects = ["Sao", "Mây"];
   const calls = [];
   let failNextCreation = true,
@@ -33,7 +34,7 @@ async function openChat(page, reply, { failFirstProject = false } = {}) {
     const send = (json, status = 200) => route.fulfill({ json, status });
     if (path === "/api/tasks") return send({ tasks, mode: "snapshot", syncedAt: day + "T03:00:00Z" });
     if (path === "/api/mood") return send({ moods: {} });
-    if (path === "/api/chat") return send(await reply);
+    if (path === "/api/chat") return send(await (typeof reply === "function" ? reply(body) : reply));
     if (path === "/api/update") {
       const task = tasks.find((t) => t.id === body.id);
       Object.assign(task, body);
@@ -161,6 +162,71 @@ test("single AI edit applies immediately and supports undo inside the dialog", a
   expect(body.context.stats.today.earned).toBe(0);
   expect(body.context.refs[0].id).toBe("t1");
   expect(body.tasks).toBeUndefined();
+});
+
+test("a short follow-up keeps a newly saved distant task in focus across chat openings until undo", async ({
+  page,
+}) => {
+  const task = { name: "Lồng tiếng KUN", date: "2027-03-01" };
+  const replies = [
+    { reply: "OK", tasks: [task] },
+    { reply: "OK", edits: [{ id: "t2", patch: { session: "🌙 Tối" } }] },
+    { reply: "Lịch hôm nay." },
+  ];
+  const app = await openChat(page, () => replies.shift());
+  const { dialog, request } = app;
+  await request("Thêm Lồng tiếng KUN ngày 01/03/2027");
+  await dialog.getByRole("button", { name: "Xem chi tiết" }).click();
+  await expect(dialog.getByLabel("Tên công việc")).toHaveValue(task.name);
+  await dialog.getByRole("button", { name: "Đóng", exact: true }).click();
+  await page.getByRole("button", { name: "Hỏi AI", exact: true }).click();
+  await expect(dialog.getByRole("log")).toContainText("Đã thêm");
+  await request("Để buổi tối nhé");
+  await expect(dialog.getByRole("log")).toContainText("Đã cập nhật");
+  const { context } = app.calls("chat")[1];
+  expect(context.focusRefs.map((ref) => context.refs[ref - 1].id)).toEqual(["t2"]);
+  expect(app.tasks[1]).toMatchObject({ ...task, session: "🌙 Tối" });
+  await dialog.getByRole("button", { name: "Hoàn tác" }).click();
+  await expect(dialog.getByRole("log")).toContainText("Đã hoàn tác.");
+  await request("Hôm nay có gì?");
+  await expect(dialog.getByRole("log")).toContainText("Lịch hôm nay.");
+  const next = app.calls("chat")[2].context;
+  expect(next.focusRefs || []).toEqual([]);
+  expect(next.refs.map((t) => t.id)).toEqual(["t1"]);
+});
+
+test("a numbered reply keeps the displayed shortlist and changing days clears chat memory", async ({
+  page,
+}) => {
+  const question = "Ghim #1 hôm nay hay #2 ngày 01/03/2027?";
+  const replies = [
+    { reply: question, needsClarification: true },
+    { reply: "OK", edits: [{ id: "t2", patch: { planTier: "must" } }] },
+    { reply: "Lịch ngày mới." },
+  ];
+  const app = await openChat(page, () => replies.shift(), { secondDate: "2027-03-01" });
+  const { dialog, request } = app;
+  await request("Ghim Gửi bản dựng");
+  await expect(dialog.getByRole("log")).toContainText(question);
+  expect(app.writes()).toEqual([]);
+  await dialog.getByRole("button", { name: "Đóng", exact: true }).click();
+  await page.getByRole("button", { name: "Hỏi AI", exact: true }).click();
+  await request("#2");
+  await expect(dialog.getByRole("log")).toContainText("Đã cập nhật");
+  const [first, second] = app.calls("chat");
+  expect(first.context.refs.map((t) => t.id)).toEqual(["t1", "t2"]);
+  expect(second.context.refs).toEqual(first.context.refs);
+  expect(second.messages.at(-2)).toMatchObject({ role: "assistant", content: question, clarifying: true });
+  expect(app.calls("update")).toEqual([{ id: "t2", planTier: "must" }]);
+  await dialog.getByRole("button", { name: "Đóng", exact: true }).click();
+  await page.getByRole("button", { name: "Thứ Ba 2026-09-08", exact: true }).click();
+  await page.getByRole("button", { name: "Hỏi AI", exact: true }).click();
+  await request("Hôm nay có gì?");
+  await expect(dialog.getByRole("log")).toContainText("Lịch ngày mới.");
+  const next = app.calls("chat")[2];
+  expect(next.messages).toHaveLength(1);
+  expect(next.context.selectedDate).toBe("2026-09-08");
+  expect(next.context.focusRefs || []).toEqual([]);
 });
 
 test("bulk commands save immediately and retry only failed creations without a second AI call", async ({

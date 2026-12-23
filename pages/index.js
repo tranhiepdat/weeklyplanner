@@ -61,6 +61,10 @@ export default function Home() {
   const [tab, setTab] = useState(() => pref("tab", { plan: 1, stats: 1, word: 1 }, "plan"));
   const [mode, setMode] = useState(() => pref("sortmode", modes, "priority"));
   const [selected, setDate] = useState(today);
+  const chatThread = useRef(null);
+  useEffect(() => {
+    chatThread.current = null;
+  }, [today, selected]);
   const lastToday = useRef(today);
   const [modal, show] = useState(null);
   const ambience = useAmbience();
@@ -438,6 +442,7 @@ export default function Home() {
           {modal.kind === "themes" && <ThemePicker theme={theme} change={changeTheme} ambience={ambience} />}
           {modal.kind === "chat" && (
             <Chat
+              thread={chatThread}
               onOpenTask={editor}
               tasks={tasks}
               projects={projects}
