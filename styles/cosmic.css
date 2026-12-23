@@ -1,29 +1,29 @@
-/* Cosmic · a brass instrument against an indigo sky. These tokens also
+/* Cosmic · a silver instrument against an indigo sky. These tokens also
    travel with the miniature and postcard when another theme is active. */
 [data-skin="cosmic"] {
-  --body: "Manrope Variable", sans-serif;
+  --body: "Lora Variable", Georgia, serif;
   --display: "Cormorant Garamond Variable", "Lora Variable", Georgia, serif;
   --heading: var(--display);
   --bg: #090b1d;
   --paper: #12162f;
   --banner: #0e1230;
-  --ink: #faf8ff;
-  --muted: #b9c2dd;
-  --line: #303754;
-  --soft: #202642;
-  --accent: #e5d4b6;
-  --on-accent: #15152a;
-  --leaf: #b0c7eb;
-  --green: #a6bee2;
-  --second: #d6bda3;
-  --shadow: 0 6px 18px #03051c33;
+  --ink: #fff;
+  --muted: #ffffffcf;
+  --line: #ffffff40;
+  --soft: #ffffff12;
+  --accent: #fff;
+  --on-accent: #0e1227;
+  --leaf: #fff;
+  --green: #fff;
+  --second: #fff;
+  --shadow: none;
   --radius: 0px;
   --lane-head: 0px;
   --tile: 0px;
   --control: 0px;
   --check-shape: 50%;
   --tag: 0px;
-  --tint: 11%;
+  --tint: 14%;
   --work: #80aceb;
   --parttime: #b4a2ec;
   --health: #ec98b4;
@@ -36,16 +36,16 @@
   --urgent-color: #ee92a2;
   --important-color: #e8c78f;
   --joint-color: #e59d7f;
-  --am: #dcc49e;
-  --pm: #a3c2e8;
-  --eve: #b9afe8;
-  --finish: #9bcfc3;
+  --am: #fff;
+  --pm: #fff;
+  --eve: #fff;
+  --finish: #fff;
   --sky: url(/skies/cosmic.svg);
   --landscape: url(/ribbons/cosmic.svg);
   --courier: url(/orbits/cosmic.svg);
   --spark: var(--courier);
-  --trail: #e3d9c9;
-  --shine: #f7ebd8;
+  --trail: #fff;
+  --shine: #fff;
   --cross-sky: precession;
   --period-sky: 32s;
   --gesture: orbit;
@@ -57,19 +57,62 @@
 }
 .postcard[data-skin="cosmic"] figcaption {
   background: linear-gradient(105deg, #131831, #1f2850);
-  border-top: 1px solid #827765;
+  border-top: 1px solid var(--line);
 }
 .postcard[data-skin="cosmic"] h3 {
-  font: 650 1.52rem var(--display);
+  font: 500 1.52rem var(--display);
 }
 html[data-skin="cosmic"] {
   color-scheme: dark;
+  /* Share a single moving sky across the board. Opaque paper stays
+     available to dialogs and menus, where text may sit underneath. */
+  --glass: rgb(12 17 42 / 24%);
+  --stats-paper: var(--glass);
   --surface: radial-gradient(ellipse at 62% 0%, #181f3e, #0b0d22 55%, #08091b);
+  & body {
+    font-family: var(--body);
+    font-weight: 400;
+  }
+  &
+    :is(
+      button,
+      .sort,
+      input,
+      select,
+      textarea,
+      .top nav button,
+      .top .tools .ask,
+      .agenda .actions .add,
+      .board .session-title small,
+      .board .session-title .bubble,
+      .completed-group .done-summary,
+      .done-summary h4,
+      .done-summary .done-percent,
+      .days b,
+      .task .points,
+      .banner .progress b,
+      .modal label,
+      .modal h2,
+      .modal h3,
+      .mood h2,
+      .mood b
+    ) {
+    font-weight: 500;
+  }
+  & :is(.top nav button, .plain, .soft-btn, .days button:not([aria-pressed="true"])) {
+    color: white;
+  }
+  & aside .card {
+    background: var(--glass);
+  }
+  & .agenda .actions :is(.plan-day, .sort) {
+    background: var(--soft);
+  }
   & .horizon {
     inset: -6%;
     height: auto;
     background-size: cover;
-    opacity: 0.4;
+    opacity: 0.76;
   }
   & .sky-detail {
     inset: 0;
@@ -86,28 +129,41 @@ html[data-skin="cosmic"] {
     left: 21%;
   }
   & .top {
-    background: #0d1026;
-    border-color: #c3b19138;
+    background: #090d22ad;
+    border-color: var(--line);
   }
   & .brand {
     font-size: clamp(1.42rem, 2vw, 1.86rem);
-    font-weight: 620;
+    font-weight: 500;
     letter-spacing: -0.02em;
   }
   & .top nav [aria-current] {
-    background: linear-gradient(0deg, #838cd933, #3c4e9509);
-    box-shadow: inset 0 -1px 0 #ddc9a3b3;
-  }
-  & .top nav button {
-    font-weight: 640;
+    background: linear-gradient(0deg, #ffffff19, transparent);
+    box-shadow: inset 0 -1px 0 white;
   }
   & .primary {
-    background: linear-gradient(114deg, #ecdfc9, #dac39e);
+    background: white;
     border-radius: var(--control);
-    font-weight: 790;
   }
-  & :is(button, input, select, textarea, .sort, .hint, .toast, .loading, .modal, .track, .track i,
-      .done-track, .scenery span, .opening .card i, .tags > span, .mood-share > div) {
+  &
+    :is(
+      button,
+      input,
+      select,
+      textarea,
+      .sort,
+      .hint,
+      .toast,
+      .loading,
+      .modal,
+      .track,
+      .track i,
+      .done-track,
+      .scenery span,
+      .opening .card i,
+      .tags > span,
+      .mood-share > div
+    ) {
     border-radius: var(--control);
   }
   & :is(.banner, .calendar, .board-column, .board-strip, .card:not(.task), .modal) {
@@ -118,20 +174,10 @@ html[data-skin="cosmic"] {
   & .banner,
   & .agenda .calendar {
     border-radius: var(--radius);
-    border: 1px solid #444963;
+    border: 1px solid var(--line);
   }
   & .banner {
-    background:
-      radial-gradient(ellipse at 40% 130%, #28376755, transparent 70%),
-      linear-gradient(107deg, #101533, #0c0f27 60%, #121633);
-  }
-  & .banner::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: var(--sky) 10% 34% / 135% auto;
-    opacity: 0.14;
+    background: linear-gradient(107deg, #0d122d75, var(--glass) 60%, transparent);
   }
   & .banner::after,
   & .calendar::before {
@@ -149,24 +195,24 @@ html[data-skin="cosmic"] {
   }
   & .banner h1 {
     color: var(--accent);
-    font: 680 0.72rem var(--body);
+    font: 450 0.72rem var(--body);
     letter-spacing: 0.115em;
     text-transform: uppercase;
     margin-bottom: 7px;
   }
   & .banner .quote {
-    font: 600 clamp(1.3rem, 1.7vw, 1.7rem)/1.13 var(--display);
+    font: 500 clamp(1.3rem, 1.7vw, 1.7rem)/1.16 var(--display);
     letter-spacing: -0.006em;
     text-wrap: pretty;
-    color: #fffaf0;
+    color: white;
   }
   & .verse-line cite {
-    font-weight: 630;
+    font-weight: 450;
     margin-top: 8px;
     font-size: 0.74rem;
   }
   & .banner .progress {
-    font-weight: 580;
+    font-weight: 400;
     color: var(--muted);
   }
   & .progress b {
@@ -174,7 +220,7 @@ html[data-skin="cosmic"] {
   }
   & .track {
     height: 3px;
-    background: #37405e;
+    background: var(--line);
   }
   & .scenery {
     width: 44%;
@@ -190,19 +236,19 @@ html[data-skin="cosmic"] {
     mask-image: var(--fade);
   }
   & .scenery span {
-    background: #121832e8;
+    background: #0e122766;
     color: var(--accent);
-    box-shadow: inset 0 0 0 1px #efd7a33d;
+    box-shadow: inset 0 0 0 1px var(--line);
     margin: 14px;
   }
   & .scenery:is(:hover, :focus-visible) span {
     background: var(--soft);
     box-shadow:
       inset 0 0 0 1px var(--accent),
-      0 0 12px #fcc98d22;
+      0 0 12px #ffffff24;
   }
   & .agenda .calendar {
-    background: linear-gradient(126deg, #141a38, #0e1028);
+    background: var(--glass);
     padding: 19px clamp(16px, 1.75vw, 32px) 40px;
   }
   & .calendar::after {
@@ -225,7 +271,7 @@ html[data-skin="cosmic"] {
   }
   & .cal-top h2,
   & .actions h2 {
-    font-weight: 650;
+    font-weight: 500;
     letter-spacing: -0.01em;
   }
   & .cal-top h2 {
@@ -239,8 +285,8 @@ html[data-skin="cosmic"] {
     padding-block: 12px 6px;
   }
   & .days button[aria-pressed="true"] {
-    background: radial-gradient(ellipse at 50% 15%, #f3e9d8, #d8c39f);
-    --key-shadow: inset 0 0 0 2px #1e2036, 0 0 0 1px #e7d2ac99, 0 0 10px #f7cb841a;
+    background: white;
+    --key-shadow: inset 0 0 0 2px #1e2036, 0 0 0 1px #ffffff99, 0 0 14px #ffffff24;
   }
   & .days button[aria-pressed="true"]::after {
     content: "";
@@ -252,8 +298,8 @@ html[data-skin="cosmic"] {
   }
   & .board-column,
   & .board-strip {
-    --lane-bg: linear-gradient(160deg, #121831ed, #0c1025d9);
-    --lane-line: #393e58;
+    --lane-bg: var(--glass);
+    --lane-line: var(--line);
   }
   & .board-column > .session-title {
     --lane-mark: radial-gradient(
@@ -261,12 +307,12 @@ html[data-skin="cosmic"] {
       color-mix(in srgb, var(--tone) 7%, transparent),
       transparent 75%
     );
-    background-color: #111530;
-    border-color: color-mix(in srgb, var(--tone) 17%, var(--bg));
+    background-color: transparent;
+    border-color: var(--line);
   }
   & .board .session-title :is(h3, strong) {
     letter-spacing: 0.005em;
-    font: 650 1.35rem/1.14 var(--display);
+    font: 500 1.35rem/1.14 var(--display);
   }
   & .board .session-title .line-badge {
     color: var(--tone, var(--accent));
@@ -274,6 +320,7 @@ html[data-skin="cosmic"] {
   }
   & .board .session-title .bubble {
     color: var(--tone, var(--accent));
+    background: var(--soft);
     border-radius: 50%;
   }
   & .board-column > .session-title > i {
@@ -288,36 +335,57 @@ html[data-skin="cosmic"] {
     background: var(--paper);
   }
   & .task {
-    --done-tint: 27%;
+    --card-fill: rgb(7 11 30 / 12%);
+    --card-accent: white;
+    --done-tint: 29%;
+  }
+  & .task:is([data-urgent], [data-important], .completed):not(.pinned),
+  & .task.completed {
+    border-color: var(--line);
+  }
+  & .task .task-title {
+    font-weight: 470;
+    letter-spacing: 0;
+    line-height: 1.36;
+  }
+  & .board .task .tags :is(span, .urgent, .important, .project-tag) {
+    font-weight: 450;
+  }
+  & .task:not(.completed) .checkbox span {
+    background: var(--glass);
+    border-color: white;
   }
   /* Keep one hue across the lit edge. Priority changes the intensity,
      while the controls sit against the unlit end. */
   & .task:is(.pinned, [data-urgent], [data-important]):not(.completed, .finishing) {
-    --lit-edge: color-mix(in srgb, var(--type) calc(var(--strength) + 15%), black);
-    --night-fall: linear-gradient(112deg, var(--lit-edge), #000 98%);
+    --lit-edge: color-mix(in srgb, var(--type) var(--strength), rgb(0 0 0 / 22%));
+    --night-fall: linear-gradient(112deg, var(--lit-edge), rgb(0 0 0 / 52%) 98%);
     background-image: var(--night-fall);
   }
   & .task.pinned .pin-gradient::before {
-    background:
-      radial-gradient(ellipse at 16% 8%, color-mix(in srgb, var(--type) 22%, transparent), transparent 54%),
-      var(--night-fall);
+    background: radial-gradient(
+      ellipse at 19% 8%,
+      color-mix(in srgb, var(--type) 14%, transparent),
+      transparent 54%
+    );
   }
   & .task .tags .type-tag {
-    background: #0c1026c9;
-    color: color-mix(in srgb, var(--type) 74%, #fff);
+    background: #080b20a3;
+    color: color-mix(in srgb, var(--type) 65%, #fff);
   }
   & .task .project-tag {
     color: #d5d9ef;
   }
   & .task .urgent {
     color: #ffc2cc;
-    background: #2c1c30;
+    background: #260d21a8;
   }
   & .task .important {
     color: #efd6a9;
-    background: #2d2435;
+    background: #251828a8;
   }
   & .task.completed .checkbox span {
+    background: white;
     color: var(--bg);
   }
   & .task.pinned:not(.finishing, .completed) .pin-sticker {
@@ -328,6 +396,7 @@ html[data-skin="cosmic"] {
     padding: 0;
   }
   & .task .task-orbit:has(.thread) {
+    --tracer: white;
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tracer) 34%, transparent);
   }
   & .task.pinned:not(.finishing, .completed) {
@@ -335,7 +404,6 @@ html[data-skin="cosmic"] {
   }
   & .task.pinned .task-orbit:has(.thread) {
     box-shadow: none;
-    --tracer: white;
   }
   & .task .thread .stroke {
     stroke-width: 1;
@@ -346,10 +414,10 @@ html[data-skin="cosmic"] {
   }
   & .task .thread .nib {
     stroke-width: 0.6;
-    stroke: #fff5df;
+    stroke: white;
   }
   & .task:is([data-urgent], [data-important]):not(.completed, .flying) {
-    box-shadow: inset 1px 0 var(--priority-color);
+    box-shadow: none;
   }
   & .task .priority-stripes::before {
     opacity: 0.045;
@@ -377,7 +445,7 @@ html[data-skin="cosmic"] {
     display: flex;
     gap: 6px;
     align-items: center;
-    font: 630 0.82rem var(--body);
+    font: 450 0.82rem var(--body);
   }
   & .mood-share small,
   & .mood-share b {

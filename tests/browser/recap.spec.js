@@ -5,7 +5,7 @@ const date = "2026-09-10";
 const today = "2026-09-11";
 const button = (scope, name) => scope.getByRole("button", { name, exact: true });
 
-async function openPastDay(page, { skin, pending = false }) {
+async function openPastDay(page, { skin, pending = false, mixedTypes = false }) {
   const syncedAt = today + "T05:00:00Z";
   const tasks = [...SESSIONS, null].map((session, i) => ({
     id: String(i),
@@ -18,6 +18,16 @@ async function openPastDay(page, { skin, pending = false }) {
     project: [],
   }));
   tasks.push({ ...tasks[0], id: "today", date: today });
+  if (mixedTypes) {
+    for (const day of [date, today]) {
+      const morning = tasks.find((task) => task.date === day && task.session === SESSIONS[0]);
+      morning.planOrder = 3;
+      tasks.push(
+        { ...morning, id: day + "-health", name: "Nghỉ mắt", taskType: "🏥 Health", planOrder: 1 },
+        { ...morning, id: day + "-part", name: "Gửi file", taskType: "Personal", planOrder: 2 },
+      );
+    }
+  }
   // Work intentionally backdated today is exempt from overnight rollover.
   if (pending)
     tasks.push({ ...tasks[0], id: "pending", name: "Gửi bài", done: false, lastEditedTime: syncedAt });
@@ -58,6 +68,34 @@ async function openPastDay(page, { skin, pending = false }) {
   await page.evaluate(() => document.fonts.ready);
   return board;
 }
+
+test("type sorting applies inside completed sessions on past days and today, including after reload", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 940 });
+  await openPastDay(page, { skin: "cosmic", mixedTypes: true });
+  const sort = page.getByLabel("Sắp xếp", { exact: true });
+  const morning = page.locator('.agenda [data-done-session="0"] .task-title');
+  const manually = ["Nghỉ mắt", "Gửi file", "Đọc sách"];
+  const byType = ["Đọc sách", "Gửi file", "Nghỉ mắt"];
+  await sort.selectOption("session");
+  await expect(morning).toHaveText(manually);
+  await sort.selectOption("type");
+  await expect(morning).toHaveText(byType);
+  await expect(page.locator('.agenda [data-done-session="1"] .task-title')).toHaveText(["Duyệt video"]);
+  await button(page, "Thứ Sáu " + today).click();
+  await expect(page.locator(".agenda [data-recap]")).toHaveCount(0);
+  await expect(morning).toHaveText(byType);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.reload();
+  await expect(sort).toHaveValue("type");
+  await expect(morning).toHaveText(byType);
+  await button(page, "Thứ Năm " + date).click();
+  await expect(page.locator(".agenda [data-recap]")).toBeVisible();
+  await expect(morning).toHaveText(byType);
+  await sort.selectOption("session");
+  await expect(morning).toHaveText(manually);
+});
 
 test("a completed past day uses the board for three sessions and keeps unscheduled work", async ({
   page,

@@ -2,9 +2,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   SESSIONS,
+  TASK_TYPES,
   PRIORITIES,
   movePatches,
   sortTasks,
+  sortDayTasks,
   typeIndex,
   sessionIndex,
   weekOf,
@@ -41,6 +43,53 @@ test("pins come first even ahead of dual flags, user order resolves identical pr
     "2026-01-03",
     "2026-01-04",
   ]);
+});
+
+test("completed sessions on past days honor type, manual and priority order independently", () => {
+  const [work, parttime, health] = TASK_TYPES;
+  const finished = (id, taskType, order, session = SESSIONS[0]) => ({
+    ...row(id, [], order), session, taskType, date: "2026-09-10", done: true,
+  });
+  const tasks = [
+    finished("late", parttime, 40),
+    finished("other", null, 0, null),
+    { ...finished("health", health, 20), planTier: "must" },
+    finished("legacy", "🧍 Personal", 10),
+    finished("office", health, 0, SESSIONS[1]),
+    finished("work", work, 30),
+    finished("unscheduled", work, 1, null),
+  ];
+  const original = structuredClone(tasks);
+  function ids(mode, key = 0) {
+    const { bySession, doneCount } = sortDayTasks(tasks, mode);
+    assert.equal(doneCount, tasks.length);
+    return bySession.get(key).finished.map((t) => t.id);
+  }
+  assert.deepEqual(ids("type"), ["work", "legacy", "late", "health"]);
+  assert.deepEqual(ids("type", 1), ["office"]);
+  assert.deepEqual(ids("type", 2), []);
+  assert.deepEqual(ids("type", -1), ["unscheduled", "other"]);
+  assert.deepEqual(ids("session"), ["legacy", "health", "work", "late"]);
+  assert.deepEqual(ids("priority"), ["health", "legacy", "work", "late"]);
+  assert.deepEqual(tasks, original);
+});
+
+test("a checked task stays in the active type order until it joins its sorted completed session", () => {
+  const [work, parttime, health] = TASK_TYPES;
+  const items = [
+    { ...row("completed"), taskType: health, done: true },
+    { ...row("temp-new"), taskType: health },
+    { ...row("leaving"), taskType: parttime, done: true },
+    { ...row("open"), taskType: work },
+  ];
+  const during = sortDayTasks(items, "type", (task) => task.id === "leaving");
+  assert.equal(during.pending, true);
+  assert.equal(during.doneCount, 1);
+  assert.deepEqual(during.bySession.get(0).rows.map((t) => t.id), ["open", "leaving", "temp-new"]);
+  const after = sortDayTasks(items, "type");
+  assert.equal(after.doneCount, 2);
+  assert.deepEqual(after.bySession.get(0).finished.map((t) => t.id), ["leaving", "completed"]);
+  assert.deepEqual(after.bySession.get(0).rows.map((t) => t.id), ["open", "temp-new"]);
 });
 
 test("priority reorder clamps within the same rank without touching hidden or unrelated tasks", () => {

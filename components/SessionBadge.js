@@ -111,7 +111,7 @@ const poleStar = (
   <path
     className="star-glint"
     d="M0-7Q.4-.5 5 0Q.4.5 0 7Q-.4.5-5 0Q-.4-.5 0-7"
-    fill="#fff9ed"
+    fill="#fff"
     stroke="none"
   />
 );
@@ -167,7 +167,7 @@ export function SessionBadge({ slot }) {
         strokeLinecap="round"
         strokeLinejoin="round"
       >
-        {cosmic[slot]}
+        <g stroke="#fff" strokeOpacity=".9">{cosmic[slot]}</g>
       </svg>
     );
   }

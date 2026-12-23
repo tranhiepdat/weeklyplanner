@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">
   <g id="corner" fill="none">
-    <path stroke="#d8c8ad" stroke-width=".8" stroke-opacity=".62" d="M.5 48V.5H48"/>
-    <path stroke="#a09277" stroke-width=".45" stroke-opacity=".5" d="M4 48V16H16V4H48"/>
-    <path fill="#e7d9c3" d="M8 2Q8 8 14 8Q8 8 8 14Q8 8 2 8Q8 8 8 2"/>
+    <path stroke="#fff" stroke-width=".75" stroke-opacity=".58" d="M.5 48V.5H48"/>
+    <path stroke="#fff" stroke-width=".45" stroke-opacity=".36" d="M4 48V16H16V4H48"/>
+    <path fill="#fff" fill-opacity=".93" d="M8 2Q8 8 14 8Q8 8 8 14Q8 8 2 8Q8 8 8 2"/>
   </g>
   <use href="#corner" transform="rotate(90 48 48)"/>
   <use href="#corner" transform="rotate(180 48 48)"/>

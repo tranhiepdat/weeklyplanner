@@ -75,11 +75,11 @@ const signs = {
 function CosmicPin({ type, badge }) {
   return (
     <svg width="35" height="35" viewBox="0 0 40 40" fill="none">
-      <circle cx="20" cy="20" r="18" fill="#0a0c22" stroke="var(--type)" strokeWidth="1.3" />
+      <circle cx="20" cy="20" r="18" fill="#0a0c2280" stroke="#fff" strokeOpacity=".8" strokeWidth="1.2" />
       <circle cx="8" cy="33" r="1.7" fill="var(--type)" />
       <path
         d={signs[type] || signs.neutral}
-        stroke="#fff9ed"
+        stroke="#fff"
         strokeWidth="1.8"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -87,7 +87,7 @@ function CosmicPin({ type, badge }) {
       {!badge && (
         <path
           className="tack"
-          fill="#e3cfad"
+          fill="#fff"
           stroke="#0a0c22"
           d="M31 0Q32 7 40 8Q32 9 31 17Q30 9 22 8Q30 7 31 0Z"
         />
@@ -156,7 +156,7 @@ const stars = {
   lime: { shape: folded, fill: "#d6fa67", core: "#202419" },
   haze: { shape: point, fill: "#c5d4ff", core: "#4654be" },
   peach: { shape: petal, fill: "#c95438", core: "#ffe698" },
-  cosmic: { shape: point, fill: "#fff8e8", core: "#101330" },
+  cosmic: { shape: point, fill: "#fff", core: "#101330" },
   radish: { shape: petal, fill: "#dc4932", core: "#ffdf70" },
   apple: { shape: folded, fill: "#456834", core: "#fff5bd" },
   meadow: { shape: petal, fill: "#506e39", core: "#ffde89" },
