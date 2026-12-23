@@ -195,7 +195,6 @@
   .pin:hover .tack {
     animation: curl 0.45s ease;
   }
-  html[data-skin] .days button:hover b,
   .mood button:enabled:hover > * {
     animation: var(--gesture) 0.4s var(--timing, var(--ease));
   }

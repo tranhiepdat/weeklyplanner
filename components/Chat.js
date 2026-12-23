@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ArrowUp, CalendarDays, Folders, ListChecks, NotebookPen, RotateCcw, Sparkles } from "lucide-react";
 import { PlannerSyncNotice, usePlanner } from "./PlannerProvider";
 import { compactChatContext, prepareChatEdit, readOnlyChat } from "../lib/chat-context";
@@ -27,6 +27,34 @@ const display = (field, v) => {
 };
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const find = (planner, id) => planner.getSnapshot().tasks.find((t) => t.id === id);
+
+function revealMessage(bubble, assistant, actions) {
+  if (!bubble.animate || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const easing = "cubic-bezier(.2,.76,.25,1)";
+  if (!assistant) {
+    bubble.animate([{ opacity: 0.35 }, {}], { duration: 160, easing });
+    return;
+  }
+  bubble.animate(
+    [
+      {
+        opacity: 0.35,
+        transform: "translateY(10px) scaleX(.96)",
+        borderBottomLeftRadius: "18px",
+        backgroundColor: "color-mix(in srgb, var(--accent) 15%, var(--soft))",
+      },
+      { opacity: 1, offset: 0.58 },
+      {},
+    ],
+    { id: "chat-reply", duration: 360, easing },
+  );
+  if (actions?.childElementCount) {
+    actions.animate(
+      [{ opacity: 0.5, transform: "translateY(5px)" }, {}],
+      { id: "chat-actions", duration: 230, delay: 65, fill: "backwards", easing },
+    );
+  }
+}
 
 function ProjectForm({ projects, submit, busy }) {
   const [from, setFrom] = useState("");
@@ -83,6 +111,9 @@ export default function Chat({
   const [retry, setRetry] = useState(null);
   const [error, setError] = useState("");
   const stream = useRef(null),
+    log = useRef(null),
+    results = useRef(null),
+    shown = useRef(null),
     request = useRef(null),
     previous = useRef(null);
   const stats = useMemo(() => compareDay(tasks, today), [tasks, today]);
@@ -95,9 +126,21 @@ export default function Chat({
     } catch {}
     return () => request.current?.abort();
   }, []);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = stream.current;
-    el.scrollTop = managing || preview ? 0 : el.scrollHeight;
+    if (managing || preview) {
+      el.scrollTop = 0;
+      return;
+    }
+    const message = messages.at(-1);
+    const bubble = log.current?.lastElementChild;
+    const assistant = message?.role === "assistant";
+    // Short replies settle at the bottom. Keep the first line of a long reply in view.
+    el.scrollTop = assistant && bubble ? bubble.offsetTop - 8 : el.scrollHeight;
+    // Reopening the conversation from the project form remounts its entire history.
+    if (!bubble || shown.current === message) return;
+    shown.current = message;
+    revealMessage(bubble, assistant, results.current);
   }, [messages, busy, managing, !!preview, error]);
 
   async function previewProject(item) {
@@ -417,14 +460,14 @@ export default function Chat({
                 </button>
               </div>
             )}
-            <div role="log" aria-live="polite">
+            <div role="log" aria-live="polite" ref={log}>
               {messages.map((m, i) => (
                 <div className={m.role === "user" ? css.user : css.assistant} key={i}>
                   {m.content}
                 </div>
               ))}
             </div>
-            <div className={css.result}>
+            <div className={css.result} ref={results}>
               {retry && (
                 <button disabled={!!busy} onClick={retry}>
                   Thử lưu lại
@@ -447,6 +490,11 @@ export default function Chat({
       </div>
       {busy && (
         <span role="status" className={css.info}>
+          <span className={css.wave} aria-hidden="true">
+            <i />
+            <i />
+            <i />
+          </span>
           {busy}
         </span>
       )}

@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import { themeGroups, themes, scene, isWellbeing, useSkin } from "../lib/skin";
 import { sound, tune } from "../lib/sound";
+import { useDateMotion } from "../lib/feedback";
 import { VERSES } from "../lib/verses";
 import { advance, dayIndex, dayNames } from "../lib/catalog";
 import { requestJson } from "../lib/planner-store";
@@ -375,6 +376,7 @@ export function Banner({ verse, open, openArt, live, dayTasks, weekTasks, theme,
 }
 export function Calendar({ date, today, days, weekTasks, onDate }) {
   const tracker = useSkin() === "lime";
+  const { strip, select } = useDateMotion(date, days[0], onDate);
   return (
     <div className="calendar">
       <div className="daylight" aria-hidden="true">
@@ -386,7 +388,7 @@ export function Calendar({ date, today, days, weekTasks, onDate }) {
         <h2>
           Tháng {Number(date.slice(5, 7))}, {date.slice(0, 4)}
         </h2>
-        <button className="soft-btn" onClick={() => onDate(today)}>
+        <button className="soft-btn" onClick={() => select(today)}>
           Hôm nay
         </button>
         <button className="plain" aria-label="Tuần trước" onClick={() => onDate(advance(date, -7))}>
@@ -396,7 +398,7 @@ export function Calendar({ date, today, days, weekTasks, onDate }) {
           <ChevronRight size={20} />
         </button>
       </div>
-      <div className="days" key={days[0]}>
+      <div className="days" key={days[0]} ref={strip}>
         {days.map((key, i) => {
           const list = weekTasks.filter((t) => t.date === key);
           const finished = list.filter((t) => t.done).length;
@@ -404,7 +406,7 @@ export function Calendar({ date, today, days, weekTasks, onDate }) {
           return (
             <button
               key={key}
-              onClick={() => onDate(key)}
+              onClick={() => select(key)}
               aria-label={dayNames[i] + " " + key}
               aria-pressed={key === date}
               aria-current={key === today ? "date" : undefined}
@@ -412,6 +414,11 @@ export function Calendar({ date, today, days, weekTasks, onDate }) {
                 tracker && list.length ? "Đã xong " + finished + "/" + list.length + " việc" : undefined
               }
             >
+              {key === date && (
+                <span className="day-light" aria-hidden="true">
+                  <i />
+                </span>
+              )}
               {tracker && (
                 <span className="habit-dot" data-finished={complete || undefined} aria-hidden="true">
                   {complete ? (

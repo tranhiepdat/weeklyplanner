@@ -66,6 +66,30 @@
   }
 }
 
+/* Clip just the passing light so focus rings and date labels stay clear. */
+.day-light {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+}
+.day-light i {
+  display: block;
+  height: 100%;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    108deg,
+    transparent 12%,
+    color-mix(in srgb, var(--shine) 30%, transparent) 39%,
+    color-mix(in srgb, currentColor 30%, transparent) 50%,
+    transparent 76%
+  );
+}
+.days button > :not(.day-light, .dots) {
+  position: relative;
+}
+
 /* Smooth in-place changes. Keep hit areas fixed on hover and avoid a layout
    shift when the release animation hands back to the selected state.
    Switch text and surface colors together to preserve contrast on a theme change. */
@@ -79,7 +103,7 @@
   }
   html[data-skin] button:enabled:active:not(.grip, .checkbox, .task-content, .scenery, [data-active]) {
     scale: 0.982;
-    border-radius: var(--press-radius,18px);
+    border-radius: var(--press-radius, 18px);
     box-shadow: inset 0 0 0 100px color-mix(in srgb, currentColor 12%, transparent);
     transition-duration: 0.065s;
   }
@@ -158,7 +182,7 @@
 @media (hover: hover) and (pointer: fine) {
   html[data-skin]
     :is(.primary, .soft-btn, .tools .plain, .choices button, nav button, .days button):enabled:hover {
-    border-radius: var(--press-radius,15px);
+    border-radius: var(--press-radius, 15px);
     box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 20%, transparent);
   }
   html[data-skin] .primary:enabled:hover {
