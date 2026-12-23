@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <title>Bông sóng</title>
+  <defs>
+    <linearGradient id="sea" x2="0" y2="1">
+      <stop stop-color="#49c3e7"/><stop offset="1" stop-color="#a6eaff"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#sea)" d="M36 16Q50-7 64 16Q67 22 76 19C90 15 98 29 90 40Q86 46 93 52C104 63 94 77 81 77Q74 77 72 84C68 99 54 95 50 89C44 96 31 97 27 84Q25 77 18 77C4 78-5 63 7 52Q14 46 10 40C2 29 10 15 24 19Q33 22 36 16Z"/>
+  <circle cx="33" cy="48" r="5.8"/><circle cx="67" cy="48" r="5.8"/>
+  <path d="M43 56Q50 64 57 56" stroke="#12182b" stroke-width="4" stroke-linecap="round" fill="none"/>
+</svg>

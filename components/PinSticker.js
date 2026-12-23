@@ -1,4 +1,4 @@
-import { useSkin } from "../lib/skin";
+import { isWellbeing, useSkin } from "../lib/skin";
 // The pin head stays recognizable while the charm changes with the task.
 // All geometry is in the same 40×40 viewBox for crisp rendering at toolbar size.
 const decals = {
@@ -61,11 +61,16 @@ const decals = {
   ),
 };
 
-export function PinSticker({ type }) {
+export function PinSticker({ type, badge = false }) {
   const theme = useSkin();
-  const flat = ["radish", "apple", "meadow", "flight"].includes(theme);
+  const flat = isWellbeing(theme) || ["radish", "apple", "meadow", "flight"].includes(theme);
   return (
-    <span aria-hidden="true" className="pin-sticker" data-theme={theme} data-type={type}>
+    <span
+      aria-hidden="true"
+      className={badge ? "task-badge" : "pin-sticker"}
+      data-theme={theme}
+      data-type={type}
+    >
       <svg
         width="35"
         height="35"
@@ -84,17 +89,19 @@ export function PinSticker({ type }) {
           ) : (
             <path d="M13 20h1m11 0h1m-9 2q2 4 5 0" fill="none" strokeWidth="2.5" />
           ))}
-        <g transform="translate(32 8) rotate(34)">
-          <g className="tack">
-            <path d="M0 4V14" fill="none" stroke="currentColor" strokeWidth={flat ? 2 : 3} />
-            <path
-              d="M-6-6H6V-3L4-2V3L7 6V7H-7V6L-4 3V-2L-6-3Z"
-              fill={flat ? "#c53634" : "var(--tack,#ed5141)"}
-              strokeWidth="1.8"
-            />
-            <rect x="-3" y="-4.8" width="5" height="1.7" rx=".85" fill="#fff1c8" stroke="none" />
+        {!badge && (
+          <g transform="translate(32 8) rotate(34)">
+            <g className="tack">
+              <path d="M0 4V14" fill="none" stroke="currentColor" strokeWidth={flat ? 2 : 3} />
+              <path
+                d="M-6-6H6V-3L4-2V3L7 6V7H-7V6L-4 3V-2L-6-3Z"
+                fill={flat ? "#c53634" : "var(--tack,#ed5141)"}
+                strokeWidth="1.8"
+              />
+              <rect x="-3" y="-4.8" width="5" height="1.7" rx=".85" fill="#fff1c8" stroke="none" />
+            </g>
           </g>
-        </g>
+        )}
       </svg>
     </span>
   );

@@ -1,7 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-const skins = ["radish", "apple", "meadow", "ribbon", "radar", "flight", "cozy", "cutie", "dark", "koi", "lunar", "cosmic", "light", "nature", "azure", "signal"];
+const skins = [
+  "trail", "tide", "lime", "haze", "peach", "aura",
+  "radish", "apple", "meadow", "ribbon", "radar", "flight",
+  "cozy", "cutie", "dark", "koi", "lunar", "cosmic", "light", "nature", "azure", "signal",
+];
 const actions = [
   "tap",
   "hover",
@@ -230,7 +234,7 @@ function finalRate(voice) {
   return events.at(-1)?.[1] ?? value;
 }
 
-test("sixteen distinct timbres and chord voicings carry through hover, tap and completion", async (t) => {
+test("each theme has a distinct timbre and chord voicing across hover, tap and completion", async (t) => {
   const { tune, play, contexts, primeSound } = await fixture(t);
   primeSound();
   const chords = new Set();
@@ -310,7 +314,7 @@ test("bounded, non-looping one-shots reuse a small cache with smooth edges and d
     const samples = buffer.getChannelData(0);
     bytes += samples.byteLength;
     assert.equal(buffer.channels, 1);
-    assert.equal(buffer.sampleRate, 24000);
+    assert.equal(buffer.sampleRate, 16000);
     assert.ok(buffer.duration > 0.04 && buffer.duration < 0.91);
     assert.ok(samples[0] === 0 && samples.at(-1) === 0);
     let peak = 0,

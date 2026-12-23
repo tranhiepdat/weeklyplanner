@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 310 300" fill="#191a1e">
+  <style>
+    @media(prefers-reduced-motion:no-preference){
+      #live:target .head {transform-origin:184px 117px;animation:tilt 6s ease-in-out infinite}
+      #live:target .body {transform-origin:151px 176px;animation:balance 6s ease-in-out infinite}
+      #live:target .dots {animation:float 4s ease-in-out infinite}
+    }
+    @keyframes tilt{0%,100%{transform:rotate(0)}48%{transform:rotate(-11deg) translate(6px,-6px)}68%{transform:rotate(-7deg) translate(4px,-2px)}}
+    @keyframes balance{50%{transform:rotate(5deg)}}
+    @keyframes float{50%{transform:translateY(8px)}}
+  </style>
+  <g id="live">
+    <g class="dots">
+      <circle cx="73" cy="41" r="9" fill="#cedffc"/>
+      <circle cx="267" cy="162" r="6" fill="#a0e1ce"/>
+      <circle cx="45" cy="250" r="7" fill="#ffcb9d"/>
+    </g>
+    <g transform="rotate(-6 141 278)" fill="#b2ce56">
+      <path d="M68 272a6 6 0 0 1-6-7a80 80 0 0 1 159 0q1 7-6 7Z"/>
+      <g fill="white" transform="rotate(-17 140 232)">
+        <rect x="121" y="201" width="9" height="66" rx="4.5"/>
+        <path d="M136 205q0-5 5-2l42 21q6 4 0 7l-42 20q-5 2-5-2Z"/>
+      </g>
+    </g>
+    <g class="body">
+      <path d="M126 166C153 99 260 139 234 213Q232 220 226 217L129 174Q124 172 126 166"/>
+      <path d="M31 148Q29 141 38 140L176 119Q185 117 185 126C192 218 52 239 31 148" fill="#afcc54"/>
+    </g>
+    <g class="head">
+      <path d="M110 53Q111 45 120 47L261 88Q268 90 265 98C231 184 90 148 110 53"/>
+      <g transform="rotate(17 183 99)" fill="white">
+        <circle r="3.5" cx="168" cy="87"/><circle r="3.5" cx="180" cy="87"/><circle r="3.5" cx="192" cy="87"/>
+        <path d="M170 99l13 15 23-22" fill="none" stroke="white" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+      </g>
+    </g>
+  </g>
+</svg>

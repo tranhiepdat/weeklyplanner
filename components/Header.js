@@ -22,7 +22,7 @@ import {
   RefreshCw,
   BookHeart,
 } from "lucide-react";
-import { collection, scene } from "../lib/skin";
+import { collection, scene, wellbeing, isWellbeing, useSkin } from "../lib/skin";
 import { sound, tune } from "../lib/sound";
 import { VERSES } from "../lib/verses";
 import { advance, dayIndex, dayNames } from "../lib/catalog";
@@ -40,7 +40,7 @@ export const classics = {
   light: "Sacred",
   nature: "Nature",
 };
-export const themes = { ...collection, ...classics };
+export const themes = { ...wellbeing, ...collection, ...classics };
 const volumes = [1, 0.55, 0.25, 0];
 export function stored(key, def) {
   try {
@@ -144,7 +144,8 @@ export function ThemePicker({ theme, change, ambience }) {
         </small>
       </div>
       {[
-        ["Bộ sưu tập mới", collection],
+        ["Bộ sưu tập mới", wellbeing],
+        ["Tranh minh họa", collection],
         ["Giao diện trước đây", classics],
       ].map(([heading, group]) => (
         <section className="theme-group" key={heading}>
@@ -159,7 +160,7 @@ export function ThemePicker({ theme, change, ambience }) {
                   data-skin={key}
                   aria-label={title}
                 >
-                  <img alt="" src={scene(key)} decoding="async" />
+                  <img alt="" src={scene(key)} loading="lazy" decoding="async" />
                   <span>
                     {title}
                     {key === theme && <Check size={16} />}
@@ -216,6 +217,9 @@ export function Header({ wide, tab, selectTab, theme, onTheme, chat, demo }) {
     sound("lift");
   }
   const tabIcons = {
+    trail: [Home, ChartColumn, BookOpen],
+    peach: [Home, ChartColumn, BookOpen],
+    aura: [Home, Heart, BookOpen],
     apple: [Heart, FolderOpen, Mail],
     meadow: [Home, FolderOpen, CloudSun],
     radar: [Headphones, ChartColumn, BookOpen],
@@ -228,7 +232,13 @@ export function Header({ wide, tab, selectTab, theme, onTheme, chat, demo }) {
       aria-haspopup="dialog"
       aria-label="Đổi giao diện"
     >
-      {wide ? <Palette size={18} /> : <PaletteSticker />}
+      {wide ? (
+        <Palette size={18} />
+      ) : isWellbeing(theme) ? (
+        <Palette className="palette-sticker" />
+      ) : (
+        <PaletteSticker />
+      )}
       <span>{wide ? themes[theme] : "Giao diện"}</span>
     </button>
   );
@@ -303,6 +313,45 @@ function Progress({ name, items }) {
     </div>
   );
 }
+function DayProgress({ theme, dayTasks, weekTasks, selected, today }) {
+  const dayLabel = selected === today ? "Hôm nay" : "Trong ngày";
+  if (theme !== "trail") {
+    return (
+      <div className="progress-set">
+        <Progress name={dayLabel} items={dayTasks} />
+        <Progress name="Cả tuần" items={weekTasks} />
+      </div>
+    );
+  }
+  const done = dayTasks.filter((t) => t.done).length;
+  const ratio = dayTasks.length ? done / dayTasks.length : 0;
+  return (
+    <div className="walk">
+      <div className="walk-count">
+        <strong>
+          {dayLabel} · {done}/{dayTasks.length}
+        </strong>
+        <span>
+          Cả tuần · {weekTasks.filter((t) => t.done).length}/{weekTasks.length}
+        </span>
+      </div>
+      <div
+        className="pathway"
+        role="progressbar"
+        aria-label="Hành trình trong ngày"
+        aria-valuenow={Math.round(100 * ratio)}
+        style={{ "--progress": ratio }}
+      >
+        <i aria-hidden="true">
+          <Heart fill="currentColor" size={14} />
+        </i>
+        <span aria-hidden="true">{ratio === 1 ? <Check strokeWidth={3} size={16} /> : "?"}</span>
+        <img src="/buddies/trail.svg" width="28" height="28" alt="" />
+      </div>
+    </div>
+  );
+}
+
 export function Banner({ verse, open, openArt, live, dayTasks, weekTasks, theme, selected, today }) {
   return (
     <div className="banner">
@@ -330,15 +379,19 @@ export function Banner({ verse, open, openArt, live, dayTasks, weekTasks, theme,
             <ChevronRight size={13} />
           </cite>
         </button>
-        <div className="progress-set">
-          <Progress name={selected === today ? "Hôm nay" : "Trong ngày"} items={dayTasks} />
-          <Progress name="Cả tuần" items={weekTasks} />
-        </div>
+        <DayProgress
+          theme={theme}
+          dayTasks={dayTasks}
+          weekTasks={weekTasks}
+          selected={selected}
+          today={today}
+        />
       </div>
     </div>
   );
 }
 export function Calendar({ date, today, days, weekTasks, onDate }) {
+  const tracker = useSkin() === "lime";
   return (
     <div className="calendar">
       <div className="daylight" aria-hidden="true">
@@ -363,6 +416,8 @@ export function Calendar({ date, today, days, weekTasks, onDate }) {
       <div className="days" key={days[0]}>
         {days.map((key, i) => {
           const list = weekTasks.filter((t) => t.date === key);
+          const finished = list.filter((t) => t.done).length;
+          const complete = list.length > 0 && finished === list.length;
           return (
             <button
               key={key}
@@ -370,12 +425,26 @@ export function Calendar({ date, today, days, weekTasks, onDate }) {
               aria-label={dayNames[i] + " " + key}
               aria-pressed={key === date}
               aria-current={key === today ? "date" : undefined}
+              aria-description={
+                tracker && list.length ? "Đã xong " + finished + "/" + list.length + " việc" : undefined
+              }
             >
+              {tracker && (
+                <span className="habit-dot" data-finished={complete || undefined} aria-hidden="true">
+                  {complete ? (
+                    <Check size={16} strokeWidth={3} />
+                  ) : list.length > 0 ? (
+                    finished + "/" + list.length
+                  ) : (
+                    "–"
+                  )}
+                </span>
+              )}
               <span>{i === 6 ? "CN" : "T" + (i + 2)}</span>
               <b>{Number(key.slice(8))}</b>
               <span className="dots">
                 {list.length > 0 &&
-                  (list.every((t) => t.done) ? (
+                  (complete ? (
                     <Check size={13} strokeWidth={3} />
                   ) : (
                     list

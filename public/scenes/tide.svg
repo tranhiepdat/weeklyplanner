@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="live" viewBox="0 0 360 280">
+  <title>Một nhịp thở</title>
+  <desc>Bông sóng xanh mỉm cười, chớp mắt rồi từ tốn hít vào và thở ra.</desc>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      :root:target .crest { transform-origin:180px 280px; animation:breathe 7.2s ease-in-out infinite }
+      :root:target .face { transform-origin:180px 178px; animation:float 7.2s ease-in-out infinite }
+      :root:target .eyes { transform-origin:180px 163px; animation:blink 7.2s ease-in-out infinite }
+      :root:target .smile { transform-origin:180px 186px; animation:smile 7.2s ease-in-out infinite }
+      @keyframes breathe {
+        0%,100% { transform:scaleY(.976) }
+        42%,49% { transform:scaleY(1.036) }
+      }
+      @keyframes float {
+        0%,100% { transform:translateY(4px) }
+        42%,49% { transform:translateY(-7px) rotate(-2.5deg) }
+      }
+      @keyframes blink {
+        0%,17%,21%,65%,69%,100% { transform:none }
+        19%,67% { transform:scaleY(.09) }
+      }
+      @keyframes smile {
+        0%,73%,100% { transform:none }
+        32%,48% { transform:scale(1.13,1.27) }
+      }
+    }
+  </style>
+  <defs>
+    <linearGradient id="ocean" x2="0" y2="1">
+      <stop stop-color="#52c9e8"/>
+      <stop offset=".5" stop-color="#77d8f3"/>
+      <stop offset="1" stop-color="#aeecff"/>
+    </linearGradient>
+  </defs>
+  <path class="crest" fill="url(#ocean)" d="M-12 280V216C20 201 27 173 14 143C-5 103 24 61 72 75C107 86 126 78 138 46C155 2 210 5 225 48C236 81 258 87 291 75C333 60 365 100 347 142C334 172 338 200 372 216V280Z"/>
+  <g class="face">
+    <g class="eyes" fill="#020510">
+      <circle cx="138" cy="163" r="14"/>
+      <circle cx="222" cy="163" r="14"/>
+    </g>
+    <path class="smile" d="M163 185C169 196 191 196 197 185" fill="none" stroke="#12182b" stroke-width="9" stroke-linecap="round"/>
+  </g>
+</svg>

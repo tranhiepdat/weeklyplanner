@@ -1,0 +1,1741 @@
+/* Daily companions. Keep the picture, the quote and all hits at natural size.
+   The same tokens apply to previews and the full-size journal page. */
+:is(
+  [data-skin="trail"],
+  [data-skin="tide"],
+  [data-skin="lime"],
+  [data-skin="haze"],
+  [data-skin="peach"],
+  [data-skin="aura"]
+) {
+  --body: "Manrope Variable", sans-serif;
+  --heading: var(--body);
+  --display: var(--body);
+  --on-accent: white;
+  --paper: white;
+  --ink: #1c2029;
+  --muted: #626672;
+  --line: #e6e7ec;
+  --radius: 25px;
+  --tile: 18px;
+  --control: 25px;
+  --tag: 15px;
+  --shadow: none;
+  --hover-line: none;
+  --shine: var(--green);
+  --gesture: unfurl;
+  --stamp: seal-press;
+  --surface: none;
+  --check-shape: 50%;
+  --tint: 0%;
+  --card-fill: var(--paper);
+  --day-well: var(--soft);
+  --task-weight: 770;
+  --card-ink: var(--ink);
+  --grip: 27px;
+  --action: clamp(30px, 8.7vw, 36px);
+  --card-icon: var(--muted);
+  --thumb: var(--banner);
+  &.theme-sample > img {
+    background: var(--thumb);
+    object-fit: contain;
+    object-position: center;
+  }
+  &.postcard {
+    border: 0;
+    border-radius: var(--radius);
+  }
+  &.postcard > img {
+    background: var(--thumb);
+    max-height: 54dvh;
+    object-fit: contain;
+  }
+  &.postcard figcaption {
+    background: none;
+  }
+}
+html[data-wellbeing] {
+  --stats-line: 0px;
+  & body {
+    font-family: var(--body);
+    font-weight: 540;
+    background-repeat: no-repeat;
+  }
+  & .atmosphere,
+  & .daylight,
+  & .calendar::after,
+  & .banner-mark {
+    display: none;
+  }
+  & .top {
+    background: none;
+  }
+  & .brand {
+    letter-spacing: -0.045em;
+    font-weight: 820;
+    font-size: clamp(1.12rem, 1.75vw, 1.6rem);
+    color: var(--ink);
+  }
+  & .top .brand img {
+    width: 34px;
+    height: 34px;
+    object-fit: contain;
+  }
+  & .top .palette-sticker {
+    rotate: none;
+    width: 23px;
+    height: 23px;
+  }
+  & .top nav .ask .assistant-sticker > svg {
+    width: 12px;
+    height: 12px;
+    right: -6px;
+    top: -2px;
+  }
+  & .top .assistant-sticker img {
+    width: 29px;
+    height: 29px;
+    left: -1px;
+    bottom: 0;
+  }
+  & .top nav button {
+    font-weight: 680;
+  }
+  & .top nav [aria-current] {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+  & .top .tools .plain {
+    border-radius: 50%;
+  }
+  & .view-plan {
+    padding-top: 8px;
+  }
+  & .banner {
+    border-radius: var(--radius);
+    margin-bottom: 14px;
+    overflow: visible;
+  }
+  & .banner .scenery {
+    width: 37%;
+    border-radius: inherit;
+    overflow: hidden;
+  }
+  & .banner .scenery img {
+    object-fit: contain;
+    object-position: center;
+    mask: none;
+    width: 100%;
+    height: 100%;
+  }
+  & .banner .scenery span {
+    margin: 7px;
+    opacity: 0;
+    transition: opacity 0.18s;
+  }
+  & .scenery:is(:hover, :focus-visible) span {
+    opacity: 1;
+  }
+  & .banner .banner-inner {
+    width: 64%;
+    padding: 16px 0 16px clamp(14px, 2vw, 32px);
+    height: auto;
+  }
+  & .banner h1 {
+    font-weight: 700;
+    color: var(--muted);
+    font-size: clamp(0.78rem, 1vw, 0.95rem);
+    letter-spacing: 0.005em;
+  }
+  & .banner .quote {
+    font-weight: 730;
+    min-height: 0;
+    font-size: clamp(1rem, 1.45vw, 1.5rem);
+    line-height: 1.31;
+    letter-spacing: -0.02em;
+  }
+  & .banner .verse-line {
+    max-width: 100%;
+    color: var(--ink);
+  }
+  & .banner .verse-line cite {
+    font-size: 0.75rem;
+  }
+  & .banner .progress-set {
+    margin-top: 12px;
+    gap: 12px;
+    width: 100%;
+    max-width: 360px;
+  }
+  & .progress span {
+    font-size: clamp(0.68rem, 0.9vw, 0.82rem);
+    font-weight: 650;
+  }
+  & .banner .progress b {
+    font-weight: 830;
+  }
+  & .banner .track {
+    height: 6px;
+  }
+  & .agenda .calendar {
+    border-radius: var(--radius);
+    background: var(--day-well);
+    padding: 12px clamp(12px, 1.6vw, 30px) 14px;
+    align-self: stretch;
+  }
+  & .cal-top h2 {
+    font-size: clamp(1rem, 1.45vw, 1.36rem);
+    font-weight: 800;
+  }
+  & .cal-top > svg {
+    display: none;
+  }
+  & .cal-top .soft-btn {
+    border-radius: var(--control);
+    background: var(--paper);
+    min-height: 32px;
+  }
+  & .cal-top .plain {
+    color: inherit;
+  }
+  & .calendar .days {
+    gap: clamp(4px, 0.56vw, 10px);
+    margin-top: 8px;
+  }
+  & .calendar .days button {
+    color: var(--muted);
+    background: var(--paper);
+    border-radius: 30px;
+    gap: 3px;
+    padding: 8px 0 4px;
+    font-weight: 680;
+  }
+  & .calendar .days button[aria-pressed="true"] {
+    color: var(--on-accent);
+    background: var(--accent);
+  }
+  & .calendar .days b {
+    font-weight: 820;
+    font-size: clamp(0.98rem, 1.38vw, 1.3rem);
+  }
+  & .days .dots {
+    height: 9px;
+  }
+  & .agenda .actions {
+    margin: 15px 0 5px;
+    gap: 6px;
+  }
+  & .agenda .actions h2 {
+    font-weight: 825;
+    font-size: clamp(1.11rem, 1.67vw, 1.57rem);
+  }
+  & .actions :is(.sort, .plan-day, .add, .recent-undo) {
+    border-radius: var(--control);
+    min-height: 38px;
+  }
+  & .agenda .actions :is(.plan-day, .sort, .recent-undo) {
+    background: var(--day-well);
+    color: var(--ink);
+  }
+  & .agenda .board .session:not(.drop-target) {
+    background: none;
+  }
+  & .agenda .board .session {
+    padding: 0;
+    --inset: 0px;
+  }
+  & .agenda .board .session-title {
+    background: none;
+    border-radius: 0;
+    min-height: 36px;
+    padding: 0 3px;
+    gap: 6px;
+    margin: 0 0 8px;
+    color: var(--ink);
+  }
+  & .agenda .board .session-title :is(h3, strong) {
+    font-size: clamp(0.91rem, 1.15vw, 1.07rem);
+    font-weight: 790;
+    letter-spacing: -0.01em;
+  }
+  & .board .session-title .line-badge {
+    width: 19px;
+    height: 19px;
+    color: inherit;
+  }
+  & .board .session-title .bubble {
+    background: var(--day-well);
+    color: var(--ink);
+    font-size: 0.73rem;
+  }
+  & .board .session-title .plain {
+    background: none;
+    min-width: 32px;
+    min-height: 32px;
+    color: inherit;
+  }
+  & .board-column .column-empty {
+    background: color-mix(in srgb, var(--day-well) 65%, transparent);
+    color: var(--ink);
+  }
+  & .agenda .board .task,
+  & body > .task.flying {
+    display: grid;
+    grid-template-columns: var(--grip) minmax(0, 1fr) repeat(3, var(--action));
+    grid-template-rows: minmax(36px, 1fr) 30px;
+    align-items: center;
+    gap: 0;
+    min-height: 78px;
+    padding: 5px 7px 4px 2px;
+    margin-bottom: 10px;
+    background: var(--card-fill);
+    color: var(--card-ink);
+    border: 0;
+    border-radius: var(--tile);
+  }
+  & .agenda .board .task:is([data-urgent], [data-important]):not(.finishing, .completed, .flying) {
+    background: var(--card-fill);
+  }
+  & .agenda .task .priority-stripes {
+    mask-image: linear-gradient(95deg, #0005, transparent 54%);
+  }
+  & .agenda .task.completed {
+    --grip: 5px;
+    --card-fill: color-mix(in srgb, var(--type) 24%, var(--paper));
+    --card-ink: var(--ink);
+    --card-icon: var(--muted);
+  }
+  & .agenda .board .task .plain,
+  & body > .task.flying .plain {
+    padding: 0;
+    min-width: 0;
+    min-height: 0;
+    width: 100%;
+    height: 100%;
+    align-self: stretch;
+    justify-content: center;
+    align-items: center;
+    color: var(--card-icon);
+  }
+  & :is(.agenda, body) .task .grip {
+    grid-column: 1;
+    grid-row: 1/-1;
+  }
+  & :is(.agenda, body) .task .grip > svg {
+    opacity: 0.6;
+    width: 16px;
+  }
+  & :is(.agenda, body) .task .task-content {
+    grid-column: 2;
+    grid-row: 1/-1;
+    margin: 0;
+    padding: 5px 6px;
+    font-size: 0.95rem;
+  }
+  & .agenda .board .task .task-title {
+    font-size: clamp(0.94rem, 1.02vw, 1.09rem);
+    font-weight: var(--task-weight);
+    line-height: 1.26;
+    color: var(--card-ink);
+  }
+  & :is(.agenda, body) .task .pin {
+    grid-row: 2;
+    grid-column: 3;
+  }
+  & :is(.agenda, body) .task .points {
+    grid-row: 1;
+    grid-column: 3;
+    white-space: nowrap;
+    text-align: center;
+    padding: 0;
+    color: var(--ink);
+    font-size: 0.82rem;
+  }
+  & :is(.agenda, body) .task .shift-day {
+    grid-row: 2;
+    grid-column: 4;
+  }
+  & :is(.agenda, body) .task .more {
+    grid-row: 2;
+    grid-column: 5;
+  }
+  & :is(.agenda, body) .task .checkbox {
+    grid-area: 1/4/2/6;
+    justify-self: end;
+    border-radius: 16px;
+  }
+  & :is(.agenda, body) .task .checkbox span {
+    width: 29px;
+    height: 29px;
+    border: 0;
+    background: color-mix(in srgb, var(--type) 18%, var(--paper));
+  }
+  & .agenda .task .checkbox[aria-checked="true"] span {
+    background: var(--type);
+  }
+  & .agenda .task .pin-sticker {
+    display: inline-grid;
+    place-items: center;
+  }
+  & .agenda .task .pin-sticker svg {
+    width: 25px;
+    height: 25px;
+  }
+  & .agenda .task .plain:is(.shift-day, .pin) > svg {
+    width: 16px;
+    height: 16px;
+  }
+  & .agenda .task .tags {
+    column-gap: 5px;
+    row-gap: 4px;
+    margin-top: 4px;
+  }
+  & .agenda .task .tags > span {
+    font-size: 0.69rem;
+    line-height: 1.15;
+    padding: 3px 6px;
+    font-weight: 720;
+  }
+  & .agenda .task .tags .type-tag {
+    padding-inline: 0;
+    background: none;
+    color: color-mix(in srgb, var(--type) 57%, #191825);
+  }
+  & .agenda .task .tags .charm {
+    width: 14px;
+    height: 14px;
+  }
+  & .agenda .board .task .tags .project-tag {
+    color: var(--muted);
+    background: color-mix(in srgb, var(--ink) 6%, var(--paper));
+  }
+  & .agenda .board .task.pinned .task-orbit[data-visible]::after {
+    content: none;
+  }
+  & .agenda .task.pinned .pin-sticker::after {
+    display: none;
+  }
+  & .agenda .board .task.pinned .pin.hot {
+    background: none;
+  }
+  & .agenda .board .task .checkbox span {
+    flex-shrink: 1;
+    min-width: 0;
+  }
+  & .agenda .task .priority-stripes {
+    opacity: 0.45;
+  }
+  & .mood button[aria-pressed="true"] {
+    box-shadow: none;
+    background: var(--accent);
+  }
+  & .mood .mood-pick button {
+    border-radius: var(--control);
+  }
+}
+@media (min-width: 1100px) {
+  html[data-wellbeing] {
+    --action: clamp(26px, 2.03vw, 33px);
+    & .view-plan .banner {
+      margin-bottom: 0;
+      min-height: 195px;
+    }
+    & .board-wide {
+      --gutter: clamp(14px, 1.35vw, 28px);
+    }
+    & .agenda .actions {
+      margin-block: 21px 10px;
+    }
+    & .agenda .board .session-title {
+      margin-bottom: 9px;
+    }
+    & .agenda .board .task .task-title {
+      font-size: clamp(0.88rem, 1.07vw, 1.11rem);
+    }
+  }
+}
+@media (max-width: 1099px) {
+  html[data-wellbeing] {
+    & .workspace {
+      display: block;
+    }
+    & .agenda .board .session {
+      margin: 9px 0 13px;
+    }
+    & .agenda .board .session-title {
+      margin-bottom: 4px;
+      min-height: 33px;
+    }
+    & .agenda .calendar {
+      padding: 6px 11px 10px;
+    }
+    & .calendar .days {
+      margin-top: 4px;
+    }
+    & .calendar .days button {
+      padding: 6px 0 4px;
+    }
+    & .agenda .board .task {
+      min-height: 81px;
+    }
+    & .agenda .actions .plan-day {
+      padding: 0;
+      min-width: 36px;
+    }
+    & .agenda .actions .sort {
+      padding: 0 9px;
+    }
+    & .agenda .actions .add {
+      min-width: 38px;
+    }
+  }
+}
+@media (max-width: 959px) {
+  html[data-wellbeing] {
+    & .top nav {
+      border-radius: 22px 22px 0 0;
+      background: var(--paper);
+      box-shadow: 0 -5px 24px #30355c0c;
+    }
+    & .top nav button {
+      border-radius: 18px;
+    }
+    & .top .top-inner {
+      height: calc(51px + env(safe-area-inset-top));
+    }
+    & .view-plan {
+      padding-top: 5px;
+    }
+    & .banner .banner-inner {
+      min-height: 145px;
+    }
+  }
+}
+@media (max-width: 390px) {
+  html[data-wellbeing] .agenda .actions {
+    gap: 4px;
+  }
+  html[data-wellbeing] .agenda .actions .sort {
+    font-size: 0.71rem;
+    padding: 0 7px;
+  }
+}
+@media (max-width: 350px) {
+  html[data-wellbeing] .agenda .actions .sort svg:first-child {
+    display: none;
+  }
+  html[data-wellbeing] .agenda .actions h2 {
+    font-size: 1rem;
+  }
+}
+/* The first and fifth journals use a draggable category sticker. */
+html:is([data-skin="trail"], [data-skin="peach"]) {
+  --grip: clamp(49px, 4.15vw, 67px);
+  & .agenda .board .task .grip {
+    gap: 0;
+    padding-left: 3px;
+  }
+  & .agenda .task .grip > svg {
+    width: 12px;
+    flex: none;
+  }
+  & .task-badge {
+    display: grid;
+    place-items: center;
+    width: calc(var(--grip) - 13px);
+    aspect-ratio: 1;
+    border-radius: 41%;
+    background: var(--badge-bg);
+    color: var(--type);
+  }
+  & .task-badge svg {
+    width: 78%;
+    height: auto;
+  }
+}
+@media (max-width: 1099px) {
+  html:is([data-skin="trail"], [data-skin="peach"]) {
+    --grip: clamp(49px, 14.8vw, 66px);
+  }
+}
+
+/* 01. The forest floor runs into a journey strip. The endpoint and
+   traveller share a slot when the last dated task is checked. */
+[data-skin="trail"] {
+  --body: "Nunito Variable", sans-serif;
+  --bg: #98c57d;
+  --banner: #98c57d;
+  --ink: #1f3525;
+  --muted: #536455;
+  --accent: #35445a;
+  --leaf: #2e5034;
+  --line: #dce7d8;
+  --second: #cf7c33;
+  --green: #469e54;
+  --soft: #e4f2d7;
+  --day-well: #ffffff72;
+  --tile: 22px;
+  --radius: 26px;
+  --badge-bg: #7657c6;
+  --task-weight: 900;
+  --stamp: seal-sprout;
+}
+html[data-skin="trail"] {
+  & .top {
+    background: #e9f6d8;
+  }
+  & .top .brand {
+    letter-spacing: -0.025em;
+    font-weight: 900;
+  }
+  & .view-plan {
+    padding-top: 0;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  & .banner {
+    min-height: 0;
+    display: flex;
+    align-items: stretch;
+    background: var(--bg);
+    margin: 0;
+  }
+  & .banner .scenery {
+    position: relative;
+    inset: auto;
+    aspect-ratio: 2/1;
+    flex-shrink: 0;
+    width: 55%;
+    align-self: center;
+    max-width: 760px;
+    border-radius: 0;
+  }
+  & .banner .scenery img {
+    mask: linear-gradient(to right, black 79%, transparent 100%);
+    object-fit: cover;
+  }
+  & .banner .banner-inner {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+    padding: 12px 0 18px 2%;
+    min-height: 0;
+  }
+  & .banner h1 {
+    color: #26412c;
+    font-weight: 780;
+  }
+  & .banner .quote {
+    font-weight: 870;
+  }
+  & .walk {
+    margin-top: 13px;
+    background: #6a9e49a6;
+    padding: 13px 23px 14px;
+    width: 100%;
+    border-radius: 22px;
+    color: white;
+  }
+  & .walk-count {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-weight: 690;
+    font-size: clamp(0.85rem, 1vw, 1rem);
+    color: #15361c;
+  }
+  & .walk-count strong {
+    font-weight: 890;
+  }
+  & .pathway {
+    position: relative;
+    margin: 8px 12px 0;
+    height: 32px;
+    display: flex;
+    align-items: center;
+  }
+  & .pathway::before,
+  & .pathway::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 6px;
+    border-radius: 9px;
+  }
+  & .pathway::before {
+    background: repeating-linear-gradient(to right, #609743a8 0 10px, transparent 10px 16px);
+  }
+  & .pathway::after {
+    background: #fff;
+    transform-origin: left;
+    transform: scaleX(var(--progress));
+  }
+  & .pathway :is(i, span, img) {
+    background: var(--accent);
+    width: 32px;
+    height: 32px;
+    border: 3px solid white;
+    border-radius: 50%;
+    position: absolute;
+    display: grid;
+    place-items: center;
+    z-index: 1;
+  }
+  & .pathway i {
+    left: -16px;
+  }
+  & .pathway span {
+    right: -16px;
+    font-size: 20px;
+    font-weight: 900;
+  }
+  & .pathway img {
+    left: calc(100% * var(--progress));
+    translate: -50%;
+    background: #fff2d4;
+    z-index: 2;
+  }
+  & .pathway[aria-valuenow="0"] i,
+  & .pathway[aria-valuenow="100"] span {
+    visibility: hidden;
+  }
+  & .agenda .calendar {
+    background: #ffffff6b;
+  }
+  & .calendar .days button:not([aria-pressed="true"]) {
+    background: none;
+    color: #365533;
+  }
+  & .agenda .board .session-title {
+    color: #203b22;
+  }
+  & .agenda .task:not(.completed) {
+    box-shadow: 0 4px 0 #41662512;
+    --card-ink: #222226;
+  }
+  & .agenda .task .grip .task-badge {
+    background: #7356c2;
+  }
+  & .agenda .task .grip .task-badge svg {
+    stroke: #fff;
+    stroke-width: 1.15;
+  }
+  & .agenda .task .task-title {
+    letter-spacing: -0.018em;
+  }
+  & .agenda .task .tags .type-tag {
+    color: #69717d;
+    font-size: 0.78rem;
+    font-weight: 620;
+  }
+  & .agenda .task .potential {
+    display: flex;
+    color: #35445a;
+    font-size: 0.87rem;
+    align-items: center;
+    justify-content: end;
+    font-weight: 750;
+    grid-column: 3;
+    grid-row: 1;
+    gap: 3px;
+    pointer-events: none;
+  }
+  & .agenda .board .task .checkbox span {
+    background: #eff0ef;
+    box-shadow: 0 3px 0 #d7d9d6;
+    border-radius: 12px;
+    width: 40px;
+    height: 33px;
+  }
+  & .agenda .board .task .checkbox[aria-checked="false"] span svg {
+    color: #42a950;
+    opacity: 1;
+    scale: 1;
+    width: 21px;
+    height: 21px;
+  }
+  & .agenda .board .task .checkbox:enabled[aria-checked="false"]:is(:hover, :has(+ label:hover)) span {
+    background: #e0f6df;
+  }
+  & .agenda .board .task .checkbox[aria-checked="true"] span {
+    background: #429e53;
+    color: white;
+    box-shadow: none;
+  }
+  & .agenda .task .checkbox:active span {
+    translate: 0 2px;
+    box-shadow: none;
+  }
+  & .agenda .board .task .plain.pin.hot {
+    background: none;
+  }
+  & .board .task .priority-stripes {
+    mask-image: linear-gradient(to right, #0006, transparent 35%);
+  }
+  & .board .task .priority-stripes::before {
+    opacity: 0.08;
+  }
+  & .board .task.completed .priority-stripes::before {
+    opacity: 0.03;
+  }
+  & .top nav .palette-sticker {
+    color: #704ab5;
+  }
+  & .top nav .palette-sticker circle {
+    fill: currentColor;
+  }
+  & .agenda .column-empty {
+    color: var(--ink);
+  }
+  & .refresh {
+    color: #22402b;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pathway img {
+    transition: left 0.54s var(--ease);
+  }
+  .pathway::after {
+    transition: transform 0.54s var(--ease);
+  }
+}
+@media (min-width: 1100px) {
+  html[data-skin="trail"] {
+    & .banner .scenery {
+      width: 50%;
+      margin-left: -3.2%;
+      mask: linear-gradient(to right, transparent, #000 7%);
+    }
+    & .banner .banner-inner {
+      padding-left: 1%;
+    }
+    & .agenda .calendar {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      align-items: center;
+      padding-block: 7px;
+      gap: 3vw;
+    }
+    & .calendar .days {
+      margin: 0;
+    }
+    & .calendar .days button {
+      flex-direction: row;
+      min-height: 45px;
+      gap: 7px;
+      padding: 5px 2px 10px;
+    }
+    & .calendar .dots {
+      position: absolute;
+      bottom: 3px;
+    }
+    & .calendar .cal-top h2 {
+      margin-right: 10px;
+    }
+    & .calendar .cal-top .plain {
+      color: #324535;
+    }
+  }
+}
+@media (max-width: 959px) {
+  html[data-skin="trail"] {
+    & .top nav {
+      background: #e1efcc;
+    }
+    & .top nav [aria-current] {
+      background: #fff;
+      color: var(--ink);
+    }
+  }
+}
+@media (max-width: 670px) {
+  html[data-skin="trail"] {
+    & .top:has([aria-current="page"]:first-child) {
+      background: transparent;
+      position: absolute;
+      inset: 0 0 auto;
+      z-index: 4;
+      pointer-events: none;
+    }
+    & .top :is(button, nav) {
+      pointer-events: auto;
+    }
+    & .top .top-inner .brand {
+      font-size: 1rem;
+      background: #ffffffe3;
+      border-radius: 30px;
+      padding: 4px 12px 4px 6px;
+    }
+    & .top .brand img {
+      width: 25px;
+      height: 25px;
+    }
+    & .top .tools .plain {
+      color: #294532;
+      background: #ffffffe0;
+    }
+    & .view-plan .banner {
+      flex-direction: column;
+      margin-inline: calc(50% - 50vw);
+      padding-top: env(safe-area-inset-top);
+      background: #b6d18e;
+      border-radius: 0;
+    }
+    & .view-plan .banner .scenery {
+      width: 100%;
+      aspect-ratio: 2;
+    }
+    & .banner .scenery img {
+      mask: none;
+    }
+    & .banner .banner-inner {
+      width: 100%;
+      background: var(--bg);
+      padding: 4px 3.5% 11px;
+    }
+    & .banner .banner-inner h1 {
+      font-size: 0.76rem;
+      margin-bottom: 3px;
+    }
+    & .banner .quote {
+      font-size: 1rem;
+    }
+    & .banner .verse-line cite {
+      font-size: 0.68rem;
+      margin-top: 3px;
+    }
+    & .walk {
+      margin-top: 9px;
+      padding: 10px 18px;
+      border-radius: 20px;
+    }
+    & .walk-count {
+      font-size: 0.84rem;
+    }
+    & .pathway {
+      margin-top: 4px;
+    }
+    & .agenda .calendar {
+      padding: 4px 8px 8px;
+      border-radius: 18px;
+    }
+    & .calendar .days {
+      margin-top: 0;
+    }
+    & .calendar .days button {
+      min-height: 46px;
+      padding: 4px 0 2px;
+      gap: 1px;
+    }
+    & .cal-top h2 {
+      font-size: 0.9rem;
+      margin-left: 4px;
+    }
+    & .cal-top .soft-btn {
+      background: none;
+    }
+  }
+}
+/* 02. Sky, water and a paper reflection. */
+[data-skin="tide"] {
+  --bg: #eaf5fa;
+  --banner: #c1f3f9;
+  --ink: #132039;
+  --muted: #496375;
+  --accent: #183347;
+  --green: #19b48f;
+  --second: #55c9e3;
+  --leaf: #256376;
+  --line: #d1eaf1;
+  --soft: #d4eff8;
+  --thumb: linear-gradient(120deg, #a8e2ff, #c5ffef);
+  --display: var(--serif);
+  --surface:
+    radial-gradient(ellipse 75% 420px at 97% 2%, #beffe8, transparent 95%),
+    linear-gradient(#9fd7f6, transparent 640px);
+  --gesture: tide;
+  --radius: 30px;
+  --tile: 24px;
+  --day-well: #faffffae;
+  --card-fill: #ffffffdf;
+}
+html[data-skin="tide"] {
+  & .brand,
+  & .actions h2,
+  & .mood h2 {
+    font-family: var(--serif);
+    font-weight: 650;
+  }
+  & .banner {
+    background: none;
+    isolation: isolate;
+  }
+  & .banner .scenery {
+    bottom: 0;
+    width: 43%;
+    border-radius: 0 0 27px 0;
+  }
+  & .banner .scenery img {
+    object-position: bottom center;
+  }
+  & .banner .banner-inner {
+    width: 61%;
+    background: #f6fffff5;
+    border-radius: var(--radius);
+    padding: clamp(16px, 2vw, 30px);
+    position: relative;
+    isolation: isolate;
+  }
+  & .banner .banner-inner::before,
+  & .banner .banner-inner::after {
+    content: "";
+    position: absolute;
+    inset: 4px 3px -4px 4px;
+    background: #f6ffff9c;
+    border-radius: inherit;
+    z-index: -1;
+    transform: rotate(-3deg);
+    pointer-events: none;
+  }
+  & .banner .banner-inner::after {
+    inset: 5px -3px 0 4px;
+    transform: rotate(3deg);
+    background: #fbffff85;
+  }
+  & .banner .quote {
+    font-weight: 550;
+    font-family: var(--serif);
+    text-align: center;
+    font-size: clamp(1.05rem, 1.45vw, 1.6rem);
+    letter-spacing: -0.02em;
+  }
+  & .banner .verse-line {
+    margin: 4px auto;
+  }
+  & .banner .verse-line cite {
+    justify-content: center;
+    font-size: 0.69rem;
+  }
+  & .agenda .board .task:not(.completed) {
+    box-shadow: 0 7px 15px #2b647407;
+  }
+  & .agenda .task .checkbox span {
+    background: #c6f2fa;
+  }
+  & .agenda .task .checkbox[aria-checked="true"] span {
+    background: #1dab8a;
+  }
+  & .calendar .days button[aria-pressed="true"] {
+    background: #9aeafa;
+    color: #15334a;
+  }
+  & .mood {
+    background: linear-gradient(154deg, #4acca6, #d3fbef);
+  }
+  & .mood .mood-pick button {
+    background: #ffffff92;
+  }
+  & .mood .mood-pick button[aria-pressed="true"] {
+    background: white;
+    scale: 1.12;
+  }
+}
+@media (max-width: 959px) {
+  html[data-skin="tide"] .top nav {
+    border-radius: 29px;
+    inset: auto 3% calc(9px + env(safe-area-inset-bottom));
+    padding: 5px 8px;
+    background: #f9feff;
+    box-shadow: 0 7px 18px #22687d17;
+  }
+}
+@media (max-width: 599px) {
+  html[data-skin="tide"] {
+    & .view-plan .banner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+    & .banner .scenery {
+      position: relative;
+      inset: auto;
+      width: min(55%, 255px);
+      height: clamp(110px, 35vw, 170px);
+      border-radius: 0;
+    }
+    & .banner .scenery img {
+      object-fit: cover;
+      object-position: center top;
+    }
+    & .banner .banner-inner {
+      align-items: center;
+      min-height: 0;
+      width: 96%;
+      padding: 14px 20px;
+    }
+    & .banner .progress-set {
+      margin-top: 4px;
+    }
+    & .banner .quote {
+      font-size: clamp(1.05rem, 4.7vw, 1.3rem);
+    }
+  }
+}
+/* 03. A seven-day tracker, progress blocks and an unbroken timeline. */
+[data-skin="lime"] {
+  --bg: #f0fce1;
+  --accent: #191b1e;
+  --ink: #17191b;
+  --muted: #58634d;
+  --banner: #f0fce1;
+  --soft: #ddebaf;
+  --second: #a9c853;
+  --green: #aaca4e;
+  --line: #e3eccc;
+  --leaf: #43531e;
+  --thumb: #fff;
+  --radius: 23px;
+  --tile: 15px;
+  --control: 22px;
+  --gesture: dash;
+  --stamp: seal-boost;
+  --day-well: #b4ce5c;
+  --card-fill: #181a1d;
+  --card-ink: #fff;
+  --card-icon: #d6e4c4;
+}
+html[data-skin="lime"] {
+  & .banner .banner-inner {
+    padding: 8px 0 12px 0;
+    width: 63%;
+  }
+  & .banner .progress-set {
+    gap: 6px;
+  }
+  & .banner .progress {
+    background: #b4ce5c;
+    border-radius: 15px;
+    padding: 9px 11px;
+    min-width: 0;
+  }
+  & .banner .progress span {
+    flex-direction: column-reverse;
+    font-size: 0.72rem;
+    gap: 0;
+  }
+  & .banner .progress b {
+    font-size: clamp(1.1rem, 2vw, 1.8rem);
+    line-height: 1.22;
+  }
+  & .banner .progress .track {
+    margin-top: 9px;
+    background: #ffffffe0;
+    height: 5px;
+  }
+  & .progress .track i {
+    background: #191b1e;
+  }
+  & .banner .progress + .progress {
+    background: #191b1e;
+    color: #fff;
+  }
+  & .banner .progress + .progress .track {
+    background: #ffffff30;
+  }
+  & .progress + .progress .track i {
+    background: #b4ce5c;
+  }
+  & .agenda .calendar {
+    background: #191b1e;
+    color: white;
+  }
+  & .cal-top .soft-btn {
+    background: #b4ce5c;
+    color: #191b1e;
+  }
+  & .calendar .days button {
+    background: #f7fbf3;
+    padding: 6px 0 8px;
+    line-height: 1;
+    gap: 4px;
+    color: #1c2015;
+  }
+  & .calendar .days button[aria-pressed="true"] {
+    background: #b4ce5c;
+    color: #17191b;
+  }
+  & .habit-dot {
+    display: grid;
+    place-items: center;
+    background: #e4e6de;
+    border-radius: 50%;
+    width: clamp(26px, 2.6vw, 44px);
+    aspect-ratio: 1;
+    color: #323828;
+    font-weight: 850;
+    font-size: clamp(0.64rem, 0.92vw, 0.92rem);
+  }
+  & .days button[aria-pressed="true"] .habit-dot {
+    background: #1e201c;
+    color: white;
+  }
+  & .calendar .days .habit-dot[data-finished] {
+    background: #abc848;
+    color: #192507;
+  }
+  & .calendar .dots {
+    display: none;
+  }
+  & .agenda .board .session {
+    position: relative;
+    padding-left: 13px;
+  }
+  & .agenda .board .session:not(.completed-group, .board-strip)::before {
+    content: "";
+    position: absolute;
+    width: 2px;
+    inset: 62px auto 14px 2px;
+    background: #b2cd5d;
+  }
+  & .agenda .board .task:not(.completed, .insert)::before {
+    content: "";
+    position: absolute;
+    background: #aac552;
+    left: -15px;
+    top: 20px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+  & .agenda .board .task:not(.completed) .tags :is(.type-tag, .project-tag) {
+    color: #dbdfd7;
+    background: none;
+    padding-inline: 2px;
+  }
+  & .agenda .board .task .checkbox {
+    grid-column: 5;
+    grid-row: 1/-1;
+    padding: 4px 1px 4px 4px;
+    overflow: hidden;
+  }
+  & .agenda .board .task .checkbox span {
+    background: #b4ce5c;
+    height: 100%;
+    width: 100%;
+    border-radius: 20px;
+  }
+  & .agenda .board .task .checkbox span svg {
+    opacity: 1;
+    scale: 1;
+    color: #212418;
+  }
+  & .agenda .board .task.completed .checkbox span {
+    background: #191b1e;
+  }
+  & .agenda .task.completed .checkbox span svg {
+    color: white;
+  }
+  & .agenda .board .task .pin,
+  & .agenda .board .task .points {
+    grid-row: 1;
+    grid-column: 3/5;
+    align-self: center;
+  }
+  & .agenda .board .task .shift-day {
+    grid-column: 3;
+  }
+  & .agenda .board .task .more {
+    grid-column: 4;
+  }
+  & .agenda .actions .sort {
+    background: #191b1e;
+    color: white;
+  }
+  & .mood {
+    background: #b4ce5c;
+  }
+  & .mood .mood-pick button {
+    background: white;
+  }
+  & .mood .mood-pick [aria-pressed="true"] {
+    background: var(--accent);
+  }
+}
+
+/* 04. The soft-edged face on each card doubles as its drag handle. */
+[data-skin="haze"] {
+  --bg: #fffefa;
+  --banner: #fffefa;
+  --ink: #222326;
+  --muted: #5a5b63;
+  --line: #dfe2ed;
+  --accent: #27282c;
+  --green: #728fec;
+  --second: #6881d7;
+  --leaf: #455b9f;
+  --soft: #eef2ff;
+  --day-well: #f0f1f6;
+  --radius: 16px;
+  --tile: 16px;
+  --control: 12px;
+  --check-shape: 50%;
+  --stamp: seal-engrave;
+  --gesture: gild;
+  --task-weight: 730;
+  --card-fill: #f1f1ef;
+
+  --surface: radial-gradient(ellipse 560px 360px at 91% 130px, #d8e3ff94, transparent 96%);
+}
+html[data-skin="haze"] {
+  & .banner {
+    background: none;
+  }
+  & .banner .banner-inner {
+    padding-inline: 2% 0;
+  }
+  & .banner .scenery img {
+    object-position: center;
+  }
+  & .banner .quote {
+    font-size: clamp(1.12rem, 1.67vw, 1.72rem);
+    font-weight: 720;
+    letter-spacing: -0.037em;
+  }
+  & .banner .progress-set {
+    margin-top: 14px;
+  }
+  & .calendar .days button {
+    border-radius: 12px;
+  }
+  & .agenda .calendar {
+    background: linear-gradient(127deg, #f6f6f7, #d2dfff);
+  }
+  & .agenda .board .task {
+    --grip: 41px;
+    --action: clamp(26px, 2.1vw, 34px);
+  }
+  & .agenda .board .task .task-content {
+    grid-column: 2;
+    padding-inline: 2px;
+  }
+  & .agenda .board .task .grip {
+    grid-column: 3/6;
+    grid-row: 1;
+    position: relative;
+    align-items: end;
+    justify-content: center;
+  }
+  & .agenda .board .task .grip svg {
+    width: 12px;
+    opacity: 0.45;
+  }
+  & .agenda .board .task .grip img {
+    width: 55px;
+    height: 55px;
+    display: block;
+    margin-top: -4px;
+  }
+  & .agenda .board .task[data-category="parttime"] .grip img {
+    filter: hue-rotate(57deg);
+  }
+  & .agenda .board .task[data-category="health"] .grip img {
+    filter: hue-rotate(-69deg);
+  }
+  & .agenda .board .task[data-category="work"] .grip img {
+    filter: hue-rotate(132deg);
+  }
+  & .agenda .board .task[data-category="family"] .grip img {
+    filter: hue-rotate(175deg);
+  }
+  & .agenda .board .task .checkbox {
+    grid-area: 1/1/-1/2;
+  }
+  & .agenda .board .task .checkbox span {
+    background: var(--ink);
+    color: white;
+  }
+  & .agenda .board .task .checkbox[aria-checked="false"] span svg {
+    opacity: 0.8;
+    scale: 1;
+    color: white;
+  }
+  & .agenda .board .task.pinned:not(.completed) {
+    --card-fill: #29292c;
+    --card-ink: #fff;
+    --card-icon: #f4f4f4;
+  }
+  & .agenda .board .task.pinned:not(.completed) .tags .type-tag {
+    color: white;
+  }
+  & .agenda .board .task.pinned:not(.completed) .checkbox span {
+    background: white;
+  }
+  & .agenda .board .task.pinned:not(.completed) .checkbox span svg {
+    color: #29292c;
+  }
+  & .agenda .board .task.completed .checkbox span {
+    background: var(--type);
+  }
+  & .agenda .board .task.completed .points {
+    grid-column: 3/-1;
+  }
+  & .mood {
+    background: radial-gradient(ellipse at 55% 48%, #bfd0ff, #edf2ff 70%, #fffefa);
+  }
+  & .mood .mood-pick [aria-pressed="false"] {
+    background: #ffffff8a;
+  }
+  --stats-paper: #f1f3fa;
+}
+@media (max-width: 599px) {
+  html[data-skin="haze"] {
+    & .banner .banner-inner {
+      padding: 9px 0 12px;
+      width: 57%;
+      min-height: 170px;
+    }
+    & .banner .scenery {
+      width: 43%;
+    }
+    & .agenda .board .task {
+      --action: 31px;
+    }
+    & .top nav {
+      background: #fffefa;
+      border-radius: 0;
+    }
+  }
+}
+/* 05. A soft companion on a warm diary page. */
+[data-skin="peach"] {
+  --bg: #fff8ee;
+  --banner: #fff8ee;
+  --ink: #462b20;
+  --muted: #795842;
+  --accent: #513321;
+  --leaf: #815333;
+  --green: #85a34d;
+  --second: #f4a356;
+  --soft: #ffe6ae;
+  --line: #f3dfc4;
+  --thumb: #fff2d9;
+  --control: 23px;
+  --radius: 19px;
+  --tile: 13px;
+  --gesture: jelly;
+  --stamp: seal-pop;
+  --day-well: #fff0cf;
+  --badge-bg: #fff6ed;
+  --card-fill: #ffefcc;
+  --task-weight: 720;
+}
+html[data-skin="peach"] {
+  & .brand {
+    font-weight: 750;
+  }
+  & .banner .banner-inner {
+    padding-left: 1%;
+    width: 54%;
+  }
+  & .banner .quote {
+    font-weight: 650;
+  }
+  & .banner .scenery {
+    width: 45%;
+  }
+  & .banner .progress-set {
+    max-width: 350px;
+  }
+  & .agenda .calendar {
+    background: white;
+  }
+  & .cal-top .soft-btn,
+  & .actions .add {
+    color: var(--ink);
+    background: #ffcf75;
+  }
+  & .calendar .days button:not([aria-pressed="true"]) {
+    background: #fff7e6;
+    color: var(--ink);
+  }
+  & .agenda .actions :is(.sort, .plan-day) {
+    background: #ffe3a8;
+  }
+  & .agenda .board .session[data-group="1"] {
+    --card-fill: #ffe5d3;
+  }
+  & .agenda .board .session[data-group="2"] {
+    --card-fill: #eae7f8;
+  }
+  & .agenda .board .session .task.completed {
+    --card-fill: color-mix(in srgb, var(--type) 24%, var(--paper));
+  }
+  & .agenda .board .task .grip svg {
+    opacity: 0.94;
+  }
+  & .agenda .task .grip .task-badge {
+    background: #fff9ef;
+    border-radius: 50%;
+  }
+  & .agenda .board .task .checkbox[aria-checked="false"] span {
+    background: #fff9ed;
+    color: #4c3022;
+  }
+  & .agenda .board .task .checkbox[aria-checked="false"] span svg {
+    color: #613c21;
+    opacity: 0.8;
+    scale: 1;
+  }
+  & .agenda .task .tags .project-tag {
+    background: #fffcf1;
+  }
+  & .agenda .board .task .tags .important {
+    background: #ffda87;
+  }
+  & .agenda .task .tags .type-tag {
+    color: #705239;
+  }
+  & .mood {
+    background: #fff1d2;
+  }
+  & .mood .mood-pick button {
+    background: white;
+  }
+  & .mood .mood-pick button[aria-pressed="true"] {
+    background: #ffcb74;
+  }
+  & .top nav [aria-current] {
+    background: #ffce79;
+    color: var(--ink);
+  }
+  --stats-paper: #fff0d3;
+}
+@media (max-width: 959px) {
+  html[data-skin="peach"] {
+    & .top nav {
+      background: #fffbf6;
+    }
+    & .agenda .board {
+      background: white;
+      border-radius: var(--radius);
+      padding: 1px 10px 6px;
+    }
+    & .banner .banner-inner {
+      padding: 3px 0 4px 2px;
+    }
+    & .banner .progress-set {
+      gap: 8px;
+    }
+  }
+}
+/* 06. An interactive mood wave and a seven-day frequency card. */
+[data-skin="aura"] {
+  --bg: #fff;
+  --banner: #cfedf8;
+  --soft: #e9e1ff;
+  --line: #e4dff4;
+  --ink: #211930;
+  --muted: #625c73;
+  --green: #8b4ed3;
+  --accent: #271937;
+  --second: #eba349;
+  --leaf: #533774;
+  --day-well: #ffea9f;
+  --card-fill: #f3edff;
+  --tile: 23px;
+  --radius: 28px;
+  --control: 29px;
+  --gesture: jelly;
+  --stamp: seal-pop;
+  --thumb: #e5dbff;
+  --task-weight: 720;
+}
+html[data-skin="aura"] {
+  & .banner {
+    background: var(--banner);
+    overflow: hidden;
+  }
+  & .banner .quote {
+    font-weight: 670;
+  }
+  & .banner .scenery {
+    width: 36%;
+  }
+  & .agenda .calendar {
+    background: #ffe694;
+  }
+  & .calendar .days button {
+    color: #413054;
+  }
+  & .calendar .days button[aria-pressed="true"] {
+    background: #8243ce;
+    color: white;
+  }
+  & .calendar .days button[aria-current]:not([aria-pressed="true"]) b {
+    color: #613ca2;
+  }
+  & .agenda .actions :is(.sort, .plan-day, .recent-undo) {
+    background: #f1e6ff;
+  }
+  & .agenda .board .session[data-group="1"] {
+    --card-fill: #ffedfb;
+  }
+  & .agenda .board .session[data-group="2"] {
+    --card-fill: #e4f4ff;
+  }
+  & .agenda .board .task.completed {
+    --card-fill: color-mix(in srgb, var(--type) 24%, var(--paper));
+  }
+  & .agenda .board .task .checkbox[aria-checked="false"] span {
+    background: white;
+  }
+  & .agenda .board .task .checkbox[aria-checked="false"] span svg {
+    color: var(--accent);
+    opacity: 0.8;
+    scale: 1;
+  }
+  & .mood {
+    overflow: hidden;
+    min-width: 0;
+    background: #e2d7ff;
+    border-radius: var(--radius);
+    padding: 20px 0 0;
+  }
+  & .mood h2 {
+    padding: 0 20px;
+    font-weight: 710;
+    font-size: clamp(1.08rem, 1.55vw, 1.4rem);
+  }
+  & .mood h2 svg {
+    display: none;
+  }
+  & .mood .mood-pick {
+    position: relative;
+    isolation: isolate;
+    gap: 0;
+    padding: 7px 0;
+    margin: 10px 0 3px;
+  }
+  & .mood-wave {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    pointer-events: none;
+  }
+  & .mood .mood-pick button {
+    background: none;
+    font-size: clamp(1.42rem, 2.2vw, 1.9rem);
+    line-height: 1.25;
+    min-height: 42px;
+    text-align: center;
+  }
+  & .mood .mood-pick button[aria-pressed="true"] {
+    position: relative;
+    scale: 1.18;
+  }
+  & .mood .mood-pick button[aria-pressed="true"]::after {
+    content: "";
+    height: 9px;
+    width: 3px;
+    background: #7030b9;
+    border-radius: 3px;
+    position: absolute;
+    bottom: -11px;
+    left: calc(50% - 2px);
+  }
+  & .mood-chosen {
+    text-align: center;
+    font-size: 0.9rem;
+    font-weight: 730;
+    line-height: 1.45;
+    padding: 5px 9px 14px;
+  }
+  & .view-plan > .mood :is(.mood-share, .mood-history) {
+    display: none;
+  }
+  & .mood-history {
+    padding: 5px 18px 18px;
+  }
+  & .mood-share {
+    background: #ffe694;
+    border-radius: var(--radius);
+    padding: 17px;
+  }
+  & .mood-share h3 {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 13px;
+    font-size: 1.02rem;
+  }
+  & .mood-share small {
+    font-size: 0.77rem;
+    font-weight: 600;
+  }
+  & .mood-share > div {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 12px;
+    border-radius: 24px;
+    margin-top: 7px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    background: linear-gradient(90deg, #fff5d6 var(--share), white var(--share));
+  }
+  & .mood-share b {
+    margin-left: auto;
+  }
+  & .mood-share > div span {
+    font-size: 1.28rem;
+  }
+  & .mood .error {
+    margin: 5px 18px 14px;
+  }
+  --stats-paper: #f0f7ff;
+}
+@media (min-width: 1100px) {
+  html[data-skin="aura"] {
+    & .view-plan {
+      grid-template-columns: 1.25fr 0.88fr 1.08fr;
+    }
+    & .view-plan > .mood {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    & .view-plan aside {
+      grid-template-columns: 1fr;
+    }
+  }
+}
+@media (max-width: 1099px) {
+  html[data-skin="aura"] {
+    & .view-plan > .mood {
+      margin: 12px 0;
+      padding-top: 13px;
+    }
+    & .view-plan > .mood .mood-pick {
+      margin-top: 4px;
+      padding: 4px 0;
+    }
+    & .view-plan > .mood .mood-chosen {
+      font-size: 0.82rem;
+      padding-bottom: 9px;
+    }
+    & .top nav [aria-current] {
+      background: #e1d4ff;
+      color: var(--ink);
+    }
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-skin="aura"] .mood .mood-pick button {
+    transition: scale 0.24s var(--ease);
+  }
+}

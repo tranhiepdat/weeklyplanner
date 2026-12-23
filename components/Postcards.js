@@ -1,9 +1,15 @@
 import { useEffect, useState } from "react";
 import { Check, ChevronLeft, ChevronRight } from "lucide-react";
 import { classics, themes } from "./Header";
-import { collection, inCollection, scene } from "../lib/skin";
+import { collection, scene, wellbeing } from "../lib/skin";
 
 const cards = {
+  trail: ["Bước chân trong vườn", "Chú chim đeo ba lô đỏ đi ngang cánh đồng hoa đang ngái ngủ."],
+  tide: ["Một thoáng bình yên", "Nụ cười xanh biếc trên mặt nước."],
+  lime: ["Thăng bằng", "Những khối hình đen và xanh chanh giữ thăng bằng trên một lá cờ."],
+  haze: ["Sớm mai", "Bạn nhỏ màu xanh còn ngái ngủ trong làn sương mỏng."],
+  peach: ["Vườn đào", "Chú ếch má hồng ngồi trước bông hoa màu đào."],
+  aura: ["Gợn sóng", "Nụ cười tỏa nắng trên làn sóng màu tím."],
   radish: ["Giỏ táo đầu mùa", "Mèo đen nháy mắt sau miếng táo, bên những ngôi sao vàng."],
   apple: ["Cửa sổ vườn táo", "Quả táo đỏ nhấp nhô trên nền ca-rô xanh nhạt."],
   meadow: ["Một ngày ngoài đồng", "Nhóm bạn nhỏ nghỉ dưới tán sồi bên bờ suối."],
@@ -27,11 +33,11 @@ const cards = {
   light: ["Thư bình an", "Bồ câu trắng mang cành ô liu và phong thư trước ô kính hoa hồng."],
   nature: ["Dưới tán sồi", "Mèo đội mũ rơm và thỏ quàng khăn ngắm bướm dưới tán sồi bên bờ suối."],
 };
-const books = [Object.keys(classics), Object.keys(collection)];
+const books = [classics, collection, wellbeing].map(Object.keys);
 const number = (n) => String(n).padStart(2, "0");
 
 export default function Postcards({ theme, change, live }) {
-  const keys = books[Number(inCollection(theme))];
+  const keys = books.find((book) => book.includes(theme));
   const [index, setIndex] = useState(() => keys.indexOf(theme));
   const key = keys[index];
   const [title, description] = cards[key];

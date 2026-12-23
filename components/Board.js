@@ -5,6 +5,7 @@ import {
   Coffee,
   Ellipsis,
   GripVertical,
+  Heart,
   MoonStar,
   Pin,
   Plus,
@@ -26,7 +27,7 @@ import {
 } from "../lib/catalog";
 import { taskBaseScore } from "../lib/analytics";
 import { useFinishing } from "../lib/useFinishing";
-import { inCollection, useSkin } from "../lib/skin";
+import { inCollection, isWellbeing, useSkin } from "../lib/skin";
 import { sound } from "../lib/sound";
 import { Charm, FinishSeal } from "./Charms";
 import { PinSticker } from "./PinSticker";
@@ -85,6 +86,7 @@ export function Board({
   undated = empty,
 }) {
   const skin = useSkin();
+  const simple = !planning && isWellbeing(skin);
   // The illustrated paper themes use a moving icon without a traced contour.
   const traceEdge = !inCollection(skin) || skin === "radar";
   const root = useRef(null);
@@ -424,6 +426,7 @@ export function Board({
     return (
       <div
         data-row={task.id}
+        data-category={simple ? TYPES[kind] || "neutral" : undefined}
         data-urgent={urgent || undefined}
         data-important={important || undefined}
         key={task.id}
@@ -436,7 +439,7 @@ export function Board({
         style={{ "--type": "var(--" + (TYPES[kind] || "neutral") + ")" }}
       >
         {leaving && <FinishSeal />}
-        {!planning && !task.done && !leaving && (pinned || urgent || important) && (
+        {!planning && !task.done && !leaving && (pinned || (!simple && (urgent || important))) && (
           <span ref={observeOrbit} className="task-orbit" aria-hidden="true">
             {traceEdge && (
               <svg className="thread" width="100%" height="100%" fill="none" focusable="false">
@@ -462,6 +465,10 @@ export function Board({
             onKeyDown={(e) => keyMove(e, task, section)}
           >
             <GripVertical size={17} />
+            {simple && (skin === "trail" || skin === "peach") && (
+              <PinSticker type={TYPES[kind] || "neutral"} badge />
+            )}
+            {simple && skin === "haze" && <img alt="" src="/buddies/haze.svg" width="42" height="42" />}
           </button>
         )}
         {planning ? (
@@ -489,6 +496,12 @@ export function Board({
           >
             {content}
           </TaskCheck>
+        )}
+        {simple && skin === "trail" && !task.done && task.date && task.date <= today && (
+          <span className="potential" aria-label={taskBaseScore(task) + " điểm khi hoàn thành"}>
+            {taskBaseScore(task)}
+            <Heart size={14} fill="currentColor" stroke="none" />
+          </span>
         )}
         {task.done && !leaving ? (
           task.date && task.date <= today && <span className="points">+{taskBaseScore(task)}</span>

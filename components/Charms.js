@@ -16,7 +16,37 @@ const lotus = (
     <path className="charm-detail" d="M16 3q-11 13 0 22Q27 16 16 3Z" fill="#fff1a1" />
   </>
 );
+const simpleAlert = (
+  <path key="alert" d="M12 3Q16 0 20 3L18 20H14ZM16 23a3.5 3.5 0 1 0 .01 0" fill="#bf3439" />
+);
+const heart = <path key="heart" fill="#f08246" d="M16 29C-16 9 9-3 16 9C23-3 48 9 16 29Z" />;
+const starBadge = (
+  <g key="star" fill="#dd880e">
+    {star}
+  </g>
+);
 const charms = {
+  trail: [simpleAlert, heart],
+  tide: [
+    simpleAlert,
+    <g key="light" fill="#07848c">
+      {sparkle}
+    </g>,
+  ],
+  lime: [simpleAlert, <path key="flag" fill="#222" d="M7 3H11V30H7ZM13 3L30 11L13 19Z" />],
+  haze: [
+    simpleAlert,
+    <g key="glow" fill="#4771cf">
+      {sparkle}
+    </g>,
+  ],
+  peach: [simpleAlert, starBadge],
+  aura: [
+    simpleAlert,
+    <g key="star" fill="#8543c9">
+      {star}
+    </g>,
+  ],
   radish: [
     <g key="apple">
       <path fill="#c93535" d="M16 9C33 1 33 30 20 30L16 29L12 30C-1 30-1 1 16 9Z" />
