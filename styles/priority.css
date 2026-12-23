@@ -63,23 +63,23 @@ html[data-skin] .task:is([data-urgent], [data-important]):not(.completed, .flyin
   }
 }
 
-/* Hover follows the pointer. Keyboard focus gets its own higher-contrast
-   contour on the control and a second one around its whole card. */
+/* Hover can use a fill instead of a line. Keyboard focus stays distinct
+   on every theme, including the parent of the focused control. */
 .task {
   --card-accent: color-mix(in srgb, var(--priority-color, var(--type)) 62%, var(--ink));
 }
 @media (hover: hover) {
   :is(button:enabled, summary, .sort):hover {
-    outline: 1px solid color-mix(in srgb, var(--accent) 27%, transparent);
+    outline: 1px var(--hover-line, solid) color-mix(in srgb, var(--accent) 27%, transparent);
     outline-offset: 1px;
   }
   .board:not(.dragging) .task:not(.finishing):hover {
-    outline: 1px solid color-mix(in srgb, var(--card-accent) 53%, transparent);
+    outline: 1px var(--hover-line, solid) color-mix(in srgb, var(--card-accent) 53%, transparent);
     outline-offset: 1px;
   }
   .task button:enabled:hover,
   .task .checkbox:enabled:has(+ label:hover) {
-    outline: 1px solid color-mix(in srgb, var(--card-accent) 53%, transparent);
+    outline: 1px var(--hover-line, solid) color-mix(in srgb, var(--card-accent) 53%, transparent);
     outline-offset: -2px;
     background-color: color-mix(in srgb, var(--card-accent) 8%, var(--paper));
     color: var(--ink);

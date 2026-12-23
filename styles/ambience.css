@@ -385,6 +385,8 @@
   --tracer: color-mix(in srgb, var(--priority-color, var(--type)) 58%, var(--trail));
   --period-trip: 8.8s;
   --delay-trip: -1.8s;
+}
+.task-orbit:has(.thread) {
   box-shadow:
     inset 1px -2px 0 color-mix(in srgb, var(--tracer) 74%, transparent),
     inset -1px 1px 0 color-mix(in srgb, var(--tracer) 42%, transparent),

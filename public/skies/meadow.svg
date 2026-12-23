@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360">
+  <title>Ô quả trám màu lá non</title>
+  <defs>
+    <pattern id="diamond" width="150" height="150" patternUnits="userSpaceOnUse">
+      <rect width="150" height="150" fill="#e2ecbe"/>
+      <path d="M0 75L75 0L150 75L75 150Z" fill="none" stroke="#a8b688" stroke-width="4.6"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="360" fill="url(#diamond)"/>
+</svg>

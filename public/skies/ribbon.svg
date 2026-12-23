@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" stroke-linejoin="round" stroke-linecap="round">
+  <title>Dải nơ cúc họa mi</title>
+  <defs>
+    <g id="daisy" stroke="#ab3778" stroke-width="1.65">
+      <path d="M-5-8C-4-19 6-19 6-8C15-14 21-4 11 1C21 7 12 16 5 10C4 21-7 18-5 9C-14 17-21 6-11 1C-20-5-15-14-5-8Z" fill="#fffafc"/>
+      <circle r="5.7" fill="#ffe58e"/>
+    </g>
+    <g id="bow" stroke="#a33173" stroke-width="2.2">
+      <path d="M0-4C-23-24-31-18-27 3C-23 19-13 13 0 5C13 13 23 19 27 3C31-18 23-24 0-4Z" fill="#ff84b9"/>
+      <circle r="7.6" fill="#ff67ad"/>
+    </g>
+  </defs>
+  <g fill="none">
+    <path d="M-20 95Q143 331 303 128Q435 281 603 120Q731 284 905 130Q1050 302 1230 112" stroke="#f48cbd" stroke-width="11"/>
+    <path d="M-20 95Q143 331 303 128Q435 281 603 120Q731 284 905 130Q1050 302 1230 112" stroke="#fff" stroke-dasharray="9 12" stroke-width="3"/>
+  </g>
+  <use href="#bow" transform="translate(0 127) rotate(-9) scale(1.14)"/>
+  <use href="#bow" transform="translate(300 127) rotate(-9) scale(1.14)"/>
+  <use href="#bow" transform="translate(600 127) rotate(-9) scale(1.14)"/>
+  <use href="#bow" transform="translate(900 127) rotate(-9) scale(1.14)"/>
+  <use href="#bow" transform="translate(1200 127) rotate(-9) scale(1.14)"/>
+  <use href="#daisy" transform="translate(150 221) rotate(0) scale(1.12)"/>
+  <use href="#daisy" transform="translate(450 199) rotate(15) scale(1.12)"/>
+  <use href="#daisy" transform="translate(750 204) rotate(30) scale(1.12)"/>
+  <use href="#daisy" transform="translate(1050 211) rotate(45) scale(1.12)"/>
+</svg>

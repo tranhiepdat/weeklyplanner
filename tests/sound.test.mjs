@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-const skins = ["cozy", "cutie", "dark", "koi", "lunar", "cosmic", "light", "nature", "azure", "signal"];
+const skins = ["radish", "apple", "meadow", "ribbon", "radar", "flight", "cozy", "cutie", "dark", "koi", "lunar", "cosmic", "light", "nature", "azure", "signal"];
 const actions = [
   "tap",
   "hover",
@@ -230,7 +230,7 @@ function finalRate(voice) {
   return events.at(-1)?.[1] ?? value;
 }
 
-test("ten original timbres and chord voicings carry through hover, tap and completion", async (t) => {
+test("sixteen distinct timbres and chord voicings carry through hover, tap and completion", async (t) => {
   const { tune, play, contexts, primeSound } = await fixture(t);
   primeSound();
   const chords = new Set();

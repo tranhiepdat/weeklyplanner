@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" stroke-linejoin="round" stroke-linecap="round">
+  <title>Mèo Mơ</title>
+  <defs>
+    <g id="bow" stroke="#a33173" stroke-width="2.2">
+      <path d="M0-4C-23-24-31-18-27 3C-23 19-13 13 0 5C13 13 23 19 27 3C31-18 23-24 0-4Z" fill="#ff84b9"/>
+      <circle r="7.6" fill="#ff67ad"/>
+    </g>
+  </defs>
+  <g transform="translate(60 57) scale(.82) rotate(-8)">
+    <path fill="#fffaff" d="M-55-15Q-55-56-50-59Q-47-61-20-37Q0-45 20-37Q47-61 50-59Q55-56 55-15C71 28 49 51 0 51S-71 28-55-15Z" stroke="#ab397b" stroke-width="2.75"/>
+      <g class="eyes" fill="#ac517e">
+        <ellipse cx="-25" cy="2" rx="4.4" ry="6"/>
+        <ellipse cx="25" cy="2" rx="4.4" ry="6"/>
+      </g>
+      <path d="M-10 12Q-9 22 0 14Q9 22 10 12" stroke="#a84977" fill="none" stroke-width="2.9"/>
+    <use href="#bow" transform="translate(0 48) scale(1.35)"/>
+  </g>
+</svg>

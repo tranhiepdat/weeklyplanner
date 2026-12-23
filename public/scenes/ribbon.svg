@@ -1,0 +1,97 @@
+<svg id="live" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 240" stroke-linejoin="round" stroke-linecap="round">
+  <title>Lá thư nơ hồng</title>
+  <style>@media (prefers-reduced-motion:no-preference) {
+    :root:target .eyes{animation:blink 6.1s ease-in-out infinite}
+    :root:target .tilt{transform-origin:0 40px;animation:nuzzle 5.8s ease-in-out infinite}
+    :root:target .bow{transform-origin:0 52px;animation:bob 5.8s ease-in-out infinite}
+    :root:target .wave{transform-origin:0 75px;animation:wave 5.8s ease-in-out infinite}
+    :root:target .mail{animation:lift 5.8s ease-in-out infinite}
+    :root:target .tail{transform-origin:256px 209px;animation:curl 4s ease-in-out infinite alternate}
+    :root:target .twinkle{animation:shine 2.9s ease-in-out infinite}
+    :root:target .bud{animation:bud 5.8s ease-in-out infinite}
+    @keyframes blink{0%,18%,23%,27%,32%,84%,88%,100%{transform:scaleY(1)}20%,29%,86%{transform:scaleY(.08)}}
+    @keyframes nuzzle{0%,10%,100%{transform:rotate(0deg)}28%{transform:rotate(-4deg) translateY(3px)}48%,68%{transform:rotate(3deg) translateY(-4px)}84%{transform:rotate(-2deg)}}
+    @keyframes bob{30%{transform:rotate(-7deg)}60%{transform:rotate(4deg)}}
+    @keyframes wave{0%,6%,84%,100%{transform:rotate(0deg)}25%{transform:rotate(-8deg)}43%,64%{transform:rotate(13deg)}}
+    @keyframes lift{0%,27%,93%,100%{transform:translateY(0)}47%,61%{transform:translateY(-8px)}70%{transform:translateY(-4px)}}
+    @keyframes curl{from{transform:rotate(-4deg)}to{transform:rotate(8deg)}}
+    @keyframes shine{0%,100%{opacity:.3}41%,58%{opacity:1}}
+    @keyframes bud{0%,20%,69%,100%{opacity:0;transform:translate(14px,22px)}34%{opacity:1}65%,68%{opacity:0;transform:translate(-3px,-13px)}}
+  }</style>
+  <defs>
+    <pattern id="lace" x="0" y="0" width="22" height="17" patternUnits="userSpaceOnUse">
+      <path d="M0 1H22Q20 15 11 15T0 1" fill="#ffe0ed"/>
+      <circle r="2.3" cx="11" cy="8.5" fill="#fff"/>
+    </pattern>
+    <g id="daisy" stroke="#ab3778" stroke-width="1.65">
+      <path d="M-5-8C-4-19 6-19 6-8C15-14 21-4 11 1C21 7 12 16 5 10C4 21-7 18-5 9C-14 17-21 6-11 1C-20-5-15-14-5-8Z" fill="#fffafc"/>
+      <circle r="5.7" fill="#ffe58e"/>
+    </g>
+    <path id="star" d="M-10-3L-4-4L-1-10Q0-12 1-10L4-4L11-3Q13-3 11-1L6 3L7 10Q7 12 5 10L0 7L-6 10Q-8 11-7 8L-6 3L-11-1Q-13-3-10-3Z" fill="#ffe694" stroke="#ac3981" stroke-width="1.7"/>
+    <g id="bow" stroke="#a33173" stroke-width="2.2">
+      <path d="M0-4C-23-24-31-18-27 3C-23 19-13 13 0 5C13 13 23 19 27 3C31-18 23-24 0-4Z" fill="#ff84b9"/>
+      <circle r="7.6" fill="#ff67ad"/>
+    </g>
+    <path id="heart" fill="#ff86b4" stroke="#a73678" stroke-width="1.6" d="M0-4C-5-13-16-5-7 4L0 10L7 4C16-5 5-13 0-4Z"/>
+    <g id="letter" stroke="#ad3b7e" stroke-width="1.9">
+      <rect x="-70" y="-26" width="140" height="61" rx="7" fill="#ffcee5"/>
+      <path d="M-68 33L-6-10Q0-13 7-10L68 33Q65 35 60 35H-60Q-66 35-68 33Z" fill="#fff7fc"/>
+      <path d="M-70-20Q-70-26-63-26H63Q70-26 70-20L7 12Q0 15-7 12Z" fill="#fffaff"/>
+      <use href="#heart" transform="translate(0 8) scale(1.25)"/>
+    </g>
+    <g id="wand">
+      <path fill="#ffc9eb" stroke="#ae4281" stroke-width="2.2" d="M-4 7H4V105Q4 111 0 111T-4 105Z"/>
+      <use href="#heart" transform="scale(1.85)"/>
+      <use href="#bow" transform="translate(0 17) scale(.67)"/>
+    </g>
+  </defs>
+  <rect width="360" height="240" fill="#fffaff"/>
+  <rect width="360" height="17" fill="url(#lace)"/>
+  <path d="M0 0H360" stroke="#ff7fb9" stroke-width="9"/>
+  <path d="M-6 77L82-4" fill="none" stroke="#ac3977" stroke-width="27"/>
+  <path d="M-6 77L82-4" fill="none" stroke="#ff8fc6" stroke-width="23"/>
+  <path d="M-6 77L82-4" fill="none" stroke="#fff" stroke-width="2.4" stroke-dasharray="7 7"/>
+  <use href="#daisy" transform="translate(34 39) rotate(27) scale(1.18)"/>
+  <use href="#daisy" transform="translate(333 32) rotate(-12) scale(1.04)"/>
+  <g class="twinkle">
+    <use href="#star" transform="translate(83 58) rotate(-20) scale(.83)"/>
+    <use href="#star" transform="translate(291 77) rotate(13) scale(.84)"/>
+    <use href="#star" transform="translate(67 162) rotate(-13) scale(.66)"/>
+  </g>
+  <g class="tail" fill="none">
+    <path d="M255 208Q306 208 310 172Q313 146 295 149" stroke="#ac3977" stroke-width="22"/>
+    <path d="M255 208Q306 208 310 172Q313 146 295 149" stroke="#fffaff" stroke-width="17"/>
+  </g>
+  <path d="M0 226H360" fill="none" stroke="#ab3676" stroke-width="15"/>
+  <path d="M0 226H360" fill="none" stroke="#ff8bc4" stroke-width="11"/>
+  <path d="M0 226H360" fill="none" stroke="#fff" stroke-width="2.3" stroke-dasharray="9 8"/>
+  <path d="M173 206L177 112H240L245 206" fill="#fffaff" stroke="#ad4380" stroke-width="2.35"/>
+  <path d="M177 146Q164 151 141 158L144 177Q167 180 183 168" fill="#fffaff" stroke="#ab397b" stroke-width="2.4"/>
+  <g transform="translate(205 90) rotate(-7)">
+    <g class="tilt">
+      <path fill="#fffaff" d="M-55-15Q-55-56-50-59Q-47-61-20-37Q0-45 20-37Q47-61 50-59Q55-56 55-15C71 28 49 51 0 51S-71 28-55-15Z" stroke="#ab397b" stroke-width="2.75"/>
+      <g class="eyes" fill="#ac517e">
+        <ellipse cx="-25" cy="2" rx="4.4" ry="6"/>
+        <ellipse cx="25" cy="2" rx="4.4" ry="6"/>
+      </g>
+      <path d="M-10 12Q-9 22 0 14Q9 22 10 12" stroke="#a84977" fill="none" stroke-width="2.9"/>
+      <g class="bow">
+        <use href="#bow" transform="translate(0 52) scale(1.22)"/>
+      </g>
+    </g>
+  </g>
+  <g transform="translate(115 98) rotate(-20)">
+    <g class="wave"><use href="#wand"/></g>
+  </g>
+  <g class="bud"><use href="#heart" transform="translate(112 46) rotate(-13) scale(.79)"/></g>
+  <g class="mail">
+    <use href="#letter" transform="translate(209 195) rotate(-4) scale(.97)"/>
+    <path d="M244 166C240 152 263 145 269 159C275 177 259 177 249 173Z" fill="#fffaff" stroke="#ab397b" stroke-width="2.4"/>
+    <path d="M251 167l1 6m6-7 2 8" fill="none" stroke="#d2759e" stroke-width="1.82"/>
+  </g>
+  <path d="M128 163Q134 152 145 157Q155 163 151 175Q148 184 133 181Q119 178 128 163Z" fill="#fffaff" stroke="#ab397b" stroke-width="2.4"/>
+  <path d="M128 166l5 1m-7 6 6 1" stroke="#d2759e" stroke-width="1.8"/>
+  <use href="#daisy" transform="translate(42 216) rotate(-8) scale(1.14)"/>
+  <use href="#daisy" transform="translate(298 211) rotate(-21) scale(1.25)"/>
+  <use href="#daisy" transform="translate(316 223) rotate(16) scale(.72)"/>
+</svg>

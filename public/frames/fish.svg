@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 48">
+  <title>Cá vàng giữa cúc nhỏ</title>
+  <defs>
+    <g id="daisy">
+      <path d="M-1-4Q-1-10 4-8Q7-6 5-3Q12-4 9 2Q8 4 5 4Q7 10 1 9Q-2 9-2 5Q-8 10-9 4Q-10 0-6-1Q-12-4-6-7Q-3-8-1-4Z" fill="#ffeb70" stroke="#62895f" stroke-width="1.35"/>
+      <circle r="3" fill="#f6a444"/>
+    </g>
+  </defs>
+  <path d="M1 33Q17 23 36 31Q56 39 72 28Q64 47 30 40Q12 34 1 33" fill="#a8e8dc"/>
+  <path d="M5 37Q27 32 39 39T75 33" fill="none" stroke="#55bdb0" stroke-width="1.5" stroke-linecap="round"/>
+  <g transform="rotate(-10 36 23)">
+    <path d="M47 23Q58 21 61 12Q64 15 60 23Q65 27 61 35Q54 27 47 26" fill="#f58b28"/>
+    <path d="M27 16Q36 5 43 15Q49 17 52 24C50 32 32 40 20 27Q15 23 22 19Z" fill="#ff9b30"/>
+    <path d="M32 26Q38 31 43 26Q43 36 32 26" fill="#e67421"/>
+    <path d="M25 19Q30 16 34 17" fill="none" stroke="#ffd484" stroke-linecap="round" stroke-width="2.2"/>
+    <circle cx="25" cy="23" r="1.8" fill="#553f31"/>
+  </g>
+  <g fill="#88d4cb"><circle cx="15" cy="21" r="2.2"/><circle cx="10" cy="15" r="1.4"/></g>
+  <path d="M62 32Q63 38 74 42Q77 30 62 32M58 32Q51 33 52 43Q62 42 58 32" fill="#6baa71"/>
+  <use href="#daisy" transform="translate(64 31) rotate(22) scale(.86)"/>
+  <use href="#daisy" transform="translate(73 19) scale(.61)"/>
+</svg>

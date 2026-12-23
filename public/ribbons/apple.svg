@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 34">
+  <title>Nhành táo giữa các vì sao</title>
+  <defs>
+    <path id="star" d="M0-8Q2-8 3-4Q13-4 5 3Q8 11 0 6Q-7 11-5 3Q-12-3-3-4Q-2-8 0-8Z" fill="#f0cb77"/>
+    <path id="leaf" d="M0 0Q-12 3-18-10Q-6-13 0 0Z" fill="#a1b764"/>
+    <path id="shine" d="M0-7Q1-1 6 0Q1 1 0 7Q-1 1-6 0Q-1-1 0-7Z" fill="#abc681"/>
+  </defs>
+  <g fill="none" stroke="#7b9259" stroke-width="2.2" stroke-linecap="round">
+    <path d="M0 19H79C110 19 104 5 96 10C82 21 116 30 133 17"/>
+    <path d="M167 17C184 30 218 21 204 10C196 5 190 19 221 19H300"/>
+  </g>
+  <use href="#leaf" transform="translate(77 19) rotate(-1)"/>
+  <use href="#leaf" transform="translate(223 19) scale(-1 1)"/>
+  <use href="#star" transform="translate(47 18) rotate(-15) scale(.87)"/>
+  <use href="#star" transform="translate(253 18) rotate(15) scale(.87)"/>
+  <use href="#shine" transform="translate(122 10) scale(.83)"/>
+  <use href="#shine" transform="translate(176 9) scale(.76)"/>
+  <g transform="rotate(14 150 17)">
+    <path fill="#704937" d="M149 11Q147 3 152 0Q156 0 154 4Q151 7 152 11Z"/>
+    <use href="#leaf" transform="translate(150 10) scale(.72)"/>
+    <path fill="#c75d4a" d="M150 9C165 2 169 27 155 31Q151 30 145 31C131 27 134 2 150 9"/>
+    <path fill="#fff6d9" d="M150 14C160 7 163 24 154 26H146C137 24 139 7 150 14"/>
+    <g fill="#503d35"><ellipse cx="147" cy="19.5" rx="1.3" ry="2.2"/><ellipse cx="153" cy="19.5" rx="1.3" ry="2.2"/></g>
+  </g>
+</svg>

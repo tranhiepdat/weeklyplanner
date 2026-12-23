@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 34" stroke-linejoin="round" stroke-linecap="round">
+  <title>Thư buộc nơ</title>
+  <defs>
+    <g id="daisy" stroke="#ab3778" stroke-width="1.65">
+      <path d="M-5-8C-4-19 6-19 6-8C15-14 21-4 11 1C21 7 12 16 5 10C4 21-7 18-5 9C-14 17-21 6-11 1C-20-5-15-14-5-8Z" fill="#fffafc"/>
+      <circle r="5.7" fill="#ffe58e"/>
+    </g>
+    <g id="bow" stroke="#a33173" stroke-width="2.2">
+      <path d="M0-4C-23-24-31-18-27 3C-23 19-13 13 0 5C13 13 23 19 27 3C31-18 23-24 0-4Z" fill="#ff84b9"/>
+      <circle r="7.6" fill="#ff67ad"/>
+    </g>
+    <path id="heart" fill="#ff86b4" stroke="#a73678" stroke-width="1.6" d="M0-4C-5-13-16-5-7 4L0 10L7 4C16-5 5-13 0-4Z"/>
+    <g id="letter" stroke="#ad3b7e" stroke-width="1.9">
+      <rect x="-70" y="-26" width="140" height="61" rx="7" fill="#ffcee5"/>
+      <path d="M-68 33L-6-10Q0-13 7-10L68 33Q65 35 60 35H-60Q-66 35-68 33Z" fill="#fff7fc"/>
+      <path d="M-70-20Q-70-26-63-26H63Q70-26 70-20L7 12Q0 15-7 12Z" fill="#fffaff"/>
+      <use href="#heart" transform="translate(0 8) scale(1.25)"/>
+    </g>
+  </defs>
+  <g fill="none">
+    <path d="M-2 18H302" stroke="#a83d78" stroke-width="9"/>
+    <path d="M-2 18H302" stroke="#ff8ebe" stroke-width="6.4"/>
+    <path d="M0 18H300" stroke="#fff" stroke-width="1.5" stroke-dasharray="7 5"/>
+  </g>
+  <use href="#daisy" transform="translate(38 18) rotate(-12) scale(.73)"/>
+  <use href="#daisy" transform="translate(262 18) rotate(12) scale(.73)"/>
+  <use href="#bow" transform="translate(85 17) rotate(8) scale(.71)"/>
+  <use href="#bow" transform="translate(215 17) rotate(-8) scale(.71)"/>
+  <use href="#letter" transform="translate(150 14) rotate(-5) scale(.36)"/>
+</svg>

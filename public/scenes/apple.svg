@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="live" viewBox="0 0 360 240">
+  <title>Táo hé nhìn</title>
+  <desc>Miếng táo đỏ nghiêng mình bên góc cửa sổ kẻ ô. Chiếc lá rung rinh, hai hạt táo chớp mắt dưới ánh sao.</desc>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      :root:target .apple { animation: peek 8s ease-in-out infinite; transform-origin: 303px 265px }
+      :root:target .leaf { animation: flutter 5s ease-in-out infinite; transform-origin: 209px 94px }
+      :root:target .pips { animation: blink 7.8s ease-in-out infinite; transform-origin: 281px 186px }
+      :root:target .spark { animation: gleam 4s ease-in-out infinite; transform-box: fill-box; transform-origin: center }
+      :root:target .late { animation-delay: -1.7s }
+      @keyframes peek {
+        0%, 94%, 100% { transform: none }
+        29%, 47% { transform: translate(-5px,-7px) rotate(-3deg) }
+        73% { transform: translateY(-2px) rotate(1deg) }
+      }
+      @keyframes flutter {
+        0%, 72%, 100% { transform: none }
+        30% { transform: rotate(9deg) }
+        51% { transform: rotate(-5deg) }
+      }
+      @keyframes blink {
+        0%, 18%, 23%, 65%, 70%, 100% { transform: scaleY(1) }
+        20.5%, 67.5% { transform: scaleY(.11) }
+      }
+      @keyframes gleam {
+        0%, 100% { opacity:.45; transform: scale(.74) }
+        50% { opacity:1; transform: scale(1.12) }
+      }
+    }
+  </style>
+  <defs>
+    <linearGradient id="field" x2="1" y2=".08">
+      <stop stop-color="#dfe8a7"/>
+      <stop offset=".4" stop-color="#e8e3a4"/>
+      <stop offset=".76" stop-color="#f7e2aa"/>
+      <stop offset="1" stop-color="#f9df9f"/>
+    </linearGradient>
+    <pattern id="gingham" width="56" height="56" patternUnits="userSpaceOnUse">
+      <path d="M0 0h29v56H0ZM0 0v29h56V0Z" fill="#93a962" fill-opacity=".16" fill-rule="evenodd"/>
+      <path d="M0 0h29v29H0Z" fill="#a0ae61" opacity=".24"/>
+      <path d="M12 0h4v56h-4ZM0 11h56v4H0Z" fill="#718453" opacity=".14"/>
+    </pattern>
+    <linearGradient id="crossfade">
+      <stop stop-color="white" stop-opacity="0"/>
+      <stop offset=".16" stop-color="white"/>
+      <stop offset=".60" stop-color="white" stop-opacity="0"/>
+    </linearGradient>
+    <mask id="fade"><path d="M0 0H360V240H0Z" fill="url(#crossfade)"/></mask>
+    <path id="soft" d="M0-16Q4-16 7-7Q28-5 13 6L10 8Q17 25 0 15Q-18 25-10 8Q-29-5-7-7Q-5-16 0-16Z"/>
+    <path id="glow" d="M0-16C1-4 4-1 13 0 4 1 1 4 0 16-1 4-4 1-13 0-4-1-1-4 0-16Z"/>
+  </defs>
+  <path fill="url(#field)" d="M0 0H360V240H0Z"/>
+  <path fill="url(#gingham)" d="M0 0H360V240H0Z" mask="url(#fade)"/>
+  <g fill="#fff5bd">
+    <use href="#soft" transform="translate(67 142) scale(.67) rotate(-13)"/>
+    <use href="#soft" transform="translate(142 237) scale(.54)"/>
+  </g>
+  <use href="#soft" fill="#aec079" opacity=".66" transform="translate(143 4) scale(1.16) rotate(13)"/>
+  <path fill="none" stroke="#725146" stroke-linecap="round" stroke-width="11"
+    d="M-24 162Q-5 165 15 173M-13 207Q-2 202 12 201M36 191C63 171 103 237 72 230C53 225 70 181 96 193Q122 202 133 255"/>
+  <g transform="translate(136 105) rotate(9)" fill="#fffbdb"><g class="spark"><use href="#glow"/></g></g>
+  <g transform="translate(106 124) scale(.51)" fill="#fffbe7"><g class="spark late"><use href="#glow"/></g></g>
+  <g class="apple">
+    <path fill="#724f46" d="M207 98Q197 80 204 55C206 45 222 46 220 57Q214 82 223 94Z"/>
+    <path fill="#c9604f" d="M179 272C150 231 139 202 148 172C155 146 176 129 192 116C199 111 198 105 204 99Q208 94 218 93C226 92 229 84 236 71C256 32 298 15 341 27Q386 40 412 100L440 317H189Z"/>
+    <path fill="#fbf5d9" d="M230 273C201 243 197 220 201 204C206 179 223 158 247 151Q259 147 260 134C262 106 275 94 291 89C330 75 366 106 386 140L411 290Z"/>
+    <path class="leaf" fill="#a6b966" d="M211 94Q200 94 188 86C174 76 154 80 143 87C137 91 145 94 153 100Q184 127 211 94Z"/>
+    <path fill="#ef9980" d="M250 80Q262 58 288 50C298 47 302 56 294 59Q272 65 258 84C254 90 247 87 250 80"/>
+    <g transform="rotate(-26 281 186)" fill="#493c32">
+      <g class="pips">
+        <ellipse cx="261" cy="186" rx="7.4" ry="13.4"/>
+        <ellipse cx="301" cy="186" rx="7.4" ry="13.4"/>
+      </g>
+    </g>
+  </g>
+  <g transform="translate(347 67) scale(.69)" fill="#fff0af"><g class="spark late"><use href="#glow"/></g></g>
+</svg>

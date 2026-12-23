@@ -1,4 +1,4 @@
-import { useSkin } from "../lib/skin";
+import { inCollection, useSkin } from "../lib/skin";
 
 // The outer silhouette reads at label size. A separate moving detail gives
 // each enamel charm its own accent, even on a two-line task.
@@ -17,6 +17,66 @@ const lotus = (
   </>
 );
 const charms = {
+  radish: [
+    <g key="apple">
+      <path fill="#c93535" d="M16 9C33 1 33 30 20 30L16 29L12 30C-1 30-1 1 16 9Z" />
+      <path fill="#702826" d="M15 10Q13 3 20 1Q23 2 21 4Q17 6 17 10Z" />
+      <path className="charm-detail" fill="#7d9e22" d="M16 9Q8 11 5 3Q13 1 16 9Z" />
+      <rect x="14" y="12" width="4" height="9" rx="2" fill="#fff5d7" />
+      <circle cx="16" cy="25" r="2" fill="#fff5d7" />
+    </g>,
+    <g key="star" transform="rotate(11 16 16)">
+      <path
+        fill="#ed941e"
+        className="charm-detail"
+        d="M16 2Q19 1 22 10Q37 10 26 20Q30 35 16 26Q2 35 6 20Q-5 10 10 10Q13 1 16 2Z"
+      />
+    </g>,
+  ],
+  apple: [
+    <g key="burst" fill="#c54d46">
+      <path d="M14 2H19L18 20H15ZM16 23a3 3 0 1 0 .01 0" />
+    </g>,
+    <path
+      key="love"
+      d="M16 29C-15 11 11-3 16 10C21-3 47 11 16 29Z"
+      fill="#72843f"
+      className="charm-detail"
+    />,
+  ],
+  meadow: [
+    <path
+      key="sun"
+      fill="#d86b45"
+      d="M16 0 20 7 28 4 25 12 32 16 25 20 28 28 20 25 16 32 12 25 4 28 7 20 0 16 7 12 4 4 12 7Z"
+    />,
+    <g key="bloom" fill="#fffcf1" className="charm-detail">
+      {[0, 72, 144, 216, 288].map((d) => (
+        <ellipse key={d} cx="16" cy="9" rx="5" ry="7" transform={"rotate(" + d + " 16 16)"} />
+      ))}
+      <circle cx="16" cy="16" r="6" fill="#e5ae3a" />
+    </g>,
+  ],
+  ribbon: [
+    <path key="bow" d="M16 13Q-1-4 3 26L16 20Q35 36 29 6Z" stroke="#91367d" fill="#ff87c8" />,
+    <g key="wand" stroke="#94286f" fill="#ff77ae">
+      <path d="M16 19V30" />
+      <path className="charm-detail" d="M16 23Q-6 11 8 5Q12 3 16 9Q20 2 26 6Q35 13 16 23Z" />
+    </g>,
+  ],
+  radar: [
+    <path key="pulse" d="M1 16H8L13 5 19 26 24 14H31" stroke="#932469" strokeWidth="4" fill="none" />,
+    <g key="saucer" stroke="#342363">
+      <ellipse cx="16" cy="17" rx="15" ry="6" fill="#dfff69" />
+      <path className="charm-detail" d="M6 16A10 10 0 0 1 26 16Z" fill="#ae91ff" />
+    </g>,
+  ],
+  flight: [
+    <path key="plane" fill="#c8347c" d="M1 12 31 1 22 30 15 19 7 24 9 16 25 7 13 18 20 25 26 6 9 16Z" />,
+    <g key="star" className="charm-detail" fill="#f7a42f">
+      {star}
+    </g>,
+  ],
   cozy: [
     <g key="fire">
       <path d="M4 20q0-5 6-11l1 6Q17 11 14 2q9 2 10 13l3-4Q35 26 17 30 5 30 4 20Z" />
@@ -55,7 +115,9 @@ const charms = {
     </g>,
     <g key="flight" stroke="#163993">
       <path d="M1 10 13 14H19L31 10Q29 19 21 22H10Q3 19 1 10Z" fill="white" />
-      <g className="charm-detail" fill="#ffde47">{star}</g>
+      <g className="charm-detail" fill="#ffde47">
+        {star}
+      </g>
     </g>,
   ],
   signal: [
@@ -65,7 +127,15 @@ const charms = {
     </g>,
     <g key="planet" stroke="#282254">
       <circle cx="16" cy="16" r="11" fill="#ddff62" />
-      <ellipse cx="16" cy="16" rx="16" ry="5" transform="rotate(-23 16 16)" fill="none" className="charm-detail" />
+      <ellipse
+        cx="16"
+        cy="16"
+        rx="16"
+        ry="5"
+        transform="rotate(-23 16 16)"
+        fill="none"
+        className="charm-detail"
+      />
       <path d="m12 11 2-1" stroke="white" strokeWidth="3" />
     </g>,
   ],
@@ -159,7 +229,7 @@ export function Charm({ urgent = false }) {
       aria-hidden="true"
       className="charm"
       data-charm={theme + (urgent ? "-urgent" : "-important")}
-      stroke={urgent ? "#7d3033" : "#845127"}
+      stroke={inCollection(theme) ? "none" : urgent ? "#7d3033" : "#845127"}
       strokeWidth="1.85"
       strokeLinecap="round"
       strokeLinejoin="round"
@@ -172,15 +242,18 @@ export function Charm({ urgent = false }) {
 
 // Only mounted for the short interval between a check and its move.
 export function FinishSeal() {
+  const theme = useSkin();
   return (
     <span className="finish-seal" aria-hidden="true">
       <i className="ink-fill" />
       <i className="ink-sheen" />
       <span className="seal-medal">
-        <svg className="seal-lines" viewBox="0 0 56 56" fill="none" stroke="currentColor" strokeWidth="2">
-          <circle cx="28" cy="28" r="25" pathLength="100" />
-          <circle cx="28" cy="28" r="21" strokeWidth="1" strokeDasharray="2 4" />
-        </svg>
+        {!inCollection(theme) && (
+          <svg className="seal-lines" viewBox="0 0 56 56" fill="none" stroke="currentColor" strokeWidth="2">
+            <circle cx="28" cy="28" r="25" pathLength="100" />
+            <circle cx="28" cy="28" r="21" strokeWidth="1" strokeDasharray="2 4" />
+          </svg>
+        )}
         <Charm />
       </span>
     </span>

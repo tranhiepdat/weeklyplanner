@@ -291,7 +291,7 @@ test("theme sound previews keep the current skin and the hover switch works inde
     };
   });
   await page.locator(".palette").click();
-  await expect(page.locator(".listen:disabled")).toHaveCount(10);
+  await expect(page.locator(".listen:disabled")).toHaveCount(16);
   await page.keyboard.press("Escape");
   await page.locator(".tools button[aria-label^='Âm lượng']").click();
   await page.locator(".palette").click();

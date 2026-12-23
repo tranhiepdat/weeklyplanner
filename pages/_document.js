@@ -1,14 +1,16 @@
+import { collection } from "../lib/skin";
 import { Head, Html, Main, NextScript } from "next/document";
 
 // Apply the stored palette before first paint, including while React loads.
 const skin = `try {
-  const key = localStorage.getItem("dat-theme")
-  if (key) document.documentElement.dataset.skin = key
+  const key = localStorage.getItem("dat-theme") || "radish"
+  document.documentElement.dataset.skin = key
+  if (${JSON.stringify(Object.keys(collection))}.includes(key)) document.documentElement.setAttribute("data-collection", "")
 } catch {}`;
 
 export default function Document() {
   return (
-    <Html lang="vi">
+    <Html lang="vi" suppressHydrationWarning>
       <Head />
       <body>
         <script dangerouslySetInnerHTML={{ __html: skin }} />

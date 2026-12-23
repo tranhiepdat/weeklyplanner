@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="live" viewBox="0 0 420 240" fill="none">
+  <title>Giỏ táo đầu mùa</title>
+  <desc>Mèo đen chớp mắt và nhô lên bên miếng táo, một quả táo bé lắc lư cạnh chiếc lá.</desc>
+  <style>
+    @media(prefers-reduced-motion:no-preference) {
+      :root:target .muc{transform-origin:315px 234px;animation:hide 9s ease-in-out infinite}
+      :root:target .leaf{transform-origin:195px 40px;animation:curl 5.4s ease-in-out infinite}
+      :root:target .ear{transform-origin:371px 140px;animation:listen 7.2s ease-in-out infinite}
+      :root:target .eyes{transform-origin:329px 186px;animation:blink 5.3s ease-in-out infinite}
+      :root:target .pupil{animation:peek 9s ease-in-out infinite}
+      :root:target .berry{transform-origin:66px 24px;animation:curl 4.9s ease-in-out infinite reverse}
+      :root:target .glint {transform-box:fill-box; transform-origin:center; animation:shine 4s ease-in-out infinite}
+      @keyframes blink{0%,23%,28%,76%,80%,100%{transform:scaleY(1)}25%,78%{transform:scaleY(.04)}}
+      @keyframes shine{50%{transform:rotate(15deg) scale(.75)}}
+      @keyframes listen{0%,19%,32%,75%,84%,100%{transform:none}24%,80%{transform:rotate(12deg)}}
+      @keyframes curl{0%,100%{transform:rotate(-8deg)}47%{transform:rotate(9deg) translateY(1px)}}
+      @keyframes hide{0%,8%,47%,100%{transform:none}19%,31%{transform:translate(-8px,-12px) rotate(-6deg)}63%,73%{transform:translate(5px,13px) rotate(3deg)}}
+      @keyframes peek{13%,52%,88%{transform:none}24%,36%,71%,82%{transform:translate(-6px,-4px)}}
+    }
+  </style>
+  <defs>
+    <linearGradient id="grass"><stop stop-color="#ddf293"/><stop offset="1" stop-color="#fff1b9"/></linearGradient>
+    <pattern id="fabric" width="104" height="104" patternUnits="userSpaceOnUse"><path fill="#fff" opacity=".16" d="M0 0H51V104H0ZM0 0H104V51H0Z"/></pattern>
+    <path id="star" d="M-3-12Q0-20 5-11L8-6Q23-5 12 4L10 6Q14 22 0 13Q-15 21-11 5Q-23-6-8-6Z"/>
+  </defs>
+  <path d="M0 0H420V240H0Z" fill="url(#grass)"/>
+  <path d="M0 0H420V240H0Z" fill="url(#fabric)"/>
+  <path fill="#ffdc83" d="M10 240Q221 155 282 0H420V240Z"/>
+  <path stroke="#9fb337" stroke-width="4" d="M10 240Q221 155 282 0"/>
+  <g class="berry">
+    <path d="M68 25Q59 6 80 13L69 26" fill="#98b935"/>
+    <path d="M68 27Q64 18 73 14" stroke="#692321" stroke-width="4" stroke-linecap="round"/>
+    <path d="M68 25C27 4 34 78 68 65C98 80 107 6 68 25" fill="#cd4540"/>
+  </g>
+  <path d="M-17-6C-23 42 31 73 32 45C31 17-9 54 30 77Q39 83 51 83" stroke="#862f2d" stroke-width="7" stroke-linecap="round"/>
+  <use href="#star" class="glint" fill="#f49733" x="365" y="48"/>
+  <use href="#star" class="glint" fill="#c3df62" transform="translate(97 92) scale(.58)"/>
+  <g transform="rotate(-13 202 134)">
+    <path fill="#d84844" d="M205 38C129-29 31 134 129 224Q168 259 206 234C266 276 337 198 319 106C304 25 255 6 205 38Z"/>
+    <path fill="#ffecbb" d="M201 76C159-2 73 143 146 206C169 224 188 214 201 203C253 250 310 178 285 99Q249 24 213 76Q207 84 201 76Z"/>
+    <path fill="#ffdf98" d="M200 97C178 151 128 108 162 152Q184 161 201 190C210 150 282 137 235 134Q207 132 200 97"/>
+    <ellipse transform="rotate(40 184 140)" cx="184" cy="140" rx="10" ry="17" fill="#692624"/>
+    <ellipse transform="rotate(-40 227 138)" cx="227" cy="138" rx="10" ry="17" fill="#692624"/>
+  </g>
+  <path d="M186 46Q174 28 191-10" stroke-width="9" stroke="#602527" stroke-linecap="round"/>
+  <path class="leaf" d="M188 44Q144 67 118 20Q158-1 188 44" fill="#96b836"/>
+  <g class="muc">
+    <g transform="rotate(12 320 187)">
+      <path fill="#201c1d" d="M232 159C196 87 246 40 283 123Z"/>
+      <path fill="#d87a7f" d="M237 128Q228 92 253 107Q274 119 237 128Z"/>
+      <g class="ear">
+        <path fill="#201c1d" d="M357 119Q419 37 422 157Z"/>
+        <path fill="#d87a7f" d="M388 117Q409 84 407 125Q398 131 388 117"/>
+      </g>
+      <path fill="#201c1d" d="M210 199C201 79 415 58 433 185C450 295 224 307 210 199Z"/>
+      <g fill="#392428"><ellipse cx="257" cy="206" rx="22" ry="14"/><ellipse cx="390" cy="206" rx="22" ry="14"/></g>
+      <g class="eyes">
+        <g fill="#fff5d3"><ellipse cx="289" cy="185" rx="19" ry="23"/><ellipse cx="360" cy="185" rx="19" ry="23"/></g>
+        <g fill="#211d1d" class="pupil"><ellipse cx="291" cy="186" rx="11" ry="13"/><ellipse cx="362" cy="186" rx="11" ry="13"/></g>
+      </g>
+      <ellipse cx="325" cy="202" rx="9" ry="5" fill="#dc8082"/>
+      <path d="M264 188Q239 171 234 189M265 201Q243 190 238 209M383 188Q400 166 412 187M381 201Q402 190 413 208" stroke="#fff7d7" stroke-width="2.4" stroke-linecap="round"/>
+    </g>
+  </g>
+</svg>

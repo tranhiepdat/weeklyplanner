@@ -10,6 +10,9 @@ import {
   Disc3,
   Medal,
   Mountain,
+  PlaneTakeoff,
+  AudioLines,
+  FolderOpen,
 } from "lucide-react";
 import { useSkin, illustrated } from "../lib/skin";
 
@@ -26,7 +29,41 @@ function Face({ x, y }) {
     </g>
   );
 }
-const badges = [
+// The picnic uses the same solid shapes as the apple and paw prints on the banner.
+const picnic = [
+  <g key="apple" transform="rotate(-11 24 24)">
+    <path fill="#d44a46" d="M24 14C46 3 49 35 32 42Q28 44 24 42C7 49-4 15 13 13Q18 11 24 14Z" />
+    <path fill="#712e2b" d="M22 15Q20 6 28 2Q32 2 30 5Q24 8 25 16Z" />
+    <path className="rays" fill="#91b634" d="M23 14Q13 16 8 5Q17 2 23 14Z" />
+  </g>,
+  <g key="cup">
+    <path
+      className="steam"
+      fill="#a86941"
+      d="M16 15C6 11 19 5 15 2C24 6 11 11 16 15M24 14C17 11 28 8 24 4C33 9 21 11 24 14"
+    />
+    <path fill="#cf5344" fillRule="evenodd" d="M30 18C51 10 48 35 30 35ZM32 22V31C43 30 46 17 32 22Z" />
+    <path fill="#d44a46" d="M5 17H35Q35 39 24 40H16Q5 39 5 17Z" />
+    <path fill="#ffedbc" d="M20 34C7 25 17 20 20 25C25 19 32 26 20 34Z" />
+  </g>,
+  <g key="moon">
+    <path fill="#f7b444" d="M27 5A19 19 0 1 0 42 30C26 38 15 17 27 5Z" />
+    <path
+      className="star-glint"
+      fill="#df6842"
+      d="M36 8Q38 8 39 13Q48 13 41 18Q43 26 36 21Q29 26 31 18Q24 13 33 13Q34 8 36 8Z"
+    />
+  </g>,
+  <g key="paw" transform="rotate(-13 24 24)" fill="#c74340">
+    <ellipse cx="8" cy="21" rx="4.3" ry="6" transform="rotate(-20 8 21)" />
+    <ellipse cx="18" cy="12" rx="4.5" ry="6.5" />
+    <ellipse cx="30" cy="12" rx="4.5" ry="6.5" />
+    <ellipse cx="40" cy="21" rx="4.3" ry="6" transform="rotate(20 40 21)" />
+    <path d="M24 21C33 21 43 38 34 41C29 43 28 40 24 40C20 40 19 43 14 41C5 38 15 21 24 21Z" />
+    <path className="star-glint" fill="#fff3d1" d="M17 32L20 30L23 33L29 26L32 29L23 38Z" />
+  </g>,
+];
+const stationery = [
   <g key="sun" stroke="#ac5e25">
     <g className="rays" stroke="#f4a12e" strokeWidth="3.4">
       {Array.from({ length: 10 }, (_, i) => (
@@ -91,10 +128,22 @@ const reef = [Sunrise, Waves, MoonStar, Medal];
 const rail = [Sunrise, Mountain, Sunset, Medal];
 const river = [Sun, Coffee, MoonStar, Medal];
 const garden = [Sunrise, Coffee, MoonStar, Award];
+const flight = [Sunrise, PlaneTakeoff, MoonStar, Trophy];
+const broadcast = [Sunrise, AudioLines, MoonStar, Disc3];
+const icons = {
+  dark: reef,
+  lunar: studio,
+  cosmic: river,
+  nature: garden,
+  koi: rail,
+  apple: [Sunrise, FolderOpen, MoonStar, Award],
+  flight,
+  radar: broadcast,
+  meadow: garden,
+};
 export function SessionBadge({ slot }) {
   const theme = useSkin();
   if (illustrated(theme)) {
-    const icons = { dark: reef, lunar: studio, cosmic: river, nature: garden, koi: rail };
     const Icon = (icons[theme] || lineArt)[slot];
     return (
       <Icon
@@ -118,7 +167,7 @@ export function SessionBadge({ slot }) {
       strokeLinecap="round"
       strokeLinejoin="round"
     >
-      {badges[slot]}
+      {(theme === "radish" ? picnic : stationery)[slot]}
     </svg>
   );
 }

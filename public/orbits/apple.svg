@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 26">
+  <title>Miếng táo nhỏ</title>
+  <g transform="rotate(18 13 13)">
+    <path fill="#644437" d="M12 9Q11 1 15 0Q18 0 16 3Q14 6 15 8Z"/>
+    <path fill="#9ead4c" d="M13 7Q7 9 4 3Q11 1 13 7"/>
+    <path fill="#cb5947" d="M13 6C26 0 29 21 17 24H9C-3 20 0 0 13 6"/>
+    <path fill="#fff4d4" d="M13 11C21 5 23 20 16 20H10C3 20 5 5 13 11"/>
+    <g fill="#4d3930"><ellipse cx="10.5" cy="15.5" rx="1.1" ry="1.8"/><ellipse cx="15.5" cy="15.5" rx="1.1" ry="1.8"/></g>
+  </g>
+</svg>
