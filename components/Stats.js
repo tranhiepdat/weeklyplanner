@@ -12,6 +12,7 @@ import {
   TrendingUp,
 } from "lucide-react";
 import { categories, periodStats, shiftPeriod, TYPICAL_MIN_DAYS, TYPICAL_WINDOW } from "../lib/analytics.js";
+import { shortDate } from "../lib/catalog";
 import styles from "./Stats.module.css";
 
 const PERIODS = { week: "Tuần", month: "Tháng", year: "Năm" };
@@ -19,7 +20,6 @@ const METRICS = { score: ["Điểm", ChartColumn], done: ["Đã xong", CircleChe
 const WEEKDAYS = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
 const fmt = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 1 });
 const number = (n) => (n == null ? "–" : n > 0 && n < 0.05 ? "<0,1" : fmt.format(n));
-const shortDate = (date) => date.slice(5).split("-").reverse().join("/");
 
 function rangeLabel(stats, period) {
   const [year, month] = stats.start.split("-");

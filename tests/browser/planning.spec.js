@@ -270,6 +270,7 @@ test("daily plan drafts can be cancelled and a partial commit retries only faile
   const pin = id => row(dialog, id).locator(".task-content");
   await plan.click();
   await expect(row(dialog, "d")).toHaveCount(0);
+  await expect(dialog.locator(".shift-day")).toHaveCount(0);
   await pin("b").click();
   await expect(row(dialog, "b").locator(".pin-sticker")).toHaveAttribute("data-type", "parttime");
   await expect(dialog.getByRole("checkbox")).toHaveCount(0);
@@ -339,8 +340,88 @@ test("calendar and section navigation retain the selected day and saved tab", as
   healthy(server);
 });
 
+test("day buttons preserve completion across weeks and support undo on either day", async ({ page }) => {
+  const server = fixture();
+  server.tasks.push(task("u", "Chưa hẹn", { date: null }));
+  await open(page, server);
+  const calendar = page.locator(".calendar");
+  const dialog = page.getByRole("dialog", { name: "Dời ngày" });
+  const previous = dialog.getByRole("button", { name: /^Hôm trước/ });
+  const next = dialog.getByRole("button", { name: /^Hôm sau/ });
+
+  await button(page, "Dời ngày Giặt đồ").click();
+  await expect(previous).toContainText("06/09");
+  await expect(next).toContainText("08/09");
+  await previous.click();
+  await expect(dialog).toHaveCount(0);
+  await expect(row(page, "d")).toHaveCount(0);
+  await expect(button(calendar, "Thứ Hai 2026-09-07")).toHaveAttribute("aria-pressed", "true");
+  await expect.poll(() => server.byId("d").date).toBe("2026-09-06");
+  await button(page.locator(".toast"), "Xem").click();
+  await expect(button(calendar, "Chủ nhật 2026-09-06")).toHaveAttribute("aria-pressed", "true");
+  await expect(row(page, "d").getByRole("checkbox")).toBeChecked();
+  await page.keyboard.press("Control+z");
+  await expect(row(page, "d")).toHaveCount(0);
+  await expect.poll(() => server.byId("d").date).toBe(today);
+
+  await button(calendar, "Hôm nay").click();
+  await expect(row(page, "d").getByRole("checkbox")).toBeChecked();
+  await button(page, "Dời ngày Chưa hẹn").click();
+  await next.click();
+  await expect.poll(() => server.byId("u").date).toBe("2026-09-08");
+  await button(page.locator(".toast"), "Hoàn tác").click();
+  await expect(row(page.locator(".undated"), "u")).toBeVisible();
+  await expect.poll(() => server.byId("u").date).toBeNull();
+  expect(server.calls("/api/update").map(r => r.body)).toEqual([
+    { id: "d", date: "2026-09-06" }, { id: "d", date: today },
+    { id: "u", date: "2026-09-08" }, { id: "u", date: null },
+  ]);
+  healthy(server);
+});
+
 test.describe("phone", () => {
   test.use(phone);
+
+  test("day swipes move only the date, ignore short drags and preserve normal taps", async ({ page }) => {
+    const server = fixture();
+    await open(page, server);
+    const title = row(page, "a").locator(".task-title");
+    const session = await page.context().newCDPSession(page);
+    await page.evaluate(() => document.fonts.ready);
+    async function swipe(dx) {
+      await title.evaluate(el => el.scrollIntoView({ block: "center" }));
+      const box = await title.boundingBox();
+      const x = box.x + box.width / 2, y = box.y + box.height / 2;
+      const touch = (type, offset) => session.send("Input.dispatchTouchEvent", {
+        type, touchPoints: type === "touchEnd" ? [] : [{ x: x + offset, y }],
+      });
+      await touch("touchStart", 0);
+      await touch("touchMove", dx / 2);
+      await touch("touchMove", dx);
+      await touch("touchEnd");
+    }
+    await swipe(32);
+    await expect(row(page, "a").getByRole("checkbox")).not.toBeChecked();
+    for (const [dx, date] of [[105, "2026-09-08"], [-105, "2026-09-06"]]) {
+      await swipe(dx);
+      await expect(title).toHaveCount(0);
+      await expect.poll(() => server.byId("a").date).toBe(date);
+      const notice = page.locator(".toast");
+      await expect(notice).toContainText(date.slice(5).split("-").reverse().join("/"));
+      await expect(button(notice, "Xem")).toBeInViewport({ ratio: 1 });
+      await button(notice, "Hoàn tác").tap();
+      await expect.poll(() => server.byId("a").date).toBe(today);
+      await expect(row(page, "a")).toHaveClass(/pinned/);
+    }
+    await title.tap();
+    await expect.poll(() => server.byId("a").done).toBe(true);
+    expect(server.calls("/api/update").map(r => r.body)).toEqual([
+      { id: "a", date: "2026-09-08" }, { id: "a", date: today },
+      { id: "a", date: "2026-09-06" }, { id: "a", date: today },
+      { id: "a", done: true },
+    ]);
+    healthy(server);
+  });
 
   test("tapping the body toggles once while the pin, grip and ellipsis act independently", async ({ page }) => {
     const server = fixture();

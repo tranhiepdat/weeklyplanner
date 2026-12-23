@@ -11,6 +11,7 @@ import {
   Sun,
   Clock3,
   CalendarX2,
+  CalendarArrowRight,
 } from "lucide-react";
 import {
   flags,
@@ -73,6 +74,7 @@ export function Board({
   items,
   mode,
   onMove,
+  onShift,
   onEdit,
   onToggle,
   onPin,
@@ -471,6 +473,8 @@ export function Board({
           <TaskCheck
             checked={task.done}
             disabled={temp}
+            date={task.date || today}
+            onShift={leaving || temp ? undefined : (offset) => onShift(task, offset)}
             label={(task.done ? "Bỏ hoàn thành " : "Hoàn thành ") + title}
             onChange={() => {
               if (task.date && !task.done) setCollapsed(false);
@@ -492,6 +496,19 @@ export function Board({
             onClick={() => onPin(task)}
           >
             {pinned ? <PinSticker type={TYPES[kind] || "neutral"} /> : <Pin size={17} />}
+          </button>
+        )}
+        {!planning && (
+          <button
+            type="button"
+            className="plain shift-day"
+            disabled={temp || leaving}
+            aria-label={"Dời ngày " + title}
+            aria-haspopup="dialog"
+            title="Dời sang hôm trước hoặc hôm sau"
+            onClick={() => onShift(task)}
+          >
+            <CalendarArrowRight size={17} />
           </button>
         )}
         {!planning && (

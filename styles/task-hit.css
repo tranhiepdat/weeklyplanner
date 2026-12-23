@@ -5,7 +5,7 @@
   user-select: none;
   -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;
-  touch-action: manipulation;
+  touch-action: pan-y pinch-zoom;
 }
 .task > label.task-content::before {
   content: "";
@@ -50,5 +50,115 @@
   }
   .task > .checkbox:enabled:is(:active, :has(+ label:active)) span {
     transform: scale(0.94);
+  }
+}
+
+/* Leave the grip independent of horizontal swipes and the rest of the row
+   available for taps. The date preview never moves a target under a finger. */
+.task .day-preview {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+  z-index: 2;
+  font-size: 0.86rem;
+  font-weight: 800;
+  border-radius: inherit;
+  background: var(--soft);
+  color: var(--ink);
+}
+.task .day-preview[data-ready="true"] {
+  background: var(--accent);
+  color: var(--on-accent, white);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .day-preview {
+    transition:
+      background-color 100ms,
+      color 100ms;
+  }
+}
+@media (min-width: 1100px) {
+  :is(.board-wide .task, body > .task.flying):has(.shift-day) {
+    grid-template-rows: repeat(3, minmax(26px, 1fr));
+    padding-block: 3px;
+  }
+  :is(.board-wide .task, body > .task.flying) :is(.grip, .checkbox, .task-content) {
+    grid-row: 1 / -1;
+  }
+  :is(.board-wide .task, body > .task.flying) .shift-day {
+    grid-column: 4;
+    grid-row: 2;
+    align-self: center;
+  }
+  :is(.board-wide .task, body > .task.flying) .more {
+    grid-row: 3;
+  }
+}
+@media (max-width: 1099px) {
+  .board .task .shift-day {
+    min-width: clamp(30px, 9vw, 40px);
+  }
+}
+.modal.shift {
+  max-width: 414px;
+}
+.shift .modal-body {
+  overflow-wrap: anywhere;
+}
+.shift .modal-body > strong {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.shift .modal-body > small {
+  display: block;
+  color: var(--muted);
+}
+.day-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 14px 0;
+}
+.day-options button {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 4px;
+  min-height: 78px;
+  padding: 8px 2px;
+  font-size: 0.92rem;
+  border: 1px solid var(--line);
+  border-radius: var(--control);
+  color: var(--ink);
+  background: var(--soft);
+}
+.day-options button span {
+  display: flex;
+  align-items: center;
+  font-weight: 850;
+  gap: 7px;
+}
+.day-options small {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+@media (min-width: 415px) {
+  .modal.shift {
+    margin-inline: auto;
+  }
+}
+@media (max-width: 359px) {
+  .toast:has(button + button) {
+    padding-inline: 9px;
+    gap: 5px;
+  }
+  .toast:has(button + button) > svg {
+    display: none;
   }
 }

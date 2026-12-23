@@ -21,6 +21,8 @@ Mở [localhost:3000](http://localhost:3000). Bản **Demo** có lịch mẫu, l
 ## Xếp lịch
 
 - Chọn ngày, bấm **+** để thêm việc. Bấm tên việc, nhãn, vùng trống trên thẻ hoặc ô chọn để đánh dấu xong hay mở lại. Bấm **…** để chỉnh sửa. Việc chưa có ngày nằm trong mục riêng khi xem hôm nay.
+- Vuốt ngang phần tên hoặc nhãn trên thẻ sang trái để dời sang **hôm trước**, sang phải để dời sang **hôm sau**. Thả tay khi màu nền đổi để lưu. Bạn cũng có thể bấm biểu tượng lịch cạnh **…** và chọn một trong hai ngày. Việc chưa có ngày lấy hôm nay làm mốc. Buổi, ghim, dự án và trạng thái hoàn thành được giữ nguyên.
+- Sau khi dời, bấm **Xem** để mở ngày mới hoặc **Hoàn tác** để đưa việc về ngày cũ. Bạn có thể hoàn tác ở cả ngày đi và ngày đến.
 - Chế độ **Ưu tiên** xếp trong từng buổi. Việc đã ghim lên trước. Trong từng nhóm, thứ tự là Khẩn và Quan trọng → Khẩn → Quan trọng → còn lại. Khi ngang nhau, thứ tự kéo tay được giữ lại.
 - Sọc nền đỏ đánh dấu việc **Khẩn**, vàng cho việc **Quan trọng**, cam khi có cả hai. Sọc chỉ chuyển động một lần khi tương tác với thẻ và mờ đi khi việc đã xong để giữ màu loại việc.
 - Kéo tay nắm bên trái để đổi thứ tự hoặc chuyển buổi. Dùng phím lên/xuống để xếp trong nhóm, trái/phải để chuyển buổi. **Thủ công** cho phép kéo tự do. **Loại việc** và **Ưu tiên** giữ nguyên nhóm của việc khi kéo.
@@ -82,7 +84,7 @@ Trợ lý mặc định xếp việc làm cho cậu Tuân vào Part-time trừ k
 
 ## Đồng bộ và nâng cấp
 
-Ứng dụng tải danh sách khi mở, đọc thay đổi mỗi 15 giây khi đang xem và có mạng. Lấy lại toàn bộ khi quay lại cửa sổ, có mạng trở lại, làm mới hoặc sau 5 phút. Bấm **Lưu thay đổi** để đóng hộp thoại và cập nhật thẻ ngay. Ứng dụng gửi lần lượt các thay đổi của cùng một việc và có thể lưu song song các việc khác nhau. Nếu lưu lỗi, chọn **Thử lưu lại** hoặc **Mở bản nháp** để kiểm tra phần chỉnh sửa. Nếu một trường đã thay đổi trên thiết bị khác, hãy xem lại bản nháp trước khi lưu hoặc chọn **Dùng bản hiện tại**. Bản nháp lỗi chỉ được giữ trong tab hiện tại. Hãy xử lý thông báo trước khi tải lại trang. Kế hoạch được ghi theo nhóm tối đa 25 việc. Khi mở lịch hoặc qua nửa đêm, việc quá hạn chưa xong tự chuyển sang hôm nay.
+Ứng dụng tải danh sách khi mở, đọc thay đổi mỗi 15 giây khi đang xem và có mạng. Lấy lại toàn bộ khi quay lại cửa sổ, có mạng trở lại, làm mới hoặc sau 5 phút. Bấm **Lưu thay đổi** để đóng hộp thoại và cập nhật thẻ ngay. Ứng dụng gửi lần lượt các thay đổi của cùng một việc và có thể lưu song song các việc khác nhau. Nếu lưu lỗi, chọn **Thử lưu lại** hoặc **Mở bản nháp** để kiểm tra phần chỉnh sửa. Nếu một trường đã thay đổi trên thiết bị khác, hãy xem lại bản nháp trước khi lưu hoặc chọn **Dùng bản hiện tại**. Bản nháp lỗi chỉ được giữ trong tab hiện tại. Hãy xử lý thông báo trước khi tải lại trang. Kế hoạch được ghi theo nhóm tối đa 25 việc. Khi mở lịch hoặc qua nửa đêm, việc quá hạn chưa xong tự chuyển sang hôm nay. Việc quá hạn được sửa trong ngày vẫn giữ lịch bạn chọn đến nửa đêm theo giờ Việt Nam, kể cả khi bạn tải lại trang.
 
 Bản 2.0 đọc bộ nhớ đệm `dat-planner-v2` và lưu ở `dat-planner-v3`. Mục Goal, hít đất và các API liên quan đã được gỡ. Dữ liệu và quan hệ cũ trong Notion vẫn được giữ nguyên. Không cần dọn dữ liệu để nâng cấp hoặc quay về phiên bản trước.
 
