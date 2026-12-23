@@ -61,9 +61,45 @@ const decals = {
   ),
 };
 
+const signs = {
+  work: "M11 16h18v12H11ZM16 16v-4h8v4M11 20l9 2 9-2",
+  parttime: "M12 14h16v11H12ZM9 28h22M16 18h6",
+  health: "M20 29C1 17 15 8 20 16 25 8 39 17 20 29Z",
+  chore: "M28 12l-9 9M11 24l5-6 6 6-4 5-8-1Z",
+  family: "M10 20l10-9 10 9M13 18v10h14V18M20 28v-6",
+  entertainment: "M15 12l13 8-13 8Z",
+  vacation: "M9 27l8-14 6 10 3-5 5 9Z",
+  neutral: "M12 14h16m-16 6h13m-13 6h8",
+};
+
+function CosmicPin({ type, badge }) {
+  return (
+    <svg width="35" height="35" viewBox="0 0 40 40" fill="none">
+      <circle cx="20" cy="20" r="18" fill="#0a0c22" stroke="var(--type)" strokeWidth="2" />
+      <path d="M6 25A15 15 0 0 1 23 5M34 15A15 15 0 0 1 17 35" stroke="#efd7a3" />
+      <circle cx="8" cy="33" r="2.3" fill="var(--type)" />
+      <path
+        d={signs[type] || signs.neutral}
+        stroke="#fff9ed"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      {!badge && (
+        <path
+          className="tack"
+          fill="#efd7a3"
+          stroke="#0a0c22"
+          d="M31 0Q32 7 40 8Q32 9 31 17Q30 9 22 8Q30 7 31 0Z"
+        />
+      )}
+    </svg>
+  );
+}
+
 export function PinSticker({ type, badge = false }) {
   const theme = useSkin();
-  const flat = isWellbeing(theme) || ["radish", "apple", "meadow", "flight"].includes(theme);
+  const flat = isWellbeing(theme) || ["radish", "apple", "meadow"].includes(theme);
   return (
     <span
       aria-hidden="true"
@@ -71,38 +107,42 @@ export function PinSticker({ type, badge = false }) {
       data-theme={theme}
       data-type={type}
     >
-      <svg
-        width="35"
-        height="35"
-        viewBox="0 0 40 40"
-        color={flat ? "#763431" : "#422941"}
-        stroke={flat ? "none" : "currentColor"}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        fill="var(--type)"
-        strokeWidth="2.25"
-      >
-        {decals[type] || decals.neutral}
-        {type === "parttime" &&
-          (flat ? (
-            <path d="M13 18H22M13 23H18" fill="none" stroke="var(--type)" strokeWidth="2.6" />
-          ) : (
-            <path d="M13 20h1m11 0h1m-9 2q2 4 5 0" fill="none" strokeWidth="2.5" />
-          ))}
-        {!badge && (
-          <g transform="translate(32 8) rotate(34)">
-            <g className="tack">
-              <path d="M0 4V14" fill="none" stroke="currentColor" strokeWidth={flat ? 2 : 3} />
-              <path
-                d="M-6-6H6V-3L4-2V3L7 6V7H-7V6L-4 3V-2L-6-3Z"
-                fill={flat ? "#c53634" : "var(--tack,#ed5141)"}
-                strokeWidth="1.8"
-              />
-              <rect x="-3" y="-4.8" width="5" height="1.7" rx=".85" fill="#fff1c8" stroke="none" />
+      {theme === "cosmic" ? (
+        <CosmicPin type={type} badge={badge} />
+      ) : (
+        <svg
+          width="35"
+          height="35"
+          viewBox="0 0 40 40"
+          color={flat ? "#763431" : "#422941"}
+          stroke={flat ? "none" : "currentColor"}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          fill="var(--type)"
+          strokeWidth="2.25"
+        >
+          {decals[type] || decals.neutral}
+          {type === "parttime" &&
+            (flat ? (
+              <path d="M13 18H22M13 23H18" fill="none" stroke="var(--type)" strokeWidth="2.6" />
+            ) : (
+              <path d="M13 20h1m11 0h1m-9 2q2 4 5 0" fill="none" strokeWidth="2.5" />
+            ))}
+          {!badge && (
+            <g transform="translate(32 8) rotate(34)">
+              <g className="tack">
+                <path d="M0 4V14" fill="none" stroke="currentColor" strokeWidth={flat ? 2 : 3} />
+                <path
+                  d="M-6-6H6V-3L4-2V3L7 6V7H-7V6L-4 3V-2L-6-3Z"
+                  fill={flat ? "#c53634" : "var(--tack,#ed5141)"}
+                  strokeWidth="1.8"
+                />
+                <rect x="-3" y="-4.8" width="5" height="1.7" rx=".85" fill="#fff1c8" stroke="none" />
+              </g>
             </g>
-          </g>
-        )}
-      </svg>
+          )}
+        </svg>
+      )}
     </span>
   );
 }

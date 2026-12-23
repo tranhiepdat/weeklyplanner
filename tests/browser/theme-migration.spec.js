@@ -4,19 +4,24 @@ const replacements = {
   azure: "trail",
   signal: "tide",
   dark: "lime",
-  cosmic: "haze",
   lunar: "peach",
-  koi: "aura",
+  koi: "cosmic",
+  aura: "cosmic",
+  radar: "cosmic",
+  flight: "cosmic",
+  cozy: "radish",
 };
 const active = [
-  ...Object.values(replacements),
+  "trail",
+  "tide",
+  "lime",
+  "haze",
+  "peach",
+  "cosmic",
   "radish",
   "apple",
   "meadow",
   "ribbon",
-  "radar",
-  "flight",
-  "cozy",
   "cutie",
   "light",
   "nature",
@@ -55,7 +60,12 @@ test("retired preferences resolve before paint and lead to a single active theme
     observer.observe(document, { subtree: true, attributes: true, attributeFilter: ["data-skin"] });
   });
 
-  for (const [saved, current] of [...Object.entries(replacements), ["cozy", "cozy"], ["meadow", "meadow"]]) {
+  for (const [saved, current] of [
+    ...Object.entries(replacements),
+    ["cosmic", "cosmic"],
+    ["radish", "radish"],
+    ["meadow", "meadow"],
+  ]) {
     await page.goto("/?saved=" + saved);
     await expect(page.locator(".scenery img")).toHaveAttribute("src", "/scenes/" + current + ".svg");
     expect(await page.evaluate(() => [window.firstSkin, localStorage.getItem("dat-theme")])).toEqual([
@@ -70,9 +80,11 @@ test("retired preferences resolve before paint and lead to a single active theme
     await page.locator(".theme-sample").evaluateAll((nodes) => nodes.map((n) => n.dataset.skin)),
   ).toEqual(active);
   await expect(page.locator(".theme-sample[aria-pressed=true]")).toHaveAttribute("data-skin", "meadow");
-  await page.getByRole("button", { name: "Cozy", exact: true }).click();
+  await expect(page.getByRole("button", { name: /^(Cozy|Skyline|Orbit FM|Aura)$/ })).toHaveCount(0);
+  await page.getByRole("button", { name: "Apple Picnic", exact: true }).click();
+  await expect(page.locator(".scenery img")).toHaveAttribute("src", "/scenes/radish.svg");
   await page.locator(".scenery").click();
-  for (const key of ["cozy", "cutie", "light", "nature", "cozy"]) {
+  for (const key of ["radish", "apple", "meadow", "ribbon", "radish"]) {
     await expect(page.locator(".postcard")).toHaveAttribute("data-skin", key);
     await page.keyboard.press("ArrowRight");
   }

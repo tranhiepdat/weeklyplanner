@@ -88,7 +88,7 @@ export function Board({
   const skin = useSkin();
   const simple = !planning && isWellbeing(skin);
   // The illustrated paper themes use a moving icon without a traced contour.
-  const traceEdge = !inCollection(skin) || skin === "radar";
+  const traceEdge = !inCollection(skin);
   const root = useRef(null);
   const [wide, setWide] = useState(
     () => !planning && typeof window !== "undefined" && matchMedia(desktopQuery).matches,

@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28" stroke-linejoin="round">
-  <title>Kim cương trên cao</title>
-  <path d="M2 11 8 4H20L26 11 14 25Z" fill="#2071ec" stroke="#183791" stroke-width="2.2"/>
-  <path d="M2 11 8 4H20L26 11Z" fill="#4dceff"/>
-  <path d="M2 11 8 4H20L26 11 14 25Z" fill="none" stroke="#fff" stroke-width="1.4"/>
-  <path d="M9 11 14 4 18 11 14 24Z" fill="#74f6ff"/>
-  <path d="M5 11H23M9 11 14 4 18 11 14 23Z" fill="none" stroke="#d7faff" stroke-width=".9"/>
-</svg>

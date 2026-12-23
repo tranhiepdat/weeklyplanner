@@ -1,15 +1,4 @@
-import {
-  Sunrise,
-  Sun,
-  MoonStar,
-  Award,
-  Trophy,
-  Coffee,
-  Disc3,
-  PlaneTakeoff,
-  AudioLines,
-  FolderOpen,
-} from "lucide-react";
+import { Sunrise, Sun, MoonStar, Award, Coffee, FolderOpen } from "lucide-react";
 import { useSkin, illustrated } from "../lib/skin";
 
 // Small inline illustrations allow the steam, rays and glints to move independently.
@@ -118,19 +107,69 @@ const stationery = [
     </g>
   </g>,
 ];
+const poleStar = (
+  <path
+    className="star-glint"
+    d="M0-7Q.7-.8 6 0Q.7.8 0 7Q-.7.8-6 0Q-.7-.8 0-7"
+    fill="#fff9ed"
+    stroke="none"
+  />
+);
+const cosmic = [
+  <g key="dawn">
+    <path d="M3 28Q20 21 37 28M9 32Q20 28 31 32M12 25a8.5 8.5 0 1 1 16 0" />
+    <path d="m5 12 3 2M3 20h3M35 12l-3 2m5 6h-3" />
+    <g transform="translate(20 8)">{poleStar}</g>
+  </g>,
+  <g key="zenith">
+    <circle cx="20" cy="20" r="8" />
+    <circle cx="20" cy="20" r="13" strokeDasharray="1 4.105" strokeWidth="1.2" />
+    <path
+      className="rays"
+      d="M2 20h7m22 0h7M20 2v7m0 22v7M8 8l4 4m16 16 4 4m-24 0 4-4m16-16 4-4"
+    />
+    <g transform="translate(20 20)">{poleStar}</g>
+  </g>,
+  <g key="night">
+    <path d="M18 5a15 15 0 1 0 17 19A13 13 0 0 1 18 5Z" />
+    <g transform="translate(27 12)">{poleStar}</g>
+    <circle cx="35" cy="6" r="1.8" fill="currentColor" stroke="none" />
+  </g>,
+  <g key="complete">
+    <circle cx="20" cy="20" r="14" />
+    <path d="M13 20l5 5 9-10" strokeWidth="2.8" />
+    <path d="M6 21C-8 42 38 27 38 14Q38 10 31 11" strokeWidth="1.3" />
+    <g transform="translate(30 9)">{poleStar}</g>
+  </g>,
+];
 const lineArt = [Sunrise, Sun, MoonStar, Award];
 const garden = [Sunrise, Coffee, MoonStar, Award];
-const flight = [Sunrise, PlaneTakeoff, MoonStar, Trophy];
-const broadcast = [Sunrise, AudioLines, MoonStar, Disc3];
 const icons = {
   nature: garden,
   apple: [Sunrise, FolderOpen, MoonStar, Award],
-  flight,
-  radar: broadcast,
   meadow: garden,
 };
 export function SessionBadge({ slot }) {
   const theme = useSkin();
+  if (theme === "cosmic") {
+    return (
+      <svg
+        className="session-badge line-badge"
+        aria-hidden="true"
+        data-slot={slot}
+        width="36"
+        height="36"
+        viewBox="0 0 40 40"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        {cosmic[slot]}
+      </svg>
+    );
+  }
   if (illustrated(theme)) {
     const Icon = (icons[theme] || lineArt)[slot];
     return (

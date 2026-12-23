@@ -34,12 +34,6 @@
   }
 }
 /* Each world has its own illustrated skyline and mail carrier. */
-[data-skin="cozy"] {
-  --sky: url(/skies/cozy.svg);
-  --courier: url(/orbits/cozy.svg);
-  --trail: #ed7536;
-  --cross-sky: lanterns;
-}
 [data-skin="cutie"] {
   --sky: url(/skies/cutie.svg);
   --courier: url(/orbits/cutie.svg);
@@ -59,9 +53,6 @@
   --trail: #d59f43;
   --cross-sky: prism;
   --period-sky: 18s;
-}
-[data-skin="cozy"] .sky-detail {
-  opacity: 0.38;
 }
 [data-skin="nature"] .horizon {
   transform-origin: 50% 10%;
@@ -86,19 +77,6 @@
   }
   100% {
     transform: translate(3%, -2%);
-  }
-}
-@keyframes turntable {
-  to {
-    transform: translateX(6%);
-  }
-}
-@keyframes rail {
-  from {
-    transform: scale(0.96) translate(-2%, 3%);
-  }
-  to {
-    transform: scale(1.08) translate(2%, -3%);
   }
 }
 @keyframes canopy {
@@ -504,19 +482,6 @@ html[data-skin] :is(.banner, .board-column, .board-strip, .card:not(.task), .mod
 [data-skin="nature"] .board-column {
   border-bottom-width: 3px;
   border-bottom-color: #90ac72;
-}
-[data-skin="cozy"] .board-column {
-  border-color: #e7c79c;
-  border-bottom-color: #d29a66;
-  box-shadow:
-    0 3px #ceac7152,
-    inset 0 -2px #fff4d3;
-}
-[data-skin="cozy"] .board-column > .session-title {
-  background-image:
-    repeating-linear-gradient(90deg, #fff4 0 19px, transparent 19px 38px),
-    linear-gradient(180deg, #fff5, transparent);
-  border-bottom-width: 1.6px;
 }
 [data-skin="cutie"] .board-column {
   border-color: #e69cc0;

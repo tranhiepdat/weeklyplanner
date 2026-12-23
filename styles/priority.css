@@ -102,12 +102,11 @@ html[data-skin] .task:is([data-urgent], [data-important]):not(.completed, .flyin
   [data-skin="nature"],
   [data-skin="cutie"],
   [data-skin="light"],
-  [data-skin="aura"],
   [data-skin="peach"]
 ) .pin-gradient {
   --pin-depth: calc(var(--strength) + 13%);
 }
-:is([data-skin="lime"], [data-skin="haze"], [data-skin="radar"]) .pin-gradient {
+:is([data-skin="lime"], [data-skin="haze"], [data-skin="cosmic"]) .pin-gradient {
   --pin-depth: calc(var(--strength) + 5%);
 }
 .pin-gradient::before {

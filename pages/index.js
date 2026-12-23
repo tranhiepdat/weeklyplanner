@@ -330,7 +330,6 @@ export default function Home() {
   const showPlan = tab === "plan";
   const remaining = dayTasks.filter((t) => !t.done).length;
   const moodCard = <Mood {...mood} selectedDate={selected} today={today} />;
-  const moodFirst = theme === "aura" && showPlan;
   const showStats = tab === "stats" || (wide && showPlan);
   const banner = (
     <Banner
@@ -364,7 +363,6 @@ export default function Home() {
           <div className="passing" />
         </div>
         {showPlan && banner}
-        {moodFirst && moodCard}
         <div className="workspace">
           {showPlan && (
             <div className="agenda card">
@@ -449,7 +447,7 @@ export default function Home() {
               {refresh}
             </div>
           )}
-          {((showPlan && !moodFirst) || showStats) && (
+          {(showPlan || showStats) && (
             <aside>
               {showStats && (
                 <Stats
@@ -460,7 +458,7 @@ export default function Home() {
                   onDate={pickDate}
                 />
               )}
-              {!moodFirst && moodCard}
+              {moodCard}
             </aside>
           )}
           {tab === "word" && <Scripture {...scripture} />}

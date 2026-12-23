@@ -241,13 +241,13 @@ test("reduced motion keeps static diagonal bands, category fills and working gri
   await expect.poll(() => updates).toEqual([{ id: "both", done: true }]);
 });
 
-test("classic themes identify the exact hovered control and keyboard focus without moving the card", async ({
+test("Cosmic and classic themes identify the exact hovered control and keyboard focus without moving the card", async ({
   page,
 }) => {
   await open(page);
   const palette = page.locator(".palette");
   const active = card(page, "both");
-  for (const skin of ["cozy", "cutie", "light", "nature"]) {
+  for (const skin of ["cosmic", "cutie", "light", "nature"]) {
     await palette.click();
     await page.locator(`.theme-sample[data-skin="${skin}"]`).click();
     await expect(page.locator("html")).toHaveAttribute("data-skin", skin);

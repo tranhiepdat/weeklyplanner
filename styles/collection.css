@@ -1,4 +1,4 @@
-/* Six scenes with independent layouts. Tokens on the picker and postcards
+/* Illustrated scenes with independent layouts. Tokens on the picker and postcards
    are local so a dark preview can be shown on light paper and vice versa. */
 .theme-group > h3 {
   font: 800 0.94rem var(--body);
@@ -16,9 +16,6 @@
 .theme-group [data-skin="apple"] > img {
   object-position: center 87%;
 }
-.theme-group [data-skin="flight"] > img {
-  object-position: center top;
-}
 .theme-group + .theme-group {
   border-top: 1px solid var(--line);
   margin-top: 20px;
@@ -26,9 +23,7 @@
 [data-skin="radish"],
 [data-skin="apple"],
 [data-skin="meadow"],
-[data-skin="ribbon"],
-[data-skin="radar"],
-[data-skin="flight"] {
+[data-skin="ribbon"] {
   --body: "Nunito Variable", sans-serif;
   --heading: var(--body);
   --display: var(--heading);
@@ -372,7 +367,7 @@ html[data-skin="radish"] {
     z-index: -1;
     border: solid transparent;
     border-width: 46px 61px 33px 38px;
-    border-image: url(/frames/cozy.svg) 46 61 33 38 fill stretch;
+    border-image: url(/frames/radish.svg) 46 61 33 38 fill stretch;
   }
   & .agenda .session-title {
     background: none;
@@ -793,7 +788,7 @@ html[data-skin="apple"] {
 
 /* 03 + 06 · The tree and the aeroplane have landscape canvases.
    Give the scene its full width, with a single compact week strip below. */
-html:is([data-skin="meadow"], [data-skin="flight"]) {
+html[data-skin="meadow"] {
   & .view-plan {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -855,7 +850,7 @@ html:is([data-skin="meadow"], [data-skin="flight"]) {
   }
 }
 @media (max-width: 1099px) {
-  html:is([data-skin="meadow"], [data-skin="flight"]) {
+  html[data-skin="meadow"] {
     & .view-plan .workspace {
       display: block;
     }
@@ -876,7 +871,7 @@ html:is([data-skin="meadow"], [data-skin="flight"]) {
   }
 }
 @media (max-width: 599px) {
-  html:is([data-skin="meadow"], [data-skin="flight"]) {
+  html[data-skin="meadow"] {
     & .view-plan .banner {
       display: flex;
       flex-direction: column;
@@ -1311,421 +1306,6 @@ html[data-skin="ribbon"] {
     & .banner .scenery img {
       width: 115%;
       object-position: 54% 47%;
-    }
-  }
-}
-
-/* 05 · A radar scope, a signal trace and pink tulips under a saucer. */
-[data-skin="radar"] {
-  color-scheme: dark;
-  --heading: "Oxanium Variable", var(--body);
-  --sky: url(/skies/radar.svg);
-  --courier: url(/orbits/radar.svg);
-  --landscape: url(/ribbons/radar.svg);
-  --bg: #a297d9;
-  --paper: #212140;
-  --soft: #38335d;
-  --ink: #f9f6ff;
-  --line: #68628a;
-  --muted: #d2c8f0;
-  --accent: #dfff69;
-  --on-accent: #28243e;
-  --second: #ff98dc;
-  --green: #deff73;
-  --banner: #252548;
-  --leaf: #ddff6b;
-  --am: #ff98dc;
-  --pm: #dfff69;
-  --eve: #b8a6ff;
-  --finish: #73f4ef;
-  --radius: 13px;
-  --tile: 8px;
-  --control: 9px;
-  --tag: 4px;
-  --surface:
-    linear-gradient(90deg, #efffb033 1px, transparent 1px), linear-gradient(#efffb033 1px, transparent 1px),
-    linear-gradient(123deg, #52488a, #b8a2ee 55%, #6a52a5);
-  --repeat: 21px 21px, 21px 21px, 100% 100%;
-  --cross-sky: turntable;
-  --period-sky: 17s;
-  --gesture: orbit;
-  --stamp: seal-orbit;
-}
-html[data-skin="radar"] {
-  & .top {
-    background: #212140;
-    border-bottom: 2px solid var(--accent);
-  }
-  & .brand {
-    color: var(--accent);
-    font-weight: 760;
-  }
-  & .top nav [aria-current] {
-    background: var(--accent);
-    color: var(--on-accent);
-  }
-  & .top .tools .palette {
-    color: var(--accent);
-  }
-  & .atmosphere {
-    opacity: 0.73;
-  }
-  & .banner,
-  & .calendar,
-  & .agenda .board .session,
-  & aside .card {
-    border: 2px solid var(--accent);
-    background-color: var(--paper);
-  }
-  & .banner {
-    background: linear-gradient(90deg, #171934, #252548 61%);
-  }
-  & .banner h1 {
-    font-family: var(--heading);
-    color: var(--second);
-  }
-  & .banner .quote {
-    font-weight: 710;
-  }
-  & .banner .scenery {
-    width: 48%;
-  }
-  & .banner .scenery img {
-    --fade: linear-gradient(to right, transparent, #000 19%);
-    object-position: 67% 54%;
-  }
-  & .banner-inner {
-    width: 56%;
-  }
-  & .banner .track {
-    mask: repeating-linear-gradient(90deg, black 0 6px, transparent 6px 8px);
-    background: #4e4877;
-    border-radius: 0;
-  }
-  & .calendar .daylight {
-    opacity: 0.28;
-  }
-  & .cal-top h2,
-  & .actions h2 {
-    color: var(--accent);
-    font-weight: 720;
-  }
-  & .agenda .actions {
-    border-radius: var(--control);
-    background: var(--paper);
-    margin: 15px 0;
-    padding: 9px 14px;
-  }
-  & .agenda .actions :is(.sort, .plan-day) {
-    color: var(--accent);
-  }
-  & .agenda .board .session {
-    border-color: var(--tone, var(--accent));
-  }
-  & .board .session-title {
-    color: var(--tone, var(--accent));
-  }
-  & .board .session-title > i {
-    height: 17px;
-    opacity: 0.83;
-    background: repeating-linear-gradient(90deg, var(--tone, var(--accent)) 0 2px, transparent 2px 4px);
-    clip-path: polygon(
-      0 38%,
-      30% 28%,
-      37% 48%,
-      46% 7%,
-      60% 43%,
-      76% 18%,
-      90% 44%,
-      100% 42%,
-      100% 64%,
-      92% 59%,
-      78% 84%,
-      57% 69%,
-      46% 99%,
-      35% 76%,
-      19% 59%,
-      0 65%
-    );
-  }
-  & .board .session-title .bubble {
-    background: var(--tone, var(--accent));
-    color: var(--on-accent);
-  }
-  & .task .type-tag {
-    color: #f9f6ff;
-  }
-  & .task .tags .important {
-    background: #dfff69;
-    color: #252548;
-  }
-  & .task .tags .urgent {
-    background: #ff98dc;
-    color: #252548;
-  }
-  & .task-orbit {
-    box-shadow: none;
-  }
-  & .board .task .priority-stripes::before {
-    background: repeating-linear-gradient(0deg, var(--priority-color) 0 1px, transparent 1px 5px);
-  }
-  & .board .task .tags .project-tag {
-    color: var(--muted);
-  }
-  & .board .session[data-group="0"] {
-    --tone: var(--am);
-  }
-  & .board .session[data-group="1"] {
-    --tone: var(--pm);
-  }
-  & .board .session[data-group="2"] {
-    --tone: var(--eve);
-  }
-  & .board .session.completed-group {
-    --tone: var(--finish);
-  }
-}
-@media (max-width: 599px) {
-  html[data-skin="radar"] {
-    & .agenda .actions {
-      padding: 6px 8px;
-    }
-    & .agenda .actions h2 {
-      font-size: 1.06rem;
-    }
-    & .banner .scenery img {
-      width: 114%;
-      object-position: 65% 53%;
-    }
-    & .banner .scenery span {
-      align-self: flex-start;
-      margin: 5px;
-    }
-  }
-}
-/* 06 · White graph paper, angled gauges, the aircraft and a speech balloon. */
-[data-skin="flight"] {
-  --sky: url(/skies/flight.svg);
-  --courier: url(/orbits/flight.svg);
-  --landscape: url(/ribbons/flight.svg);
-  --bg: #e1f0ff;
-  --paper: #fff;
-  --ink: #14368c;
-  --muted: #42568d;
-  --accent: #2355e5;
-  --second: #14d7bd;
-  --green: #fa299b;
-  --line: #b0c9f7;
-  --soft: #e5efff;
-  --banner: #75ceff;
-  --leaf: #1a4dbd;
-  --control: 25px;
-  --tile: 10px;
-  --tag: 7px;
-  --radius: 17px;
-  --surface:
-    linear-gradient(90deg, #4864df26 1px, transparent 1px), linear-gradient(#4864df26 1px, transparent 1px),
-    linear-gradient(130deg, #fafeff, #d6e4ff 47%, #74cbff);
-  --repeat: 18px 18px, 18px 18px, 100% 100%;
-  --cross-sky: rail;
-  --period-sky: 16s;
-  --gesture: dash;
-  --stamp: seal-boost;
-  --shine: #8ceaff;
-}
-html[data-skin="flight"] {
-  & .top {
-    background: white;
-  }
-  & .brand {
-    font-weight: 990;
-    font-style: italic;
-    color: #1d4cc9;
-  }
-  & .top nav [aria-current] {
-    background: var(--accent);
-    color: white;
-  }
-  & .top .tools .palette {
-    background: #e5f5ff;
-    color: var(--accent);
-  }
-  & .top .brand img {
-    width: 44px;
-    height: 44px;
-  }
-  & .top .tools .ask,
-  & .actions .add {
-    box-shadow:
-      inset 0 0 0 2px #fff,
-      0 0 0 2px var(--accent);
-    background: #2557e8;
-  }
-  & .atmosphere {
-    opacity: 0.67;
-  }
-  & .view-plan .banner {
-    background: #75ceff;
-    border-radius: var(--radius) var(--radius) 0 0;
-    overflow: hidden;
-  }
-  & .view-plan .scenery {
-    width: 61%;
-  }
-  & .view-plan .scenery img {
-    object-position: 44% 0%;
-    --fade: linear-gradient(to right, transparent 0, #000 13%);
-  }
-  & .view-plan .banner-inner {
-    width: 43%;
-    padding-right: 2%;
-  }
-  & .banner-inner::before {
-    content: "";
-    position: absolute;
-    inset: 0 -7% 0 0;
-    clip-path: polygon(0 0, 100% 0, 87% 100%, 0 100%);
-    background: var(--surface);
-    background-size: var(--repeat);
-    z-index: -1;
-  }
-  & .banner h1 {
-    color: #1e48ac;
-    font-weight: 880;
-  }
-  & .banner .verse-line {
-    position: relative;
-    background: #fff;
-    padding: 13px 18px;
-    border-radius: 23px;
-  }
-  & .banner .verse-line::after {
-    content: "";
-    position: absolute;
-    right: -17px;
-    top: 52%;
-    width: 21px;
-    height: 17px;
-    background: white;
-    clip-path: polygon(0 0, 100% 70%, 0 81%);
-  }
-  & .banner .quote {
-    color: #173885;
-    font-weight: 860;
-  }
-  & .banner .track {
-    height: 13px;
-    transform: skew(-12deg);
-    background: #1d3599;
-    outline: 2px solid white;
-    margin-top: 5px;
-  }
-  & .banner .progress b {
-    color: #123384;
-    font-weight: 920;
-  }
-  & .agenda .calendar {
-    border-radius: 0 0 var(--radius) var(--radius);
-    padding: 10px 2%;
-    background: #fff;
-  }
-  & .calendar .days button[aria-pressed="true"] {
-    background: #2f59e8;
-    color: #fff;
-  }
-  & .agenda .actions h2 {
-    color: #143aa0;
-    font-style: italic;
-    font-weight: 970;
-  }
-  & .agenda .actions :is(.sort, .plan-day) {
-    background: white;
-    color: var(--accent);
-  }
-  & .agenda .actions {
-    margin-block: 19px 27px;
-  }
-  & .board .session-title {
-    color: #fff;
-    background: var(--accent);
-    width: calc(100% - 2px);
-    margin: -12px auto 12px;
-    padding: 4px 11px;
-    border-radius: 20px 7px;
-    min-height: 36px;
-  }
-  & .board .session-title :is(.session-badge, small) {
-    color: white;
-  }
-  & .board .session-title :is(h3, strong) {
-    font-weight: 910;
-    font-style: italic;
-  }
-  & .board .session-title .bubble,
-  & .board .session-title .plain {
-    background: white;
-    color: var(--accent);
-  }
-  & .board .session-title i {
-    height: 11px;
-    opacity: 0.8;
-    background: repeating-linear-gradient(-56deg, #8cdcfe 0 4px, transparent 4px 8px);
-  }
-  & .task .priority-stripes::before {
-    background:
-      linear-gradient(90deg, var(--priority-color) 2px, transparent 2px) 0 0/14px 14px,
-      linear-gradient(var(--priority-color) 2px, transparent 2px) 0 0/14px 14px;
-  }
-}
-@media (min-width: 960px) {
-  html[data-skin="flight"] .view-plan .banner {
-    min-height: clamp(267px, 25.5vw, 402px);
-  }
-}
-@media (max-width: 1099px) {
-  html[data-skin="flight"] {
-    & .agenda .session {
-      margin-top: 27px;
-    }
-    & .board .session-title {
-      margin-top: -19px;
-    }
-    & .agenda .actions {
-      margin-inline: 6px;
-    }
-  }
-}
-@media (max-width: 599px) {
-  html[data-skin="flight"] {
-    & .view-plan .scenery {
-      width: 100%;
-      aspect-ratio: 2;
-    }
-    & .view-plan .banner-inner {
-      width: 100%;
-      background: var(--surface);
-      background-size: var(--repeat);
-      padding: 9px 13px 12px;
-    }
-    & .banner-inner::before {
-      content: none;
-    }
-    & .banner .verse-line {
-      padding: 5px 11px;
-      border-radius: 14px;
-    }
-    & .banner .verse-line::after {
-      top: -8px;
-      right: 13%;
-      height: 12px;
-      clip-path: polygon(0 100%, 100% 0, 75% 100%);
-    }
-    & .banner .track {
-      height: 8px;
-    }
-    & .top .brand img {
-      width: 34px;
-      height: 34px;
     }
   }
 }

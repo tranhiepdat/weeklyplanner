@@ -1,10 +1,5 @@
 /* Keep input feedback local. Idle scenery and priority borders live separately
    in ambience.css. */
-[data-skin="cozy"] {
-  --gesture: knead;
-  --stamp: seal-press;
-  --shine: #efab41;
-}
 [data-skin="cutie"] {
   --gesture: jelly;
   --stamp: seal-pop;
@@ -263,9 +258,6 @@
   animation: var(--gesture) 0.49s var(--timing, var(--ease)) 0.12s both;
 }
 /* Animate the clipped mark while keeping the text and drag handles in place. */
-[data-skin="cozy"] .ink-fill {
-  border-block: 2px dashed #cb762c7a;
-}
 [data-skin="cutie"] .ink-fill {
   background:
     radial-gradient(circle, #fffb 1.5px, transparent 2px) 0 0/14px 14px,

@@ -30,9 +30,6 @@
   --pm: #4688cc;
   --eve: #906eca;
   --finish: #51966f;
-}
-:root,
-[data-skin="cozy"] {
   --bg: #faf8f3;
   --paper: #fffefa;
   --ink: #352e29;
@@ -194,7 +191,6 @@ html[data-skin]
 }
 [data-skin="peach"],
 [data-skin="radish"],
-[data-skin="cozy"],
 [data-skin="apple"] {
   --work: #4884c7;
   --parttime: #9669c3;
@@ -217,7 +213,6 @@ html[data-skin]
   --important-color: #bdcd60;
   --urgent-color: #d34845;
 }
-[data-skin="aura"],
 [data-skin="cutie"],
 [data-skin="ribbon"] {
   --work: #489cee;
@@ -231,34 +226,10 @@ html[data-skin]
   --important-color: #ffc43f;
   --joint-color: #ff8558;
 }
-[data-skin="aura"] {
-  --important-color: #b393ff;
-  --joint-color: #fc78ce;
-}
 [data-skin="ribbon"] {
   --urgent-color: #f561ad;
   --important-color: #c198ff;
   --joint-color: #ff8595;
-}
-[data-skin="radar"] {
-  --work: #599bff;
-  --parttime: #a675ff;
-  --health: #ff55b7;
-  --chore: #ffc42e;
-  --family: #ff7558;
-  --entertainment: #10ccc9;
-  --vacation: #99c72e;
-  --urgent-color: #ff87d3;
-  --important-color: #dfff69;
-  --joint-color: #ffab61;
-}
-[data-skin="flight"] {
-  --work: #3778ff;
-  --parttime: #8655f2;
-  --health: #ff478e;
-  --urgent-color: #ff539d;
-  --important-color: #ffcf37;
-  --joint-color: #ff8059;
 }
 [data-skin="light"] {
   --work: #4b739b;

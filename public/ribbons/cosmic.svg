@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 20" fill="none">
+  <defs>
+    <radialGradient id="glow">
+      <stop stop-color="#fff9ed"/>
+      <stop offset=".3" stop-color="#a5c6ff" stop-opacity=".7"/>
+      <stop offset="1" stop-color="#7188ff" stop-opacity="0"/>
+    </radialGradient>
+    <g id="ray" stroke="#efd7a3" stroke-width=".8">
+      <path d="M8 10H55M63 10H121M133 10H160M82 7.5H121M133 7.5H148" opacity=".8"/>
+      <circle cx="5" cy="10" r="2.8"/>
+      <circle cx="59" cy="10" r="4"/>
+      <circle cx="127" cy="10" r="6"/>
+      <circle cx="127" cy="10" r="3" fill="#efd7a3"/>
+      <circle cx="113" cy="10" r="1.25" fill="#efd7a3"/>
+      <path d="M90 4Q91 9 96 10Q91 11 90 16Q89 11 84 10Q89 9 90 4" fill="#fff9ed" stroke="none"/>
+    </g>
+  </defs>
+  <use href="#ray"/>
+  <use href="#ray" transform="translate(340 20) rotate(180)"/>
+  <circle cx="59" cy="10" r="1.9" fill="#ff98ae"/>
+  <circle cx="281" cy="10" r="1.9" fill="#a5c6ff"/>
+  <ellipse cx="170" cy="10" rx="28" ry="10" fill="url(#glow)"/>
+  <circle cx="170" cy="10" r="9.5" stroke="#efd7a3" stroke-width=".8"/>
+  <circle cx="170" cy="10" r="6.5" stroke="#a5c6ff" stroke-width=".8"/>
+  <path d="M170 0Q171 9 182 10Q171 11 170 20Q169 11 158 10Q169 9 170 0" fill="#fff9ed"/>
+</svg>
