@@ -49,10 +49,13 @@ function revealMessage(bubble, assistant, actions) {
     { id: "chat-reply", duration: 360, easing },
   );
   if (actions?.childElementCount) {
-    actions.animate(
-      [{ opacity: 0.5, transform: "translateY(5px)" }, {}],
-      { id: "chat-actions", duration: 230, delay: 65, fill: "backwards", easing },
-    );
+    actions.animate([{ opacity: 0.5, transform: "translateY(5px)" }, {}], {
+      id: "chat-actions",
+      duration: 230,
+      delay: 65,
+      fill: "backwards",
+      easing,
+    });
   }
 }
 
@@ -91,6 +94,7 @@ function ProjectForm({ projects, submit, busy }) {
 }
 
 export default function Chat({
+  thread,
   tasks,
   projects = [],
   selectedDate,
@@ -100,7 +104,7 @@ export default function Chat({
   onOpenTask,
 }) {
   const planner = usePlanner();
-  const [messages, setMessages] = useState([]);
+  const [messages, setMessages] = useState(() => thread.current?.messages || []);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState("");
   const [managing, setManaging] = useState(false);
@@ -115,9 +119,18 @@ export default function Chat({
     results = useRef(null),
     shown = useRef(null),
     request = useRef(null),
-    previous = useRef(null);
+    previous = useRef(thread.current?.previous),
+    focus = useRef(thread.current?.focus || []);
   const stats = useMemo(() => compareDay(tasks, today), [tasks, today]);
-  const append = (content, role = "assistant") => setMessages((m) => [...m, { content, role }]);
+  const append = (content, role = "assistant", clarifying = false) =>
+    setMessages((m) => [...m, { content, role, ...(clarifying ? { clarifying } : {}) }]);
+
+  // Keep the last exchange in memory when opening task details. The parent
+  // resets it on a date change. Never persist the conversation to storage.
+  useLayoutEffect(() => {
+    if (messages.at(-1)?.role === "assistant")
+      thread.current = { messages: messages.slice(-10), previous: previous.current, focus: focus.current };
+  }, [messages, thread]);
 
   useEffect(() => {
     try {
@@ -161,6 +174,8 @@ export default function Chat({
   }
 
   async function saveProject(job = preview) {
+    focus.current = [];
+    previous.current = null;
     let options;
     setError("");
     setBusy("Đang lưu dự án…");
@@ -279,7 +294,9 @@ export default function Chat({
         ? "Đã lưu " + saved.length + "/" + rows.length + " việc. Chỉ thử lại phần lỗi bên dưới."
         : "Đã lưu " + saved.length + " thay đổi.";
       if (!saved.length) return append(summary);
-      setSavedIds(saved.map((row) => row.snapshot.id));
+      const ids = saved.map((row) => row.snapshot.id);
+      focus.current = partial ? [] : ids;
+      setSavedIds(ids);
       const [{ before, patch, snapshot }] = saved;
       const message =
         rows.length === 1 ? (before ? "Đã cập nhật “" : "Đã thêm “") + snapshot.name + "”" : summary;
@@ -322,6 +339,8 @@ export default function Chat({
                 " việc." +
                 (eligible.length < saved.length ? " Các việc đã thay đổi được giữ nguyên." : "");
           setSavedIds([]);
+          focus.current = [];
+          previous.current = null;
           append(info);
           notify?.(info);
         } finally {
@@ -348,19 +367,37 @@ export default function Chat({
     const controller = new AbortController();
     request.current = controller;
     try {
-      const followUp = previous.current && /#\d+/.test(content);
-      const context = followUp
-        ? previous.current.context
-        : compactChatContext(tasks, today, { selectedDate, projects, query: content });
-      const source = followUp ? previous.current.tasks : tasks;
-      previous.current = { tasks: source, context };
+      const pending = previous.current;
+      // A numbered choice refers to the list we actually showed, even if
+      // a sync reordered the board. apply() checks this snapshot before saving.
+      const numbered = pending && /#\d+/.test(messages.at(-1)?.content) && /#\d+|^\d+$/.test(content);
+      const context = numbered
+        ? pending.context
+        : compactChatContext(tasks, today, {
+            selectedDate,
+            projects,
+            query: pending ? pending.query + " " + content : content,
+            focusIds: focus.current,
+          });
+      const source = numbered ? pending.tasks : tasks;
+      // A partially removed batch must not silently become a single target.
+      if (!numbered && context.focusRefs && context.focusRefs.length !== focus.current.length)
+        delete context.focusRefs;
       const reply = await requestJson("/api/chat", {
         method: "POST",
         signal: controller.signal,
         body: { messages: [...messages.slice(-9), { role: "user", content }], context },
       });
       if (controller.signal.aborted) return;
-      if (reply.needsClarification || readOnlyChat(content)) return append(reply.reply);
+      const clarifying = reply.needsClarification && !reply.noKey && reply.reply.includes("?");
+      const refs = new Set(context.refs.map((t) => t.id));
+      previous.current =
+        clarifying || /#\d+/.test(reply.reply)
+          ? { tasks: source.filter((t) => refs.has(t.id)), context, query: content }
+          : null;
+      if (!clarifying) focus.current = [];
+      if (reply.needsClarification || readOnlyChat(content))
+        return append(reply.reply, "assistant", !!clarifying);
       if (reply.project?.kind === "create") {
         if (reply.applyImmediately === false) return append(reply.reply);
         return await saveProject(reply.project);
@@ -376,6 +413,7 @@ export default function Chat({
         }),
       ];
       if (!rows.length) return append(reply.reply);
+      previous.current = null;
       await apply(rows, reply.newProjects);
     } catch (e) {
       if (!controller.signal.aborted) {
