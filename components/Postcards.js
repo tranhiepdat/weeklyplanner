@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { Check, ChevronLeft, ChevronRight } from "lucide-react";
-import { classics, themes } from "./Header";
-import { collection, scene, wellbeing } from "../lib/skin";
+import { themeGroups, themes, scene } from "../lib/skin";
 
 const cards = {
   trail: ["Bước chân trong vườn", "Chú chim đeo ba lô đỏ đi ngang cánh đồng hoa đang ngái ngủ."],
@@ -18,22 +17,10 @@ const cards = {
   flight: ["Chuyến bay mùa hạ", "Cô bạn tóc bạc bên cánh máy bay trên nền trời xanh."],
   cozy: ["Mực và miếng táo", "Mèo Mực ló đầu bên miếng táo đỏ, giơ chân chào và chớp đôi mắt tròn."],
   cutie: ["Lá thư nơ hồng", "Mèo Mơ vẫy đũa phép trái tim bên phong thư thắt nơ hồng."],
-  azure: ["Bưu tá giữa tầng mây", "Cô bạn tóc bạc trong bộ đồng phục thủy thủ đón gió dưới bầu trời xanh."],
-  signal: [
-    "Bắt sóng ngoài quỹ đạo",
-    "Thỏ DJ đeo tai nghe chỉnh nhạc giữa những vòng quỹ đạo và hoa tulip neon.",
-  ],
-  dark: ["Vườn thủy tinh", "Sứa trong veo lướt giữa rạn san hô dưới những vệt nắng xuyên mặt nước."],
-  cosmic: [
-    "Đêm hội bên sông Hoài",
-    "Đèn lồng soi bóng xuống sông, thuyền nhỏ lướt qua những mái nhà phố Hội.",
-  ],
-  koi: ["Qua đèo tuyết", "Đoàn tàu đỏ băng qua cầu cạn giữa những đỉnh núi tuyết của dãy Alps."],
-  lunar: ["Mặt đĩa lúc nửa đêm", "Đĩa than xoay dưới kim đọc bên đồng hồ đo âm lượng trong phòng thu."],
   light: ["Thư bình an", "Bồ câu trắng mang cành ô liu và phong thư trước ô kính hoa hồng."],
   nature: ["Dưới tán sồi", "Mèo đội mũ rơm và thỏ quàng khăn ngắm bướm dưới tán sồi bên bờ suối."],
 };
-const books = [classics, collection, wellbeing].map(Object.keys);
+const books = themeGroups.map(([, group]) => Object.keys(group));
 const number = (n) => String(n).padStart(2, "0");
 
 export default function Postcards({ theme, change, live }) {

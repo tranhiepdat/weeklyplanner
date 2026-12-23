@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 const skins = [
   "trail", "tide", "lime", "haze", "peach", "aura",
   "radish", "apple", "meadow", "ribbon", "radar", "flight",
-  "cozy", "cutie", "dark", "koi", "lunar", "cosmic", "light", "nature", "azure", "signal",
+  "cozy", "cutie", "light", "nature",
 ];
 const actions = [
   "tap",
@@ -161,17 +161,17 @@ test("hover never unlocks audio, stays quiet and throttles separately from press
 
 test("auditioning a theme affects one gesture only and respects current volume and mute", async (t) => {
   const { play, contexts, tune } = await fixture(t);
-  tune("dark", 0.4);
-  const dark = play("done");
-  const preview = play("done", "koi");
-  assert.notEqual(preview[2].buffer, dark[2].buffer);
+  tune("lime", 0.4);
+  const lime = play("done");
+  const preview = play("done", "aura");
+  assert.notEqual(preview[2].buffer, lime[2].buffer);
   assert.equal(contexts[0].gains[0].gain.value, 0.4);
-  assert.equal(play("done")[2].buffer, dark[2].buffer);
-  assert.equal(play("done", "unknown")[2].buffer, dark[2].buffer);
-  assert.notEqual(play("hover", "koi")[0].buffer, play("hover")[0].buffer);
-  tune("koi", 0.4);
+  assert.equal(play("done")[2].buffer, lime[2].buffer);
+  assert.equal(play("done", "unknown")[2].buffer, lime[2].buffer);
+  assert.notEqual(play("hover", "aura")[0].buffer, play("hover")[0].buffer);
+  tune("aura", 0.4);
   assert.equal(play("done")[2].buffer, preview[2].buffer);
-  tune("koi", 0);
+  tune("aura", 0);
   assert.equal(play("done", "light").length, 0);
   assert.equal(play("hover", "light").length, 0);
 });
@@ -362,10 +362,10 @@ test("mute and skin changes cancel active and delayed layers, unmuting never rep
   assert.equal(ctx.sources.length, total);
   sound("select");
   assert.ok(ctx.sources.length > total);
-  tune("dark", 2);
+  tune("lime", 2);
   assert.equal(master.value, 1);
   assert.ok(ctx.sources.every((v) => v.stopped && v.disconnected));
-  tune("dark", NaN);
+  tune("lime", NaN);
   assert.equal(master.value, 0);
 });
 

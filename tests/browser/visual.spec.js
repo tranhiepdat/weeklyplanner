@@ -66,24 +66,13 @@ async function setup(page, tasks = initial(), moods = {}) {
   return { writes, updates, errors };
 }
 
-test("ten original themes load on a narrow phone and keep the list in the first viewport", async ({
+test("four classic themes load on a narrow phone and keep the list in the first viewport", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.setViewportSize({ width: 360, height: 740 });
   const { errors } = await setup(page);
-  for (const label of [
-    "Cutie",
-    "Azure",
-    "Signal",
-    "Ocean Glass",
-    "Vinyl Club",
-    "Hội An",
-    "Alpine Express",
-    "Nature",
-    "Sacred",
-    "Cozy",
-  ]) {
+  for (const label of ["Cutie", "Nature", "Sacred", "Cozy"]) {
     await name(page, "Đổi giao diện").click();
     await name(page, label).click();
     await expect(page.getByRole("dialog")).toHaveCount(0);
@@ -101,25 +90,13 @@ test("ten original themes load on a narrow phone and keep the list in the first 
     await expect(row(page, "2").locator(".task-orbit")).toHaveCount(1);
     await expect(page.locator(".completed .task-orbit")).toHaveCount(0);
     await expect(row(page, "2").locator(".thread .stroke")).toHaveCSS("animation-name", "paint-stroke");
-    if (skin === "cosmic") {
-      const courier = (id) =>
-        row(page, id)
+    await expect
+      .poll(() =>
+        row(page, "2")
           .locator(".task-orbit")
-          .evaluate((edge) => getComputedStyle(edge, "::after").backgroundImage);
-      await expect.poll(() => courier("1")).toContain("/orbits/star.svg");
-      await expect.poll(() => courier("2")).toContain("/orbits/cosmic.svg");
-    }
-    if (["Ocean Glass", "Vinyl Club", "Hội An"].includes(label)) {
-      const frame = await page
-        .locator(".banner")
-        .evaluate((el) => [
-          getComputedStyle(el).backgroundColor,
-          getComputedStyle(el.querySelector(".quote")).color,
-        ]);
-      // Text stays on a solid color, separate from the vector illustration.
-      expect(frame[0]).toMatch(/rgb\((6, 53, 84|51, 28, 51|19, 36, 62)\)/);
-      expect(frame[1]).toBe("rgb(255, 255, 255)");
-    }
+          .evaluate((edge) => getComputedStyle(edge, "::after").backgroundImage),
+      )
+      .toContain(`/orbits/${skin}.svg`);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
     await expect(active(page).first()).toBeInViewport();
     expect(
@@ -133,7 +110,7 @@ test("ten original themes load on a narrow phone and keep the list in the first 
   expect(errors).toEqual([]);
 });
 
-test("six new themes keep flat tasks and moving priority icons on phones and desktop", async ({ page }) => {
+test("six illustrated themes keep flat tasks and moving priority icons on phones and desktop", async ({ page }) => {
   test.setTimeout(120000);
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.setViewportSize({ width: 360, height: 780 });
@@ -157,6 +134,11 @@ test("six new themes keep flat tasks and moving priority icons on phones and des
     await expect(page.locator("html[data-collection]")).toHaveAttribute("data-skin", skin);
     await expect(page.locator(".scenery img")).toHaveAttribute("src", `/scenes/${skin}.svg?motion=1#live`);
     await page.locator(".scenery img").evaluate((img) => img.decode());
+    if (skin === "radar") {
+      // Orbit FM is the illustrated set's dark theme. Keep light copy over dark ink.
+      await expect(page.locator(".banner .quote")).toHaveCSS("color", "rgb(249, 246, 255)");
+      await expect(page.locator(".banner")).toHaveCSS("background-image", /rgb\(23, 25, 52\)/);
+    }
     for (const width of [360, 1230]) {
       await test.step(`${label} at ${width}px`, async () => {
         await page.setViewportSize({ width, height: 780 });

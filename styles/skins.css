@@ -62,90 +62,6 @@
   --lane-head: 20px 20px 0 0;
   --display: var(--body);
 }
-[data-skin="dark"] {
-  --bg: #f2f6fe;
-  --paper: #fff;
-  --ink: #102853;
-  --muted: #526587;
-  --accent: #144ed7;
-  --leaf: #164bb5;
-  --line: #d7e1f4;
-  --soft: #eaf1ff;
-  --banner: #063554;
-  --green: #78eaff;
-  --second: #ffd387;
-  --display: var(--body);
-  --tile: 7px;
-  --control: 8px;
-  --radius: 12px;
-  --lane-head: 10px 10px 0 0;
-  --check-shape: 4px;
-}
-[data-skin="cosmic"] {
-  color-scheme: dark;
-  --bg: #121124;
-  --paper: #211f37;
-  --ink: #faf5ff;
-  --muted: #c3bcd8;
-  --accent: #ffda98;
-  --on-accent: #261f37;
-  --leaf: #ecd4a7;
-  --line: #403b59;
-  --soft: #332e4d;
-  --banner: #13243e;
-  --green: #ffda98;
-  --second: #b89aed;
-  --am: #ffd083;
-  --pm: #8edbff;
-  --eve: #cba1ff;
-  --finish: #8de3c4;
-  --shadow: none;
-  --check-shape: 50%;
-}
-[data-skin="lunar"] {
-  color-scheme: dark;
-  --bg: #0f1020;
-  --paper: #1b1c32;
-  --ink: #f7f3ff;
-  --muted: #b8bbd5;
-  --accent: #91eee9;
-  --on-accent: #15203a;
-  --leaf: #a3efee;
-  --line: #353956;
-  --soft: #2a2c48;
-  --banner: #331c33;
-  --green: #89edf2;
-  --second: #ba9cff;
-  --am: #ffbd54;
-  --pm: #60edf4;
-  --eve: #be8aff;
-  --finish: #b8dd99;
-  --shadow: none;
-  --display: var(--body);
-  --tile: 7px;
-  --control: 7px;
-  --radius: 10px;
-  --lane-head: 8px 8px 0 0;
-  --check-shape: 4px;
-}
-[data-skin="koi"] {
-  --bg: #f7f5ec;
-  --paper: #fffef9;
-  --ink: #1b3836;
-  --muted: #536961;
-  --accent: #ab3b29;
-  --leaf: #32685d;
-  --line: #e0ded0;
-  --soft: #efecde;
-  --banner: #f9f3e6;
-  --green: #337268;
-  --second: #d96240;
-  --control: 12px;
-  --check-shape: 50%;
-  --tile: 12px 5px;
-  --radius: 20px 8px;
-  --lane-head: 19px 7px 0 0;
-}
 [data-skin="light"] {
   --bg: #faf8f3;
   --paper: #fffefa;
@@ -202,13 +118,6 @@ html[data-skin]
   ) {
   border-radius: var(--control);
 }
-html:is([data-skin="lunar"], [data-skin="cosmic"]) .type-tag {
-  color: #f4edff;
-}
-html:is([data-skin="koi"], [data-skin="lunar"]) .days b {
-  font-family: "Oxanium Variable", var(--body);
-  font-weight: 750;
-}
 [data-skin="cutie"] .task {
   border-color: color-mix(in srgb, var(--type) 35%, var(--line));
   border-width: 1.5px;
@@ -219,21 +128,10 @@ html:is([data-skin="koi"], [data-skin="lunar"]) .days b {
 [data-skin="cutie"] .board-column > .session-title {
   background-color: color-mix(in srgb, var(--tone) 14%, var(--paper));
 }
-[data-skin="dark"] .brand {
-  color: var(--accent);
-}
-[data-skin="light"] .brand,
-[data-skin="cosmic"] .brand {
+[data-skin="light"] .brand {
   color: var(--accent);
 }
 [data-skin="light"] .banner {
   outline: 1px solid #cfb17888;
   outline-offset: -5px;
-}
-[data-skin="lunar"] .track,
-[data-skin="lunar"] .track i {
-  border-radius: 2px;
-}
-[data-skin="koi"] .brand {
-  color: var(--leaf);
 }

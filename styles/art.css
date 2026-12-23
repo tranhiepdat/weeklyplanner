@@ -59,30 +59,8 @@
   box-shadow: none;
   background: color-mix(in srgb, var(--ink) 9%, transparent);
 }
-:is([data-skin="cosmic"], [data-skin="lunar"], [data-skin="dark"]) .banner {
-  color: #fff;
-}
-:is([data-skin="cosmic"], [data-skin="lunar"], [data-skin="dark"]) .banner :is(h1, .verse-line) {
-  color: inherit;
-}
-:is([data-skin="cosmic"], [data-skin="lunar"], [data-skin="dark"]) .banner h1 {
-  opacity: 0.81;
-}
-:is([data-skin="cosmic"], [data-skin="lunar"], [data-skin="dark"]) .banner .track {
-  background: #fff3;
-}
-[data-skin="dark"] .banner .verse-line cite {
-  color: #a8efff;
-}
-[data-skin="dark"] .banner .quote,
-[data-skin="lunar"] .banner .quote {
-  font-weight: 690;
-}
 [data-skin="nature"] .banner .quote {
   color: #264d37;
-}
-[data-skin="koi"] .banner .verse-line cite {
-  color: var(--accent);
 }
 .theme-list .theme-sample > img {
   background: var(--banner);

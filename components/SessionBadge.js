@@ -4,12 +4,8 @@ import {
   MoonStar,
   Award,
   Trophy,
-  Sunset,
   Coffee,
-  Waves,
   Disc3,
-  Medal,
-  Mountain,
   PlaneTakeoff,
   AudioLines,
   FolderOpen,
@@ -123,19 +119,11 @@ const stationery = [
   </g>,
 ];
 const lineArt = [Sunrise, Sun, MoonStar, Award];
-const studio = [Sunrise, Disc3, MoonStar, Trophy];
-const reef = [Sunrise, Waves, MoonStar, Medal];
-const rail = [Sunrise, Mountain, Sunset, Medal];
-const river = [Sun, Coffee, MoonStar, Medal];
 const garden = [Sunrise, Coffee, MoonStar, Award];
 const flight = [Sunrise, PlaneTakeoff, MoonStar, Trophy];
 const broadcast = [Sunrise, AudioLines, MoonStar, Disc3];
 const icons = {
-  dark: reef,
-  lunar: studio,
-  cosmic: river,
   nature: garden,
-  koi: rail,
   apple: [Sunrise, FolderOpen, MoonStar, Award],
   flight,
   radar: broadcast,
@@ -151,7 +139,7 @@ export function SessionBadge({ slot }) {
         aria-hidden="true"
         data-slot={slot}
         size={36}
-        strokeWidth={theme === "koi" ? 2.2 : 1.7}
+        strokeWidth={1.7}
       />
     );
   }
