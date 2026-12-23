@@ -493,8 +493,8 @@ test("a button fills from contact without moving the hit area, then clears its f
   ])
     await expect(page.locator(frame)).toHaveCSS("border-radius", "0px");
   const button = page.locator(".agenda .add");
-  const sampleFill = () =>
-    button.evaluate((el) => {
+  const sampleFill = (target = button) =>
+    target.evaluate((el) => {
       const rect = el.getBoundingClientRect();
       el.dispatchEvent(
         new PointerEvent("pointerdown", {
@@ -509,7 +509,8 @@ test("a button fills from contact without moving the hit area, then clears its f
       wave.pause();
       const at = (time) => {
         wave.currentTime = time;
-        return getComputedStyle(el, "::before").clipPath;
+        const { clipPath, backgroundImage, backgroundColor, opacity } = getComputedStyle(el, "::before");
+        return { clipPath, backgroundImage, backgroundColor, opacity };
       };
       const early = at(30);
       const full = at(285);
@@ -518,17 +519,48 @@ test("a button fills from contact without moving the hit area, then clears its f
       return {
         early,
         full,
+        reach: Math.hypot(Math.max(10, rect.width - 10), Math.max(11, rect.height - 11)),
         hit: getComputedStyle(el, "::before").pointerEvents,
+        target: el.contains(document.elementFromPoint(rect.x + 10, rect.y + 11)),
         stable:
           rect.width === box.width && rect.height === box.height && rect.x === box.x && rect.y === box.y,
       };
     });
-  const fill = await sampleFill();
-  expect(fill.early).toMatch(/^circle\(.+ at 10px 11px\)$/);
-  expect(fill.early).not.toEqual(fill.full);
-  expect(fill.hit).toBe("none");
-  expect(fill.stable).toBe(true);
-  await expect(button).not.toHaveAttribute("data-filling", "");
+  const solid = (paint) => {
+    expect(paint.backgroundImage).toBe("none");
+    expect(paint.backgroundColor).toMatch(/^rgb\(\d+, \d+, \d+\)$/);
+    expect(paint.opacity).toBe("1");
+  };
+  const colors = [];
+  for (const target of [button, page.locator(".cal-top .soft-btn")]) {
+    await target.scrollIntoViewIfNeeded();
+    const fill = await sampleFill(target);
+    solid(fill.early);
+    solid(fill.full);
+    expect(fill.early.backgroundColor).toEqual(fill.full.backgroundColor);
+    colors.push(fill.full.backgroundColor);
+    expect(fill.early.clipPath).toMatch(/^circle\(.+ at 10px 11px\)$/);
+    expect(fill.early.clipPath).not.toEqual(fill.full.clipPath);
+    expect(parseFloat(fill.full.clipPath.slice(7))).toBeGreaterThanOrEqual(fill.reach);
+    expect(fill.hit).toBe("none");
+    expect(fill.target).toBe(true);
+    expect(fill.stable).toBe(true);
+    await expect(target).not.toHaveAttribute("data-filling", "");
+    expect(await target.evaluate((el) => el.style.cssText)).not.toContain("--press-");
+  }
+  // The toolbar and primary use opposite foreground colors in Cosmic.
+  expect(colors[0]).not.toBe(colors[1]);
+  const day = await page.locator('.days button[aria-pressed="true"]').evaluate((el) => {
+    el.click();
+    const light = el.querySelector(".day-light i");
+    const sweep = light.getAnimations().find((animation) => animation.id === "day-sweep");
+    sweep.pause();
+    sweep.currentTime = 280;
+    const { backgroundImage, backgroundColor, opacity } = getComputedStyle(light);
+    sweep.finish();
+    return { backgroundImage, backgroundColor, opacity };
+  });
+  solid(day);
   await page.emulateMedia({ reducedMotion: "reduce" });
   expect(await sampleFill()).toBeNull();
   expect(errors).toEqual([]);

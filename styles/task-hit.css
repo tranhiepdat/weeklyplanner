@@ -74,6 +74,9 @@
   background: var(--accent);
   color: var(--on-accent, white);
 }
+.task:has(.day-preview) > :is(.task-content, .checkbox) {
+  cursor: grabbing;
+}
 @media (prefers-reduced-motion: no-preference) {
   .day-preview {
     transition:

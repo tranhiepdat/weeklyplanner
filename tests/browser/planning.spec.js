@@ -375,6 +375,90 @@ test("delete and undo before the server replies operate on the original task", a
   healthy(server);
 });
 
+test.describe("desktop day drag", () => {
+  test.use({ viewport: { width: 1366, height: 960 } });
+
+  async function startDrag(page, target, topPadding = false) {
+    await page.evaluate(() => document.fonts.ready);
+    await target.scrollIntoViewIfNeeded();
+    const box = await target.boundingBox();
+    const x = Math.round(box.x + box.width / 2);
+    const y = Math.round(box.y + (topPadding ? 2 : box.height / 2));
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    return (dx, dy = 0) => page.mouse.move(x + dx, y + dy, { steps: 4 });
+  }
+
+  test("title and checkbox preview both directions and commit only one date change on release", async ({ page }) => {
+    const server = fixture();
+    await open(page, server);
+    const card = row(page, "a");
+    const preview = card.locator(".day-preview");
+    const check = card.getByRole("checkbox");
+    const writes = () => server.calls("/api/update").map(r => r.body);
+    for (const [target, direction, date, label] of [
+      [card.locator(".task-title"), 1, "2026-09-08", "Hôm sau · 08/09"],
+      [check, -1, "2026-09-06", "Hôm trước · 06/09"],
+    ]) {
+      const before = writes().length;
+      const move = await startDrag(page, target);
+      await move(35 * direction);
+      await expect(preview).toHaveAttribute("data-ready", "false");
+      await move(70 * direction);
+      await expect(preview).toHaveAttribute("data-ready", "true");
+      await expect(preview).toHaveText(label);
+      // Release beyond the column edge to verify capture on the original card.
+      if (direction > 0) await move(Math.ceil((await card.boundingBox()).width));
+      expect(writes()).toHaveLength(before);
+      await page.mouse.up();
+      await expect(card).toHaveCount(0);
+      await expect.poll(() => server.byId("a").date).toBe(date);
+      await button(page.locator(".toast"), "Hoàn tác").click();
+      await expect.poll(() => server.byId("a").date).toBe(today);
+      await expect(check).not.toBeChecked();
+      expect(writes().slice(before)).toEqual([{ id: "a", date }, { id: "a", date: today }]);
+    }
+    expect(server.calls("/api/plan")).toHaveLength(0);
+    expect(server.calls("/api/delete")).toHaveLength(0);
+    healthy(server);
+  });
+
+  test("short, vertical and Escape-cancelled drags leave the next click intact", async ({ page }) => {
+    const server = fixture();
+    await open(page, server);
+    const card = row(page, "a");
+    const preview = card.locator(".day-preview");
+    const check = card.getByRole("checkbox");
+    const title = card.locator(".task-title");
+    const short = await startDrag(page, card.locator(".project-tag"));
+    await short(30);
+    await expect(preview).toHaveAttribute("data-ready", "false");
+    await page.mouse.up();
+    await expect(preview).toHaveCount(0);
+    await expect(check).not.toBeChecked();
+    const vertical = await startDrag(page, title);
+    await vertical(2, 25);
+    await page.mouse.up();
+    await expect(check).not.toBeChecked();
+    const cancel = await startDrag(page, card, true);
+    await cancel(-90);
+    await expect(preview).toHaveAttribute("data-ready", "true");
+    await page.keyboard.press("Escape");
+    await expect(preview).toHaveCount(0);
+    await page.mouse.up();
+    await expect(check).not.toBeChecked();
+    expect(server.calls("/api/update")).toHaveLength(0);
+    await title.click();
+    await expect(check).toBeChecked();
+    await check.click();
+    await expect.poll(() => server.calls("/api/update").map(r => r.body)).toEqual([
+      { id: "a", done: true }, { id: "a", done: false },
+    ]);
+    await expect(check).not.toBeChecked();
+    healthy(server);
+  });
+});
+
 test.describe("phone", () => {
   test.use(phone);
 
