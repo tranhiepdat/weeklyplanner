@@ -99,25 +99,11 @@ export function useAmbience() {
 }
 
 export function ThemePicker({ theme, change, ambience }) {
-  const [hover, setHover] = useState(() => stored("hover", "on") !== "off");
   const [cue, setCue] = useState("done");
   const muted = Number(stored("volume", 0.55)) === 0;
   return (
     <div className="modal-body theme-studio">
       <div className="sound-tools">
-        <label>
-          <input
-            type="checkbox"
-            checked={hover}
-            onChange={(e) => {
-              const enabled = e.target.checked;
-              setHover(enabled);
-              store("hover", enabled ? "on" : "off");
-              document.documentElement.dataset.hoverSound = enabled ? "on" : "off";
-            }}
-          />
-          Âm khi rê chuột
-        </label>
         <label>
           <input
             type="checkbox"
@@ -136,6 +122,7 @@ export function ThemePicker({ theme, change, ambience }) {
             Nghe thử
             <select aria-label="Âm nghe thử" value={cue} onChange={(e) => setCue(e.target.value)}>
               <option value="done">Hoàn thành việc</option>
+              <option value="tap">Nhấn nút</option>
               <option value="select">Chọn ngày</option>
               <option value="save">Lưu thay đổi</option>
             </select>
@@ -201,7 +188,6 @@ export function Header({ wide, tab, selectTab, theme, onTheme, chat, demo }) {
   const [volume, setVolume] = useState(() => Number(stored("volume", 0.55)));
   const Speaker = volume === 0 ? VolumeX : volume <= 0.55 ? Volume1 : Volume2;
   useEffect(() => {
-    document.documentElement.dataset.hoverSound = stored("hover", "on");
     tune(theme, volume);
   }, [theme, volume]);
   function cycle() {

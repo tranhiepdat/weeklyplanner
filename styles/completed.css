@@ -59,3 +59,69 @@
     transition: transform 0.3s ease-out;
   }
 }
+
+/* Past days: small add/drop targets keep every session available without
+   reserving a full-height column for an empty list. */
+.recap-adds {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  margin-top: 10px;
+}
+.recap-adds button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 40px;
+  flex: 1;
+  padding: 4px 10px;
+  border-radius: var(--control);
+  font-size: 0.84rem;
+  font-weight: 720;
+  color: var(--ink);
+  background: color-mix(in srgb, var(--accent) 8%, var(--paper));
+}
+.recap-adds button:is(:hover, :focus-visible, .drop-target) {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.board-wide .recap-adds {
+  justify-content: flex-end;
+  margin: 0 0 8px;
+}
+.board-wide .recap-adds button {
+  flex: none;
+  min-height: 34px;
+  padding-inline: 14px;
+}
+.board-wide[data-recap] .board-column {
+  min-height: auto;
+  align-self: start;
+}
+.board-wide[data-recap].dragging .completed-group {
+  min-height: 155px;
+}
+.completed-group .done-columns {
+  display: grid;
+  gap: 0 var(--gutter);
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+}
+.done-columns .done-summary {
+  min-height: 28px;
+  grid-column: 1 / -1;
+}
+.done-columns .done-session:not(:has(.task)) {
+  grid-column: 1 / -1;
+  order: 1;
+}
+/* A single session can share the space across its own tasks. An extra
+   unassigned group also gets a separate row below the three named sessions. */
+.done-columns .done-session:only-child,
+.done-columns .done-session:nth-child(4) {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: start;
+}

@@ -35,21 +35,20 @@ const charms = {
   ],
   peach: [simpleAlert, starBadge],
   cosmic: [
-    <g key="meteor" stroke="none">
-      <circle cx="16" cy="16" r="14" fill="#0a0c22" stroke="#ff98ae" />
-      <path d="M5 16A11 11 0 0 1 16 5" stroke="#ff98ae" fill="none" strokeWidth="1.2" />
-      <g className="charm-detail" fill="#ff98ae">
+    <g key="meteor" stroke="none" strokeWidth="1.3">
+      <circle cx="16" cy="16" r="14" fill="#0a0c22" stroke="#ed9eac" />
+      <g className="charm-detail" fill="#ed9eac">
         <path d="M10 19 21 6Q24 3 26 7L14 22Z" />
         <circle cx="9.5" cy="23" r="3.2" fill="#fff9ed" />
       </g>
     </g>,
-    <g key="polaris" stroke="none">
-      <circle cx="16" cy="16" r="13.5" fill="#0a0c22" stroke="#efd7a3" />
+    <g key="polaris" stroke="none" strokeWidth="1.3">
+      <circle cx="16" cy="16" r="13.5" fill="#0a0c22" stroke="#e3cda4" />
       <g fill="#fff9ed" transform="rotate(12 16 16)">
         <g className="charm-detail">{sparkle}</g>
         <path d="m16 12 3 4-3 4-3-4Z" fill="#0a0c22" />
       </g>
-      <circle cx="26" cy="7" r="2.6" fill="#efd7a3" />
+      <circle cx="26" cy="7" r="2" fill="#e3cda4" />
     </g>,
   ],
   radish: [

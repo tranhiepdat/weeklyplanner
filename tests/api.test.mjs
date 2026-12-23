@@ -177,3 +177,25 @@ test("edit, archive and plan reject trashed and unrelated pages, but still save 
   assert.equal((await call(deleteHandler, { id: valid.id })).status, 200);
   assert.equal(valid.archived, true);
 });
+
+test("undo archive restores the same page and verifies database membership", async () => {
+  const n = memoryNotion();
+  global.fetch = n.fetcher;
+  const original = n.task(), foreign = n.add("another-database", {});
+  original.properties.Done.checkbox = true;
+  original.properties.Project = { multi_select: [{ name: "KUN" }] };
+  foreign.archived = true;
+  assert.equal((await call(deleteHandler, { id: original.id })).status, 200);
+  const restore = id => call(deleteHandler, { id }, "PATCH");
+  assert.equal((await restore(foreign.id)).status, 404);
+  assert.equal(foreign.archived, true);
+  const { status, data } = await restore(original.id);
+  assert.equal(status, 200);
+  assert.equal(original.archived, false);
+  assert.equal(data.task.id, original.id);
+  assert.equal(data.task.done, true);
+  assert.deepEqual(data.task.project, ["KUN"]);
+  assert.equal((await restore(original.id)).status, 200);
+  assert.deepEqual(n.requests.filter(r => r.method === "PATCH").map(r => r.body),
+    [{ archived: true }, { archived: false }]);
+});

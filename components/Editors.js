@@ -26,7 +26,7 @@ const icons = [
   "🏸",
   "💰",
 ];
-export function Editor({ task, date, session, close, projects, refreshProjects, quick }) {
+export function Editor({ task, date, session, close, projects, refreshProjects, quick, onDelete }) {
   const p = usePlanner();
   const [initial] = useState(
     () =>
@@ -274,14 +274,10 @@ export function Editor({ task, date, session, close, projects, refreshProjects, 
             className="plain danger"
             disabled={busy || missing}
             aria-label="Xóa công việc"
-            onClick={async () => {
+            onClick={() => {
               if (!remove) return confirm(true);
-              wait(true);
-              if (await p.deleteTask(task.id)) close();
-              else {
-                wait(false);
-                fail("Chưa thể xóa công việc.");
-              }
+              if (onDelete(task)) close();
+              else fail("Chưa thể xóa công việc.");
             }}
           >
             <Trash2 size={17} />

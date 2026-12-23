@@ -231,7 +231,7 @@ test("mouse and keyboard feedback stays local and idle motion is limited to scen
         a.animationName,
         Boolean(
           a.effect.target.closest(
-            ".atmosphere, .daylight, .task-orbit, .task.pinned :is(.pin-sticker, .pin-gradient), .task[data-important] .important .charm",
+            ".atmosphere, .daylight, .task-orbit, .task.pinned :is(.pin-sticker, .pin-gradient, .pin-star), .task[data-important] .important .charm",
           ),
         ),
       ]),
@@ -335,9 +335,7 @@ test("priority charms and completion seals follow the theme, then leave no effec
   expect(errors).toEqual([]);
 });
 
-test("theme sound previews keep the current skin and the hover switch works independently", async ({
-  page,
-}) => {
+test("theme previews preserve the chosen skin and hovering stays silent", async ({ page }) => {
   const errors = await openPlanner(page);
   await page.evaluate(() => {
     window.attacks = [];
@@ -362,18 +360,16 @@ test("theme sound previews keep the current skin and the hover switch works inde
     await expect(page.locator("html")).toHaveAttribute("data-skin", "cutie");
     await expect(page.getByRole("dialog")).toBeVisible();
   }
-  const option = page.getByRole("checkbox", { name: "Âm khi rê chuột" });
-  await option.uncheck();
+  await expect(page.getByRole("checkbox", { name: "Âm khi rê chuột" })).toHaveCount(0);
+  await page.getByLabel("Âm nghe thử").selectOption("tap");
+  // Wait past the previous hover cooldown so it cannot mask a stray sound.
+  await page.waitForTimeout(650);
   const quiet = await count();
   await sample(page, "cutie").hover();
-  expect(await count()).toBe(quiet);
-  await option.check();
-  await expect(page.locator("html")).toHaveAttribute("data-hover-sound", "on");
-  // Allow the preview chord to decay before an intentional pointer entry.
-  await page.waitForTimeout(650);
-  const taps = await count();
   await sample(page, "nature").hover();
-  await expect.poll(count).toBeGreaterThan(taps);
+  expect(await count()).toBe(quiet);
+  await page.getByRole("button", { name: "Nghe thử Cosmic" }).click();
+  await expect.poll(count).toBeGreaterThan(quiet);
   expect(errors).toEqual([]);
 });
 
@@ -477,4 +473,63 @@ test("Cosmic dials counter-rotate only in the live artwork and respect reduced m
   await expect.poll(rotations).toEqual(expect.arrayContaining(["normal", "reverse"]));
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect.poll(() => page.evaluate(() => document.getAnimations().length)).toBe(0);
+});
+
+test("a button fills from contact without moving the hit area, then clears its fill", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const errors = await openPlanner(page, sampleTasks().slice(0, 2), "cosmic");
+  const pinned = page.locator(".agenda .task.pinned");
+  await expect(pinned).toHaveCSS("border-top-color", "rgb(255, 255, 255)");
+  await expect(pinned).toHaveCSS("background-image", /linear-gradient.*rgb\(0, 0, 0\)/);
+  await expect(page.locator(".agenda .task:not(.pinned)")).not.toHaveCSS(
+    "border-top-color",
+    "rgb(255, 255, 255)",
+  );
+  for (const frame of [
+    ".banner",
+    ".agenda .calendar",
+    ".days button[aria-pressed=true]",
+    ".agenda .task.pinned",
+  ])
+    await expect(page.locator(frame)).toHaveCSS("border-radius", "0px");
+  const button = page.locator(".agenda .add");
+  const sampleFill = () =>
+    button.evaluate((el) => {
+      const rect = el.getBoundingClientRect();
+      el.dispatchEvent(
+        new PointerEvent("pointerdown", {
+          bubbles: true,
+          clientX: rect.x + 10,
+          clientY: rect.y + 11,
+          button: 0,
+        }),
+      );
+      const wave = el.getAnimations({ subtree: true }).find((a) => a.animationName === "press-fill");
+      if (!wave) return null;
+      wave.pause();
+      const at = (time) => {
+        wave.currentTime = time;
+        return getComputedStyle(el, "::before").clipPath;
+      };
+      const early = at(30);
+      const full = at(285);
+      const box = el.getBoundingClientRect();
+      wave.finish();
+      return {
+        early,
+        full,
+        hit: getComputedStyle(el, "::before").pointerEvents,
+        stable:
+          rect.width === box.width && rect.height === box.height && rect.x === box.x && rect.y === box.y,
+      };
+    });
+  const fill = await sampleFill();
+  expect(fill.early).toMatch(/^circle\(.+ at 10px 11px\)$/);
+  expect(fill.early).not.toEqual(fill.full);
+  expect(fill.hit).toBe("none");
+  expect(fill.stable).toBe(true);
+  await expect(button).not.toHaveAttribute("data-filling", "");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  expect(await sampleFill()).toBeNull();
+  expect(errors).toEqual([]);
 });

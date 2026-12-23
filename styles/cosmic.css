@@ -9,82 +9,85 @@
   --banner: #0e1230;
   --ink: #faf8ff;
   --muted: #b9c2dd;
-  --line: #383f62;
-  --soft: #22294a;
-  --accent: #f1d8a4;
+  --line: #303754;
+  --soft: #202642;
+  --accent: #e5d4b6;
   --on-accent: #15152a;
-  --leaf: #acccff;
-  --green: #9fbefc;
-  --second: #edbd92;
+  --leaf: #b0c7eb;
+  --green: #a6bee2;
+  --second: #d6bda3;
   --shadow: 0 6px 18px #03051c33;
-  --radius: 12px;
-  --lane-head: 11px 11px 0 0;
-  --tile: 10px;
-  --control: 9px;
+  --radius: 0px;
+  --lane-head: 0px;
+  --tile: 0px;
+  --control: 0px;
   --check-shape: 50%;
-  --tag: 5px;
-  --tint: 13%;
-  --work: #67a7ff;
-  --parttime: #b597ff;
-  --health: #ff83a9;
-  --chore: #efbd5b;
-  --family: #ff9e68;
-  --entertainment: #53d3da;
-  --vacation: #afe481;
-  --care: #7eddaf;
+  --tag: 0px;
+  --tint: 11%;
+  --work: #80aceb;
+  --parttime: #b4a2ec;
+  --health: #ec98b4;
+  --chore: #dfc07c;
+  --family: #e7a883;
+  --entertainment: #78c8d1;
+  --vacation: #b0d497;
+  --care: #96d2b8;
   --neutral: #abb9d6;
-  --urgent-color: #ff8096;
-  --important-color: #f9d282;
-  --joint-color: #fc996e;
-  --am: #f2cd8c;
-  --pm: #9ac8ff;
-  --eve: #c3afff;
-  --finish: #8cddc9;
+  --urgent-color: #ee92a2;
+  --important-color: #e8c78f;
+  --joint-color: #e59d7f;
+  --am: #dcc49e;
+  --pm: #a3c2e8;
+  --eve: #b9afe8;
+  --finish: #9bcfc3;
   --sky: url(/skies/cosmic.svg);
   --landscape: url(/ribbons/cosmic.svg);
   --courier: url(/orbits/cosmic.svg);
   --spark: var(--courier);
-  --trail: #eee3bb;
-  --shine: #fff1bf;
+  --trail: #e3d9c9;
+  --shine: #f7ebd8;
   --cross-sky: precession;
   --period-sky: 32s;
   --gesture: orbit;
   --stamp: seal-orbit;
-  --press-radius: 17px 6px;
+  --press-radius: 0px;
+}
+:is(.postcard, .theme-sample)[data-skin="cosmic"] {
+  border-radius: 0;
 }
 .postcard[data-skin="cosmic"] figcaption {
   background: linear-gradient(105deg, #131831, #1f2850);
-  border-top: 1px solid #b6a17d;
+  border-top: 1px solid #827765;
 }
 .postcard[data-skin="cosmic"] h3 {
   font: 650 1.52rem var(--display);
 }
 html[data-skin="cosmic"] {
   color-scheme: dark;
-  --surface: radial-gradient(ellipse at 62% 0%, #1c2449, #0b0d22 55%, #08091b);
+  --surface: radial-gradient(ellipse at 62% 0%, #181f3e, #0b0d22 55%, #08091b);
   & .horizon {
     inset: -6%;
     height: auto;
     background-size: cover;
-    opacity: 0.53;
+    opacity: 0.4;
   }
   & .sky-detail {
     inset: 0;
     height: auto;
-    opacity: 0.42;
+    opacity: 0.32;
     background:
       radial-gradient(ellipse at 29% 48%, #515ab274, transparent 58%),
       radial-gradient(ellipse at 82% 80%, #86538452, transparent 42%);
   }
   & .passing {
-    width: 28px;
-    height: 28px;
+    width: 21px;
+    height: 21px;
     top: 35%;
     left: 21%;
   }
   & .top {
     background: #0d1026;
-    border-color: #c3ab794d;
+    border-color: #c3b19138;
   }
   & .brand {
     font-size: clamp(1.42rem, 2vw, 1.86rem);
@@ -93,18 +96,18 @@ html[data-skin="cosmic"] {
   }
   & .top nav [aria-current] {
     background: linear-gradient(0deg, #838cd933, #3c4e9509);
-    box-shadow: inset 0 -1px 0 #ecd39d;
-    border-radius: 7px;
+    box-shadow: inset 0 -1px 0 #ddc9a3b3;
   }
   & .top nav button {
     font-weight: 640;
   }
   & .primary {
-    background: linear-gradient(114deg, #fce7bc, #e8c387);
+    background: linear-gradient(114deg, #ecdfc9, #dac39e);
     border-radius: var(--control);
     font-weight: 790;
   }
-  & :is(.soft-btn, .sort, .plan-day) {
+  & :is(button, input, select, textarea, .sort, .hint, .toast, .loading, .modal, .track, .track i,
+      .done-track, .scenery span, .opening .card i, .tags > span, .mood-share > div) {
     border-radius: var(--control);
   }
   & :is(.banner, .calendar, .board-column, .board-strip, .card:not(.task), .modal) {
@@ -115,11 +118,11 @@ html[data-skin="cosmic"] {
   & .banner,
   & .agenda .calendar {
     border-radius: var(--radius);
-    border: 1px solid #63627c;
+    border: 1px solid #444963;
   }
   & .banner {
     background:
-      radial-gradient(ellipse at 40% 130%, #28376788, transparent 70%),
+      radial-gradient(ellipse at 40% 130%, #28376755, transparent 70%),
       linear-gradient(107deg, #101533, #0c0f27 60%, #121633);
   }
   & .banner::before {
@@ -128,7 +131,7 @@ html[data-skin="cosmic"] {
     inset: 0;
     z-index: -1;
     background: var(--sky) 10% 34% / 135% auto;
-    opacity: 0.17;
+    opacity: 0.14;
   }
   & .banner::after,
   & .calendar::before {
@@ -171,7 +174,7 @@ html[data-skin="cosmic"] {
   }
   & .track {
     height: 3px;
-    background: #48507b;
+    background: #37405e;
   }
   & .scenery {
     width: 44%;
@@ -189,17 +192,17 @@ html[data-skin="cosmic"] {
   & .scenery span {
     background: #121832e8;
     color: var(--accent);
-    box-shadow: inset 0 0 0 1px #efd7a35c;
+    box-shadow: inset 0 0 0 1px #efd7a33d;
     margin: 14px;
   }
   & .scenery:is(:hover, :focus-visible) span {
     background: var(--soft);
     box-shadow:
       inset 0 0 0 1px var(--accent),
-      0 0 12px #fcc98d44;
+      0 0 12px #fcc98d22;
   }
   & .agenda .calendar {
-    background: linear-gradient(126deg, #171f46, #0e1028);
+    background: linear-gradient(126deg, #141a38, #0e1028);
     padding: 19px clamp(16px, 1.75vw, 32px) 40px;
   }
   & .calendar::after {
@@ -208,13 +211,13 @@ html[data-skin="cosmic"] {
     width: min(74%, 330px);
   }
   & .daylight::before {
-    opacity: 0.48;
+    opacity: 0.32;
   }
   & .daylight i {
     bottom: 12px;
     left: 7%;
-    width: 18px;
-    height: 18px;
+    width: 14px;
+    height: 14px;
   }
   & .daylight i + i {
     left: auto;
@@ -232,34 +235,34 @@ html[data-skin="cosmic"] {
     font-size: 1.94rem;
   }
   & .days button {
-    border-radius: 50% 50% 9px 9px / 32px 32px 9px 9px;
+    border-radius: 0;
     padding-block: 12px 6px;
   }
   & .days button[aria-pressed="true"] {
-    background: radial-gradient(ellipse at 50% 15%, #fff6dd, #edc98b);
-    --key-shadow: inset 0 0 0 3px #1e2036, 0 0 0 1px #edce95, 0 0 12px #f7cb8424;
+    background: radial-gradient(ellipse at 50% 15%, #f3e9d8, #d8c39f);
+    --key-shadow: inset 0 0 0 2px #1e2036, 0 0 0 1px #e7d2ac99, 0 0 10px #f7cb841a;
   }
   & .days button[aria-pressed="true"]::after {
     content: "";
     position: absolute;
     background: var(--courier) center / contain no-repeat;
-    width: 18px;
-    height: 18px;
-    top: -9px;
+    width: 14px;
+    height: 14px;
+    top: -7px;
   }
   & .board-column,
   & .board-strip {
     --lane-bg: linear-gradient(160deg, #121831ed, #0c1025d9);
-    --lane-line: #5a5a78;
+    --lane-line: #393e58;
   }
   & .board-column > .session-title {
     --lane-mark: radial-gradient(
       ellipse at 0% 50%,
-      color-mix(in srgb, var(--tone) 12%, transparent),
+      color-mix(in srgb, var(--tone) 7%, transparent),
       transparent 75%
     );
     background-color: #111530;
-    border-color: color-mix(in srgb, var(--tone) 24%, var(--bg));
+    border-color: color-mix(in srgb, var(--tone) 17%, var(--bg));
   }
   & .board .session-title :is(h3, strong) {
     letter-spacing: 0.005em;
@@ -275,8 +278,9 @@ html[data-skin="cosmic"] {
   }
   & .board-column > .session-title > i {
     background:
-      radial-gradient(circle at 93% 50%, var(--tone) 2px, transparent 2.6px),
+      radial-gradient(circle at 93% 50%, var(--tone) 1.25px, transparent 1.65px),
       linear-gradient(90deg, transparent, var(--tone)) left center / 93% 1px no-repeat;
+    opacity: 0.53;
     clip-path: none;
   }
   & :is(.sort, .modal) option {
@@ -284,7 +288,19 @@ html[data-skin="cosmic"] {
     background: var(--paper);
   }
   & .task {
-    --done-tint: 32%;
+    --done-tint: 27%;
+  }
+  /* Keep one hue across the lit edge. Priority changes the intensity,
+     while the controls sit against the unlit end. */
+  & .task:is(.pinned, [data-urgent], [data-important]):not(.completed, .finishing) {
+    --lit-edge: color-mix(in srgb, var(--type) calc(var(--strength) + 15%), black);
+    --night-fall: linear-gradient(112deg, var(--lit-edge), #000 98%);
+    background-image: var(--night-fall);
+  }
+  & .task.pinned .pin-gradient::before {
+    background:
+      radial-gradient(ellipse at 16% 8%, color-mix(in srgb, var(--type) 22%, transparent), transparent 54%),
+      var(--night-fall);
   }
   & .task .tags .type-tag {
     background: #0c1026c9;
@@ -294,12 +310,12 @@ html[data-skin="cosmic"] {
     color: #d5d9ef;
   }
   & .task .urgent {
-    color: #ffb2bf;
-    background: #361832;
+    color: #ffc2cc;
+    background: #2c1c30;
   }
   & .task .important {
-    color: #ffdd9a;
-    background: #35263a;
+    color: #efd6a9;
+    background: #2d2435;
   }
   & .task.completed .checkbox span {
     color: var(--bg);
@@ -312,23 +328,37 @@ html[data-skin="cosmic"] {
     padding: 0;
   }
   & .task .task-orbit:has(.thread) {
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tracer) 55%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tracer) 34%, transparent);
+  }
+  & .task.pinned:not(.finishing, .completed) {
+    border-color: white;
+  }
+  & .task.pinned .task-orbit:has(.thread) {
+    box-shadow: none;
+    --tracer: white;
   }
   & .task .thread .stroke {
-    stroke-width: 2;
+    stroke-width: 1;
   }
   & .task .thread .wash {
-    stroke-width: 1.1;
-    opacity: 0.64;
+    stroke-width: 0.7;
+    opacity: 0.58;
+  }
+  & .task .thread .nib {
+    stroke-width: 0.6;
+    stroke: #fff5df;
+  }
+  & .task:is([data-urgent], [data-important]):not(.completed, .flying) {
+    box-shadow: inset 1px 0 var(--priority-color);
   }
   & .task .priority-stripes::before {
-    opacity: 0.08;
+    opacity: 0.045;
   }
   & .task.completed .priority-stripes::before {
-    opacity: 0.035;
+    opacity: 0.022;
   }
   & .finish-seal .ink-fill {
-    background: radial-gradient(ellipse at 95% 50%, #eaedff70, #9baffd36 35%, transparent 80%);
+    background: radial-gradient(ellipse at 95% 50%, #eaedff55, #9baffd2a 35%, transparent 80%);
     box-shadow: inset 0 -1px var(--shine);
   }
   & .mood-chosen {
@@ -357,7 +387,6 @@ html[data-skin="cosmic"] {
   & .mood-share > div {
     padding: 8px;
     margin-top: 6px;
-    border-radius: 6px;
     background: linear-gradient(90deg, #343e71 var(--share), var(--soft) var(--share));
   }
 }

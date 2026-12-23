@@ -11,6 +11,9 @@
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
+:global(html[data-skin="cosmic"]) .chat :is(.change, .user, .assistant) {
+  border-radius: 0;
+}
 .stream {
   position: relative;
   flex: 1;

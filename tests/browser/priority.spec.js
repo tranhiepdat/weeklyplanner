@@ -135,13 +135,26 @@ test("pinned gradients distinguish category and priority with motion reduced", a
   expect(colors.size).toBe(5);
   await expect(page.locator(".completed .pin-gradient")).toHaveCount(0);
   const row = card(page, "both");
+  const star = row.locator(".pin-star");
+  await expect(star).toBeVisible();
+  const corner = await star.evaluate((s) => {
+    const mark = s.getBoundingClientRect();
+    const card = s.parentElement.getBoundingClientRect();
+    return Math.max(Math.abs(card.right - mark.right), Math.abs(card.top - mark.top));
+  });
+  expect(corner).toBeLessThan(13);
+  await expect(star).toHaveCSS("pointer-events", "none");
+  await expect(star).toHaveCSS("animation-name", "none");
   await row.locator(".pin").click();
+  await expect(star).toHaveCount(0);
   await expect(row.locator(".pin-gradient")).toHaveCount(0);
   await expect(stripe(page, "both")).toBeVisible();
   await row.locator(".pin").click();
+  await expect(star).toBeVisible();
   await expect(row.locator(".pin-gradient")).toBeVisible();
   await row.locator(".task-title").click();
   await expect(row).toHaveClass(/completed/);
+  await expect(star).toHaveCount(0);
   await expect(row.locator(".pin-gradient")).toHaveCount(0);
   await expect.poll(() => updates).toEqual([{ id: "both", done: true }]);
 });
@@ -151,6 +164,9 @@ test("visible pin gradients respect the background motion switch", async ({ page
   tasks[0].planTier = "must";
   await open(page, "no-preference", tasks);
   const layer = card(page, "urgent").locator(".pin-gradient");
+  const star = card(page, "urgent").locator(".pin-star");
+  await expect(star).toBeVisible();
+  await expect(star).not.toHaveCSS("animation-name", "none");
   const animation = async () => (await layer.evaluate(pattern)).animation;
   await expect.poll(animation).toBe("pin-drift");
   const gradient = (await layer.evaluate(pattern)).background;
@@ -158,6 +174,7 @@ test("visible pin gradients respect the background motion switch", async ({ page
   await page.getByRole("checkbox", { name: "Chuyển động nền" }).uncheck();
   await page.keyboard.press("Escape");
   await expect.poll(animation).toBe("none");
+  await expect(star).toHaveCSS("animation-name", "none");
   expect((await layer.evaluate(pattern)).background).toBe(gradient);
 });
 
