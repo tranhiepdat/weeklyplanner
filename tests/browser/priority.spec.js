@@ -56,6 +56,14 @@ async function open(page, reducedMotion = "reduce", tasks = sampleTasks()) {
     if (path === "/api/projects") return send({ projects: ["TVC"] });
     if (path === "/api/verse") return send({ vi: "Hãy làm mọi việc vì yêu thương.", en: "Love." });
     if (path === "/api/mood") return send({ moods: {} });
+    if (path === "/api/plan") {
+      const results = route.request().postDataJSON().tiers.map(({ id, tier }) => {
+        const patch = { planTier: tier };
+        Object.assign(tasks.find((task) => task.id === id), patch);
+        return { id, ok: true, patch };
+      });
+      return send({ ok: true, results });
+    }
     if (path === "/api/update") {
       const body = route.request().postDataJSON();
       updates.push(body);
@@ -107,6 +115,50 @@ test("theme priority colors stay distinct at rest and move once on interaction",
   await card(page, "both").locator(".important").click();
   await expect(page.locator('.completed-group [data-row="both"] .priority-stripes')).toBeVisible();
   await expect.poll(() => updates).toEqual([{ id: "both", done: true }]);
+});
+
+test("pinned gradients distinguish category and priority with motion reduced", async ({ page }) => {
+  const tasks = sampleTasks().map((task) => ({ ...task, session: "🌅 Sáng", planTier: "must" }));
+  tasks.push({ ...tasks[2], id: "other", name: "Gửi bản nháp", taskType: TASK_TYPES[1] });
+  const updates = await open(page, "reduce", tasks);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.locator(".board-wide")).toHaveCount(0);
+  const colors = new Set();
+  for (const id of ["ordinary", "urgent", "important", "both", "other"]) {
+    const layer = card(page, id).locator(".pin-gradient");
+    await expect(layer).toHaveCSS("pointer-events", "none");
+    const style = await layer.evaluate(pattern);
+    expect(style.background).toContain("gradient(");
+    expect(style.animation).toBe("none");
+    colors.add(style.background);
+  }
+  expect(colors.size).toBe(5);
+  await expect(page.locator(".completed .pin-gradient")).toHaveCount(0);
+  const row = card(page, "both");
+  await row.locator(".pin").click();
+  await expect(row.locator(".pin-gradient")).toHaveCount(0);
+  await expect(stripe(page, "both")).toBeVisible();
+  await row.locator(".pin").click();
+  await expect(row.locator(".pin-gradient")).toBeVisible();
+  await row.locator(".task-title").click();
+  await expect(row).toHaveClass(/completed/);
+  await expect(row.locator(".pin-gradient")).toHaveCount(0);
+  await expect.poll(() => updates).toEqual([{ id: "both", done: true }]);
+});
+
+test("visible pin gradients respect the background motion switch", async ({ page }) => {
+  const tasks = sampleTasks();
+  tasks[0].planTier = "must";
+  await open(page, "no-preference", tasks);
+  const layer = card(page, "urgent").locator(".pin-gradient");
+  const animation = async () => (await layer.evaluate(pattern)).animation;
+  await expect.poll(animation).toBe("pin-drift");
+  const gradient = (await layer.evaluate(pattern)).background;
+  await page.locator(".palette").click();
+  await page.getByRole("checkbox", { name: "Chuyển động nền" }).uncheck();
+  await page.keyboard.press("Escape");
+  await expect.poll(animation).toBe("none");
+  expect((await layer.evaluate(pattern)).background).toBe(gradient);
 });
 
 test("card fills distinguish category and priority across all themes on phones and desktop", async ({

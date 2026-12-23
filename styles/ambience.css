@@ -562,13 +562,6 @@ html[data-skin] .board-column > .session-title > i {
 html[data-skin="light"] .board-column > .session-title > i {
   background: linear-gradient(90deg, transparent, #b8893d);
 }
-html[data-skin] .task.pinned:not(.completed, .finishing, [data-urgent], [data-important]) {
-  background-image: linear-gradient(
-    110deg,
-    color-mix(in srgb, var(--type) 7%, transparent),
-    transparent 72%
-  );
-}
 html[data-skin] .task .priority-stripes {
   mask-image: linear-gradient(115deg, #000a, transparent 76%);
 }

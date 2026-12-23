@@ -46,7 +46,7 @@ function position(el, board) {
   return { x, y };
 }
 
-// Only run a border animation when the card is near the viewport. React
+// Only animate the edge and pinned fill when the card is near the viewport. React
 // clears the observer subscription on completion, reparenting or removal.
 let orbitObserver;
 function observeOrbit(node) {
@@ -450,6 +450,7 @@ export function Board({
             )}
           </span>
         )}
+        {pinned && !task.done && !leaving && <span className="pin-gradient" aria-hidden="true" />}
         {(urgent || important) && <span className="priority-stripes" aria-hidden="true" />}
         {handle && (
           <button

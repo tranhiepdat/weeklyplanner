@@ -17,7 +17,7 @@
   --priority-color: var(--joint-color);
   --strength: calc(var(--tint) + 17%);
 }
-.task:is([data-urgent], [data-important]) {
+.task:is(.pinned, [data-urgent], [data-important]) {
   isolation: isolate;
 }
 .task.completed {
@@ -31,7 +31,7 @@
   background: color-mix(in srgb, var(--important-color) 46%, white);
   color: color-mix(in srgb, var(--important-color) 24%, #271821);
 }
-html[data-skin] .task:is([data-urgent], [data-important]):not(.completed) {
+html[data-skin] .task:is([data-urgent], [data-important]):not(.completed, .pinned) {
   --priority-wash: radial-gradient(
     ellipse 58% 150% at 105% 0%,
     color-mix(in srgb, var(--priority-color) var(--strength), var(--card-fill, var(--paper))),
@@ -70,6 +70,72 @@ html[data-skin] .task:is([data-urgent], [data-important]):not(.completed, .flyin
 .task.completed .priority-stripes::before {
   opacity: 0.065;
 }
+
+/* Keep the category at the title and let the priority color pool by the pin.
+   The gradient is clipped independently of the focus ring and drag handles. */
+.pin-gradient {
+  position: absolute;
+  pointer-events: none;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  z-index: -3;
+  --pin-ground: var(--card-fill, var(--paper));
+  --pin-depth: calc(var(--strength) + 19%);
+  --pin-type: color-mix(in srgb, var(--type) var(--pin-depth), var(--pin-ground));
+  --pin-light: color-mix(in srgb, var(--type) calc(var(--strength) - 6%), var(--pin-ground));
+  --pin-end: color-mix(in srgb, var(--priority-color, var(--type)) var(--pin-depth), var(--pin-ground));
+  --pin-corner: var(--pin-end);
+}
+/* Show both marks around the theme's combined priority hue. */
+.task[data-important][data-urgent] .pin-gradient {
+  --pin-corner: color-mix(in srgb, var(--important-color) var(--pin-depth), var(--pin-ground));
+  --pin-flare: radial-gradient(
+    ellipse 26% 80% at 83% 0%,
+    color-mix(in srgb, var(--urgent-color) min(40%, var(--pin-depth)), var(--pin-ground)) 12%,
+    transparent 86%
+  );
+}
+/* Preserve contrast for muted icons, small labels and reversed titles. */
+:is(
+  [data-skin="apple"],
+  [data-skin="nature"],
+  [data-skin="cutie"],
+  [data-skin="light"],
+  [data-skin="aura"],
+  [data-skin="peach"]
+) .pin-gradient {
+  --pin-depth: calc(var(--strength) + 13%);
+}
+:is([data-skin="lime"], [data-skin="haze"], [data-skin="radar"]) .pin-gradient {
+  --pin-depth: calc(var(--strength) + 5%);
+}
+.pin-gradient::before {
+  content: "";
+  position: absolute;
+  inset: -14% -12%;
+  background:
+    var(--pin-flare, none),
+    radial-gradient(ellipse 37% 120% at 89% 100%, var(--pin-corner) 10%, transparent 90%),
+    linear-gradient(111deg, var(--pin-type) 15%, var(--pin-light) 51%, var(--pin-end) 79%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-live] .board:not(.dragging) .task-orbit[data-visible] + .pin-gradient::before {
+    animation: pin-drift 5.8s ease-in-out var(--pin-delay, 0s) infinite alternate;
+  }
+  .task:nth-child(even) .pin-gradient {
+    --pin-delay: -3s;
+  }
+}
+@keyframes pin-drift {
+  from {
+    transform: translate3d(-8%, 6%, 0);
+  }
+  to {
+    transform: translate3d(8%, -6%, 0);
+  }
+}
+
 /* Only the diagonal bands wait for direct interaction. The outline travels independently. */
 @media (prefers-reduced-motion: no-preference) {
   .task:is(:focus-within, :active) .priority-stripes::before {

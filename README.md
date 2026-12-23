@@ -26,6 +26,7 @@ Mở [localhost:3000](http://localhost:3000). Bản **Demo** có lịch mẫu, l
 - Sau khi dời, bấm **Xem** để mở ngày mới hoặc **Hoàn tác** để đưa việc về ngày cũ. Bạn có thể hoàn tác ở cả ngày đi và ngày đến.
 - Chế độ **Ưu tiên** xếp trong từng buổi. Việc đã ghim lên trước. Trong từng nhóm, thứ tự là Khẩn và Quan trọng → Khẩn → Quan trọng → còn lại. Khi ngang nhau, thứ tự kéo tay được giữ lại.
 - Màu nền thẻ cho biết loại việc và giữ nguyên khi chuyển buổi. Nền đậm dần từ việc thường đến **Khẩn**, **Quan trọng**, rồi **Khẩn và Quan trọng**. Mỗi giao diện có bảng màu riêng cho nền, nhãn và họa tiết ưu tiên. Khi việc đã xong, màu loại việc phủ toàn thẻ và họa tiết mờ đi.
+- Trên thẻ ghim, phía tên việc giữ màu loại việc, phía ghim chuyển sang màu ưu tiên. Nếu có cả hai nhãn, màu **Khẩn** ở góc trên và **Quan trọng** ở góc dưới. Thẻ ghim chưa có nhãn dùng các sắc độ cùng màu. Tắt **Chuyển động nền** hoặc bật **Giảm chuyển động** để giữ nền chuyển sắc đứng yên.
 - Kéo tay nắm bên trái để đổi thứ tự hoặc chuyển buổi. Dùng phím lên/xuống để xếp trong nhóm, trái/phải để chuyển buổi. **Thủ công** cho phép kéo tự do. **Loại việc** và **Ưu tiên** giữ nguyên nhóm của việc khi kéo.
 - Nút bảng kẹp mở **Lập kế hoạch ngày**. Bạn có thể thử nhiều thay đổi rồi lưu cùng lúc hoặc đóng để hủy.
 - Từ 1.100 px, lịch ngày có bốn cột. Có thể kéo việc vào phần thân của cột **Đã xong**. Trên màn hình nhỏ, nhóm này nằm cuối danh sách. Mỗi buổi có số việc đã xong, tổng số và tỉ lệ hoàn thành. Việc đã xong giữ màu theo loại.
