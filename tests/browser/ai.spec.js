@@ -33,7 +33,7 @@ async function openChat(page, reply, { failFirstProject = false } = {}) {
     const send = (json, status = 200) => route.fulfill({ json, status });
     if (path === "/api/tasks") return send({ tasks, mode: "snapshot", syncedAt: day + "T03:00:00Z" });
     if (path === "/api/mood") return send({ moods: {} });
-    if (path === "/api/chat") return send(reply);
+    if (path === "/api/chat") return send(await reply);
     if (path === "/api/update") {
       const task = tasks.find((t) => t.id === body.id);
       Object.assign(task, body);
@@ -94,15 +94,65 @@ async function openChat(page, reply, { failFirstProject = false } = {}) {
   };
 }
 
+async function observeReplies(page) {
+  await page.evaluate(() => {
+    const animate = Element.prototype.animate;
+    window.chatMotion = [];
+    Element.prototype.animate = function (frames, options) {
+      if (options?.id?.startsWith("chat-")) window.chatMotion.push(options.id);
+      return animate.apply(this, arguments);
+    };
+  });
+}
+
+test("new AI replies rise once, show the full text from its first line and respect reduced motion", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 760 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  let respond;
+  const reply = new Promise((resolve) => {
+    respond = resolve;
+  });
+  const { dialog, request } = await openChat(page, reply);
+  await observeReplies(page);
+  await request("Gợi ý cho tuần này");
+  const bars = dialog.getByRole("status").locator("i");
+  await expect(bars).toHaveCount(3);
+  await expect(bars.first()).not.toHaveCSS("animation-name", "none");
+  const content = Array.from({ length: 32 }, (_, i) => `Gợi ý số ${i + 1}`).join("\n");
+  respond({ reply: content });
+  const log = dialog.getByRole("log");
+  await expect(log.locator("div").last()).toHaveText(content);
+  await expect(dialog.getByRole("status")).toHaveCount(0);
+  expect(await page.evaluate(() => window.chatMotion)).toEqual(["chat-reply"]);
+  const firstLine = await log.evaluate(
+    (el) => el.lastElementChild.getBoundingClientRect().top - el.parentElement.getBoundingClientRect().top,
+  );
+  expect(firstLine).toBeGreaterThanOrEqual(0);
+  expect(firstLine).toBeLessThan(24);
+  await dialog.getByRole("button", { name: "Dự án" }).click();
+  await dialog.getByRole("button", { name: "Trở lại" }).click();
+  await expect(log.locator("div")).toHaveCount(2);
+  expect(await page.evaluate(() => window.chatMotion)).toEqual(["chat-reply"]);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await request("Gợi ý cho hôm nay");
+  await expect(log.locator("div")).toHaveCount(4);
+  expect(await page.evaluate(() => window.chatMotion)).toEqual(["chat-reply"]);
+});
+
 test("single AI edit applies immediately and supports undo inside the dialog", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   const app = await openChat(page, {
     reply: "OK",
     applyImmediately: true,
     edits: [{ id: "t1", patch: { done: true } }],
   });
+  await observeReplies(page);
   await app.request("Đã xong gửi bản dựng");
   await app.dialog.getByRole("button", { name: "Hoàn tác" }).click();
   await expect(app.dialog.getByText("Đã hoàn tác.")).toBeVisible();
+  expect(await page.evaluate(() => window.chatMotion)).toEqual(["chat-reply", "chat-actions", "chat-reply"]);
   expect(app.calls("update")).toEqual([
     { id: "t1", done: true },
     { id: "t1", done: false },

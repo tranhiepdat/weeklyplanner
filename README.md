@@ -21,6 +21,7 @@ Mở [localhost:3000](http://localhost:3000). Bản **Demo** có lịch mẫu, l
 ## Xếp lịch
 
 - Chọn ngày, bấm **+** để thêm việc. Bấm tên việc, nhãn, vùng trống trên thẻ hoặc ô chọn để đánh dấu xong hay mở lại. Bấm **…** để chỉnh sửa. Việc chưa có ngày nằm trong mục riêng khi xem hôm nay.
+- Khi chọn ngày, vệt sáng đi theo hướng chuyển và số ngày nổi lên. Khi đổi tuần, các số lần lượt hiện ra. Bạn có thể chọn tiếp ngay trong lúc chuyển động. Bật **Giảm chuyển động** trên thiết bị để tắt hiệu ứng của lịch, nút và tin nhắn.
 - Vuốt ngang phần tên hoặc nhãn trên thẻ sang trái để dời sang **hôm trước**, sang phải để dời sang **hôm sau**. Thả tay khi màu nền đổi để lưu. Bạn cũng có thể bấm biểu tượng lịch cạnh **…** và chọn một trong hai ngày. Việc chưa có ngày lấy hôm nay làm mốc. Buổi, ghim, dự án và trạng thái hoàn thành được giữ nguyên.
 - Sau khi dời, bấm **Xem** để mở ngày mới hoặc **Hoàn tác** để đưa việc về ngày cũ. Bạn có thể hoàn tác ở cả ngày đi và ngày đến.
 - Chế độ **Ưu tiên** xếp trong từng buổi. Việc đã ghim lên trước. Trong từng nhóm, thứ tự là Khẩn và Quan trọng → Khẩn → Quan trọng → còn lại. Khi ngang nhau, thứ tự kéo tay được giữ lại.
@@ -78,7 +79,9 @@ npm run dev
 | Cột được thiết lập tự động | Plan (select), Plan Order (number), Client Request ID (rich text) |
 | Tâm trạng | Day (title, YYYY-MM-DD), Date (date), Mood Score (number), Mood (select) |
 
-**Hỏi AI** gửi nội dung trò chuyện, các việc liên quan, tên dự án và thống kê tóm tắt cho Anthropic. Trợ lý lưu ngay các lệnh rõ ràng, kể cả khi bạn thêm hoặc sửa nhiều việc cùng lúc. Mở chi tiết từng việc hoặc bấm **Hoàn tác** để hoàn tác các thay đổi vừa lưu, giữ nguyên những việc đã được sửa tiếp. Nếu lưu lỗi một phần, bấm **Thử lưu lại** cho phần lỗi. Câu hỏi và yêu cầu gợi ý chỉ nhận câu trả lời. Khi thông tin chưa rõ, trợ lý hỏi lại. Trợ lý không có lệnh xóa việc. Khi thiếu khóa AI, bạn vẫn có thể quản lý dự án thủ công.
+**Hỏi AI** gửi nội dung trò chuyện, các việc liên quan, tên dự án và thống kê tóm tắt cho Anthropic. Trong lúc chờ, ba vạch chuyển động bên cạnh trạng thái xử lý. Khi có câu trả lời, bạn đọc được ngay từ dòng đầu. Chỉ tin nhắn mới và các nút đi kèm có hiệu ứng xuất hiện.
+
+Trợ lý lưu ngay các lệnh rõ ràng, kể cả khi bạn thêm hoặc sửa nhiều việc cùng lúc. Mở chi tiết từng việc hoặc bấm **Hoàn tác** để hoàn tác các thay đổi vừa lưu, giữ nguyên những việc đã được sửa tiếp. Nếu lưu lỗi một phần, bấm **Thử lưu lại** cho phần lỗi. Câu hỏi và yêu cầu gợi ý chỉ nhận câu trả lời. Khi thông tin chưa rõ, trợ lý hỏi lại. Trợ lý không có lệnh xóa việc. Khi thiếu khóa AI, bạn vẫn có thể quản lý dự án thủ công.
 
 Trợ lý mặc định xếp việc làm cho cậu Tuân vào Part-time trừ khi bạn chỉ định loại khác. Với một việc đã phân loại, trợ lý giữ loại hiện tại khi bạn chỉ sửa thông tin khác. Khi bạn ghi rõ tên một dự án mới, trợ lý tạo nhãn trước khi lưu công việc. Bấm **Xem chi tiết** để kiểm tra các nhãn đã chọn. Hoàn tác một việc không xóa nhãn dùng chung.
 

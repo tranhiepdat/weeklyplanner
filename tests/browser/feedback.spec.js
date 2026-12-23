@@ -110,14 +110,16 @@ for (const width of [390, 1440]) {
 
 // Record very short animations, including those whose target disappears
 // immediately when a dialog closes. Capture any legacy particle insertions.
-async function observeEffects(page) {
-  await page.evaluate(() => {
+async function observeEffects(page, ids = ["control-release"]) {
+  await page.evaluate((ids) => {
     window.feedback = [];
     const native = Element.prototype.animate;
     Element.prototype.animate = function (frames, options) {
-      if (options?.id === "control-release") {
+      if (ids.includes(options?.id)) {
         window.feedback.push({
-          control: this.className,
+          id: options.id,
+          button: this.closest("button")?.getAttribute("aria-label"),
+          control: this.getAttribute("class"),
           tag: this.tagName,
           frames,
           duration: options.duration,
@@ -135,11 +137,60 @@ async function observeEffects(page) {
         }
       }
     }).observe(document.body, { childList: true, subtree: true });
-  });
+  }, ids);
 }
 
 const effects = (page) => page.evaluate(() => window.feedback);
 const sample = (page, skin) => page.locator(`.theme-sample[data-skin="${skin}"]`);
+
+test.describe("phone calendar", () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+
+  for (const reducedMotion of ["no-preference", "reduce"]) {
+    test(`date, week and add respond to taps with motion set to ${reducedMotion}`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion });
+      const errors = await openPlanner(page, sampleTasks().slice(0, 1));
+      await observeEffects(page, ["day-sweep", "date-number", "week-turn", "control-icon", "control-release"]);
+      const selected = page.locator('.days button[aria-pressed="true"]');
+      const thursday = "Thứ Năm 2026-09-10";
+      await page.getByRole("button", { name: thursday, exact: true }).tap();
+      await expect(selected).toHaveAttribute("aria-label", thursday);
+      await expect(page.locator('[data-row="job-0"]')).toHaveCount(0);
+
+      // Switch again on consecutive frames. The board must follow the most
+      // recent press without waiting for the previous animation to finish.
+      const selectedDays = await page.locator(".days").evaluate(async (strip) => {
+        const labels = [];
+        for (const index of [0, 6, 4]) {
+          strip.querySelectorAll("button")[index].click();
+          await new Promise(requestAnimationFrame);
+          labels.push(strip.querySelector('[aria-pressed="true"] b').textContent);
+        }
+        return labels;
+      });
+      expect(selectedDays).toEqual(["7", "13", "11"]);
+      await expect(page.locator('[data-row="job-0"]')).toBeVisible();
+      await page.getByRole("button", { name: "Tuần sau", exact: true }).tap();
+      await expect(selected).toHaveAttribute("aria-label", "Thứ Sáu 2026-09-18");
+      await page.locator(".cal-top .soft-btn").tap();
+      await expect(selected).toHaveAttribute("aria-label", "Thứ Sáu " + date);
+      await page.locator(".agenda .add").tap();
+      await expect(page.getByRole("dialog", { name: "Thêm việc" })).toBeVisible();
+
+      const seen = await effects(page);
+      if (reducedMotion === "reduce") {
+        expect(seen).toEqual([]);
+      } else {
+        const onButton = (name) => seen.filter((e) => e.button === name).map((e) => e.id);
+        expect(onButton(thursday)).toEqual(expect.arrayContaining(["day-sweep", "date-number"]));
+        expect(seen.filter((e) => e.id === "week-turn").length).toBeGreaterThanOrEqual(2);
+        expect(onButton("Thêm việc")).toEqual(expect.arrayContaining(["control-release", "control-icon"]));
+        expect(seen.some((e) => e.tag === "particle")).toBe(false);
+      }
+      expect(errors).toEqual([]);
+    });
+  }
+});
 
 test("mouse and keyboard feedback stays local and idle motion is limited to scenery and task borders", async ({
   page,
