@@ -32,9 +32,6 @@ class Param {
   setValueAtTime(value, time) {
     this.events.push(["set", value, time]);
   }
-  exponentialRampToValueAtTime(value, time) {
-    this.events.push(["ramp", value, time]);
-  }
   linearRampToValueAtTime(value, time) {
     this.events.push(["linear", value, time]);
   }
@@ -79,9 +76,6 @@ async function fixture(t, webkit = false) {
       const node = Object.assign(new Node(), { gain: new Param() });
       this.gains.push(node);
       return node;
-    }
-    createStereoPanner() {
-      return Object.assign(new Node(), { pan: new Param() });
     }
     createBufferSource() {
       const voice = new Voice();
@@ -220,10 +214,11 @@ test("idle warmup never stalls a press, ignores stale requests and skips already
   assert.equal(ctx.buffers.length, 0);
   primeSound();
   run(10);
-  assert.equal(ctx.buffers.length, 1);
+  assert.equal(ctx.buffers.length, 2);
   assert.equal(ctx.sources.length, 0);
   sound("done");
   assert.equal(ctx.buffers[0], ctx.sources[0].buffer);
+  assert.equal(ctx.buffers[1], ctx.sources[1].buffer);
   primeSound();
   assert.equal(pending.length, 0);
 });
@@ -269,38 +264,34 @@ function finalRate(voice) {
   return events.at(-1)?.[1] ?? value;
 }
 
-test("each theme has a distinct timbre, rhythm and completion melody", async (t) => {
-  const { tune, play, contexts, primeSound } = await fixture(t);
-  primeSound();
-  const chords = new Set();
+test("each theme has a unique pair of recorded strokes and a distinct completion rhythm", async (t) => {
+  const { tune, play, contexts } = await fixture(t);
   const rhythms = new Set();
-  const phraseLengths = new Set();
-  const timbres = { body: new Set(), rebound: new Set(), tone: new Set() };
+  const recordings = new Set();
   for (const skin of skins) {
     tune(skin, 0.55);
-    // Compare real PCM samples, not just buffer identity.
-    const signature = (v) => v.buffer.getChannelData(0).slice(40, 80).join();
-    timbres.body.add(signature(play("tap")[0]));
-    timbres.rebound.add(signature(play("tap")[1]));
-    const voices = play("done");
+    const [down, up] = play("tap");
+    for (const v of [down, up])
+      recordings.add(v.buffer.getChannelData(0).slice(60, 180).join());
     const ctx = contexts[0];
-    assert.ok(voices.length >= 4 && voices.length <= 6);
-    assert.equal(voices[0].startTime, ctx.currentTime);
-    const chord = voices.slice(2);
-    timbres.tone.add(signature(chord[0]));
-    const offsets = chord.map((v) => Math.round(1000 * (v.startTime - ctx.currentTime)));
-    assert.ok(offsets[0] <= 6 && offsets.at(-1) >= 40 && offsets.at(-1) <= 250);
-    assert.deepEqual(offsets, [...offsets].sort((a, b) => a - b));
-    rhythms.add(offsets.join());
-    phraseLengths.add(chord.length);
-    assert.ok(chord.every((v) => v.buffer === chord[0].buffer && Math.abs(v.output.output.pan.value) < 0.25));
-    assert.equal(new Set(chord.map(finalRate)).size, chord.length);
-    chords.add(chord.map(finalRate).join());
+    for (const [action, keys] of [["save", 2], ["add", 2], ["done", 2], ["win", 3]]) {
+      const voices = play(action);
+      assert.equal(voices.length, 2 * keys);
+      assert.equal(voices[0].startTime, ctx.currentTime);
+      for (let i = 0; i < voices.length; i++) {
+        assert.equal(voices[i].buffer, i % 2 ? up.buffer : down.buffer);
+        if (i) assert.ok(voices[i].startTime > voices[i - 1].startTime);
+        if (i > 1) assert.ok(voices[i].output.gain.value < voices[i - 2].output.gain.value);
+      }
+      if (action === "done") {
+        const gap = Math.round(1000 * (voices[2].startTime - voices[0].startTime));
+        assert.ok(gap >= 105 && gap <= 170);
+        rhythms.add(gap);
+      }
+    }
   }
-  for (const signatures of Object.values(timbres)) assert.equal(signatures.size, skins.length);
-  assert.equal(chords.size, skins.length);
+  assert.equal(recordings.size, skins.length * 2);
   assert.equal(rhythms.size, skins.length);
-  assert.deepEqual(phraseLengths, new Set([2, 3, 4]));
   assert.equal(contexts.length, 1);
 });
 
@@ -335,28 +326,34 @@ test("repeated gestures vary key size without allocating new samples", async (t)
   }
 });
 
-test("button notes have a soft attack and sustain beyond the initial bounce", async (t) => {
+test("soft recorded attacks have no pitch sweep, sustained tone or added melodic layers", async (t) => {
   const { tune, play } = await fixture(t);
   for (const skin of skins) {
     tune(skin, 1);
-    const [first, reply] = play("tap", skin);
-    const samples = first.buffer.getChannelData(0);
-    const ms = first.buffer.sampleRate / 1000;
-    const energy = (from, to) => samples.subarray(from * ms, to * ms).reduce((sum, x) => sum + x * x, 0);
-    const total = energy(0, 500);
-    assert.ok(energy(0, 4) < total * .04, skin);
-    assert.ok(energy(100, 180) > total * .03, skin);
-    assert.ok(energy(200, 300) > total * .001, skin);
-    assert.ok(first.playbackRate.events[1][1] > finalRate(first));
-    assert.ok(reply.playbackRate.events[0][1] < finalRate(reply));
+    const [down, up] = play("tap", skin);
+    for (const voice of [down, up]) {
+      const samples = voice.buffer.getChannelData(0);
+      const ms = voice.buffer.sampleRate / 1000;
+      const energy = (from, to) => samples.subarray(from * ms, to * ms).reduce((sum, x) => sum + x * x, 0);
+      const total = energy(0, 120);
+      assert.ok(energy(0, 4) < total * .01, skin);
+      assert.ok(energy(4, 45) > total * .85, skin);
+      assert.ok(energy(70, 120) < total * .01, skin);
+    }
     const [actual] = play("tap");
-    assert.equal(actual.buffer, first.buffer);
-    assert.equal(actual.output.gain.value, first.output.gain.value);
-    assert.deepEqual(actual.playbackRate.events.map((e) => e[1]), first.playbackRate.events.map((e) => e[1]));
+    assert.equal(actual.buffer, down.buffer);
+    assert.equal(actual.output.gain.value, down.output.gain.value);
+    assert.equal(finalRate(actual), finalRate(down));
+    for (const action of actions) {
+      for (const voice of play(action)) {
+        assert.ok([down.buffer, up.buffer].includes(voice.buffer));
+        assert.deepEqual(voice.playbackRate.events, []);
+      }
+    }
   }
 });
 
-test("quick presses fade the preceding pop and recover full strength after a pause", async (t) => {
+test("quick presses fade the preceding key and recover full strength after a pause", async (t) => {
   const { sound, contexts } = await fixture(t);
   sound("tap");
   const ctx = contexts[0];
@@ -366,7 +363,7 @@ test("quick presses fade the preceding pop and recover full strength after a pau
   sound("tap");
   for (const voice of initial) {
     assert.ok(voice.stopped);
-    assert.deepEqual(voice.output.gain.events.at(-1), ["linear", 0, ctx.currentTime + .025]);
+    assert.deepEqual(voice.output.gain.events.at(-1), ["linear", 0, ctx.currentTime + .012]);
   }
   assert.ok(ctx.sources.at(-2).output.gain.value < level);
   ctx.currentTime = .4;
@@ -430,12 +427,14 @@ test("bounded, non-looping one-shots reuse a small cache with smooth edges and d
       if (i > samples.length * 0.8) tail += sample * sample;
       if (i) edge += (sample - samples[i - 1]) ** 2;
     }
-    assert.ok(peak > 0.82 && peak < 0.9);
+    // Normalize energy, not peaks: the natural crest of each recorded key varies.
+    assert.ok(peak > 0.3 && peak < 0.9);
+    assert.ok(energy >= 10 && energy <= 16);
     assert.ok(energy > 1 && tail / energy < 0.002);
     // Catch unfiltered noise or an accidental high-frequency carrier.
     assert.ok(edge / energy < 0.65);
   }
-  assert.ok(bytes < 1200000);
+  assert.ok(bytes < 160000);
   for (const voice of sources) {
     assert.ok(!voice.loop);
     const rate = voice.playbackRate;
@@ -443,7 +442,7 @@ test("bounded, non-looping one-shots reuse a small cache with smooth edges and d
     assert.ok(rate.events.every(([, value]) => value > 0.5 && value < 4.0));
     voice.onended?.();
   }
-  assert.ok(sources.every((v) => v.disconnected && v.output.disconnected && (!v.output.output.pan || v.output.output.disconnected)));
+  assert.ok(sources.every((v) => v.disconnected && v.output.disconnected));
 });
 
 test("mute and skin changes cancel active and delayed layers, unmuting never replays them", async (t) => {
@@ -488,7 +487,7 @@ test("bursts are bounded, confirmations survive taps, and undo cancels a pending
   const start = ctx.sources.length;
   sound("done");
   const reward = ctx.sources.slice(start);
-  assert.equal(reward.length, 6);
+  assert.equal(reward.length, 4);
   const played = ctx.sources.length;
   sound("done");
   sound("select");
@@ -518,7 +517,7 @@ test("audio failures and browsers without Web Audio do not block actions", async
   assert.equal(soundCount(), 3);
 });
 
-test("every switch lands once then rebounds sooner, lighter and higher than the full downstroke", async (t) => {
+test("each key pairs one press with its shorter and softer recorded release", async (t) => {
   const { play, primeSound, tune } = await fixture(t);
   primeSound();
   const timing = new Set();
@@ -528,9 +527,11 @@ test("every switch lands once then rebounds sooner, lighter and higher than the 
     const ms = Math.round((up.startTime - down.startTime) * 1000);
     timing.add(ms);
     assert.equal(extra.length, 0, "taps have no backing chord");
-    assert.ok(ms >= 30 && ms <= 55, skin);
+    assert.ok(ms >= 45 && ms <= 90, skin);
     assert.ok(up.output.gain.value < down.output.gain.value * 0.6);
-    assert.ok(finalRate(up) > finalRate(down));
+    assert.equal(finalRate(up), finalRate(down));
+    assert.notEqual(up.buffer, down.buffer);
+    assert.ok(ms + 1000 * up.buffer.duration / finalRate(up) < 180);
     assert.ok(up.buffer.duration < down.buffer.duration);
     const reward = play("done");
     assert.equal(reward[0].buffer, down.buffer);

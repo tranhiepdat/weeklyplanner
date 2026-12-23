@@ -1,62 +1,88 @@
-"""Rebuild the inline contact samples with Python, NumPy, SciPy and ffmpeg.
+"""Prepare the small inline mechanical keyboard bank (authoring only).
 
-Run python3 scripts/pack-contacts.py /path/to/unpacked-packs from the repo root.
-This is an authoring step only. The app includes the finished bank.
+With NumPy and SciPy, run:
+    python3 scripts/pack-contacts.py /path/to/patter/Resources/Packs
 
-Kenney, CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/)
-https://opengameart.org/content/interface-sounds
-https://opengameart.org/content/50-rpg-sound-effects
-https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips
-https://github.com/Boyquotes/kenney-impact-sounds-for-godot
+Isolated takes: https://github.com/SupernovaIa/patter/tree/62dc1457a4d37d6020ef7e6cca45b1ff15f586ca/Resources/Packs
+Recordings are CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/).
+  creamy     Reina0613   https://freesound.org/s/709460/  ikki68 Aurora, lubed WS Brown
+  gateron    zrrion      https://freesound.org/s/665075/  waxed, lubed Gateron Yellow
+  whitefox   grcekh      https://freesound.org/s/546167/  Hako Violet
+  lowprofile bangcorrupt https://freesound.org/s/833612/  Keychron K7 Pro
 """
 from base64 import b64encode
 from pathlib import Path
-import subprocess
+import json
 import sys
 
 import numpy as np
 from scipy import signal
+from scipy.io import wavfile
 
-
-# Source, start ms, output ms, speed %, low and high cutoffs (Hz).
+# Keyboard, take number, speed %, treble cutoff Hz. Use a real matching
+# release for every key. Slow the entire recording, never bend the pitch.
 cuts = {
-    "trail": ("footstep_grass_001", 0, 97, 66, 210, 920),
-    "tide": ("drop_004", 0, 84, 63, 120, 810),
-    "lime": ("switch_005", 0, 46, 126, 120, 940),
-    "haze": ("cloth_3", 54, 128, 90, 180, 690),
-    "peach": ("pluck_001", 0, 66, 60, 110, 720),
-    "cosmic": ("impact_glass_medium_003", 0, 120, 58, 165, 780),
-    "radish": ("impact_wood_light_002", 0, 80, 123, 200, 840),
-    "apple": ("scroll_001", 0, 82, 117, 120, 860),
-    "meadow": ("footstep_snow_002", 0, 126, 105, 240, 995),
-    "ribbon": ("card-slide-4", 94, 84, 71, 300, 930),
-    "cutie": ("drop_002", 0, 71, 80, 210, 900),
-    "light": ("impact_bell_heavy_000", 0, 132, 83, 140, 815),
-    "nature": ("impact_wood_medium_001", 0, 100, 89, 104, 940),
+    "trail":  ("gateron", 2, 71, 1540),
+    "tide":   ("whitefox", 2, 63, 1330),
+    "lime":   ("gateron", 4, 68, 1320),
+    "haze":   ("lowprofile", 1, 55, 1160),
+    "peach":  ("creamy", 1, 56, 1340),
+    "cosmic": ("gateron", 1, 59, 1320),
+    "radish": ("whitefox", 1, 75, 1580),
+    "apple":  ("lowprofile", 2, 67, 1390),
+    "meadow": ("whitefox", 5, 51, 1180),
+    "ribbon": ("creamy", 4, 61, 1350),
+    "cutie":  ("creamy", 3, 60, 1300),
+    "light":  ("gateron", 6, 68, 1390),
+    "nature": ("gateron", 3, 57, 1270),
 }
 
+rate = 8000
 
-def contact(file, offset, duration, speed, lo, hi):
-    path = next(Path(sys.argv[1]).rglob(file + ".ogg"))
-    pcm = subprocess.check_output([
-        "ffmpeg", "-loglevel", "error", "-i", path, "-ac", "1",
-        "-ar", "16000", "-f", "f32le", "-",
-    ])
-    x = np.frombuffer(pcm, "<f")[offset * 16:]
-    x = signal.resample_poly(x, 25, speed)
-    band = signal.butter(5, [lo, hi], fs=4000, btype="bandpass", output="sos")
-    x = signal.sosfiltfilt(band, np.pad(x, 128))[128:128 + 4 * duration]
-    # Remove leading silence and clicks at the cut. Trim the quiet part of the tail.
-    t = np.arange(len(x)) / len(x)
-    x *= np.minimum(t * 40, 1) * np.cos(t * np.pi / 2) ** 2
-    x = np.rint(126 * x / np.abs(x).max()).astype("int8")
-    return b64encode(x.tobytes().rstrip(b"\0")).decode()
+
+def prepare(path, speed, cutoff, ms):
+    source_rate, raw = wavfile.read(path)
+    assert source_rate == 48000 and raw.ndim == 1
+    # Clean the recording before slowing it down. In particular, avoid
+    # mistaking low-frequency desk rumble for a warm key bottoming out.
+    x = np.pad(raw.astype(float), 960)
+    hp = signal.butter(3, 175, "highpass", fs=source_rate, output="sos")
+    x = signal.resample_poly(signal.sosfiltfilt(hp, x), 100, speed * 6)
+    lp = signal.butter(4, cutoff, fs=rate, output="sos")
+    x = signal.sosfiltfilt(lp, x)
+    body = signal.butter(2, 660, fs=rate, output="sos")
+    x += .65 * signal.sosfiltfilt(body, x)
+
+    # Leave a little pre-roll for a soft leading edge. A gentle compression
+    # keeps short contact peaks close to the level of the key's decay.
+    onset = np.flatnonzero(np.abs(x) > np.max(np.abs(x)) * .12)[0]
+    start = max(0, onset - 34)
+    length = ms * 8
+    x = np.pad(x[start:start + length], (0, length))[:length]
+    x = np.tanh(1.3 * x / np.max(np.abs(x)))
+    x = signal.sosfiltfilt(lp, x)
+    t = np.arange(length) / 8
+    x *= np.sin(np.clip(t / 6, 0, 1) * np.pi / 2) ** 2
+    x *= np.cos(np.clip((t - ms * .35) / (ms * .65 - .125), 0, 1) * np.pi / 2) ** 2
+    # Match energy across boards, with headroom for fast overlapping taps.
+    gain = min(.82 / np.max(np.abs(x)), 2.75 / np.linalg.norm(x))
+    return np.rint(32767 * gain * x).astype("<i2").tobytes()
+
+
+def pair(directory, pack, number, speed, cutoff):
+    folder = directory / pack
+    info = json.loads((folder / "pack.json").read_text())
+    assert info["source"]["license"] == "CC0-1.0"
+    take = info["takes"][number - 1]
+    down = prepare(folder / take["down"], speed, cutoff, 104)
+    up = prepare(folder / take["up"], speed + 5, cutoff - 100, 80)
+    return b64encode(down + up).decode()
 
 
 if __name__ == "__main__":
-    samples = {key: contact(*params) for key, params in cuts.items()}
+    samples = {key: pair(Path(sys.argv[1]), *params) for key, params in cuts.items()}
     with Path("lib/contacts.js").open("w") as out:
-        print("// Kenney, CC0. Generated with scripts/pack-contacts.py (mono, 4 kHz, signed 8-bit).", file=out)
+        print("// CC0 recordings. Generated by scripts/pack-contacts.py. Mono 8 kHz PCM16, down then up.", file=out)
         print("export const contacts = {", file=out)
         for key, sample in samples.items():
             print(f'  {key}: "{sample}",', file=out)
