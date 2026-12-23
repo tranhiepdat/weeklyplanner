@@ -1,0 +1,194 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="live" viewBox="0 0 720 350" stroke-linecap="round" stroke-linejoin="round">
+  <title>Con đường hoa</title>
+  <desc>Chim nhỏ khoác ba lô đỏ bước qua khu rừng nấm. Ba bông hoa khẽ đung đưa trong nắng.</desc>
+  <style>
+    .petal {opacity:0}
+    @media (prefers-reduced-motion: no-preference) {
+      :root:target .daisy {transform-origin:242px 267px;animation:breeze 5.4s ease-in-out -1s infinite}
+      :root:target .tulip {transform-origin:361px 268px;animation:breeze 5.4s ease-in-out -.62s infinite}
+      :root:target .bell {transform-origin:411px 269px;animation:breeze 5.4s ease-in-out -.34s infinite}
+      :root:target .star {transform-box:fill-box;transform-origin:center;animation:glint 4.2s ease-in-out infinite}
+      :root:target .two {animation-delay:-2s}
+      :root:target .three {animation-delay:-3.4s}
+      :root:target .left, :root:target .right {animation:stride 1.16s linear infinite}
+      :root:target .right {animation-delay:-.58s}
+      :root:target .pack {animation:rise .58s ease-in-out -.49s infinite}
+      :root:target .hiker {animation:rise .58s ease-in-out infinite}
+      :root:target .wing {transform-origin:348px 307px;animation:swing 1.16s ease-in-out infinite alternate}
+      :root:target .eye {transform-origin:373px 287px;animation:blink 6.96s linear infinite}
+      :root:target .petal {animation:drift 14s linear infinite}
+      :root:target .second {animation-delay:-7s}
+      @keyframes breeze {0%,100%{transform:rotate(-1.8deg)}46%{transform:rotate(2.4deg)}}
+      @keyframes glint {0%,100%{transform:scale(.63);opacity:.44}42%{transform:scale(1.05);opacity:1}}
+      @keyframes stride {
+        0%,100%{transform:translateX(6px)}
+        47%{transform:translateX(-6px)}
+        60%{transform:translate(-4px,-3px)}
+        74%{transform:translate(1px,-5px)}
+        91%{transform:translate(6px,-2px)}
+      }
+      @keyframes rise {0%,100%{transform:translateY(.6px)}50%{transform:translateY(-1.9px)}}
+      @keyframes swing {0%,100%{transform:rotate(-9deg)}50%{transform:rotate(7deg)}}
+      @keyframes blink {0%,18%,21%,81%,84%,100%{transform:scaleY(1)}19.5%,82.5%{transform:scaleY(.025)}}
+      @keyframes drift {0%{transform:translate(0,-15px) rotate(0);opacity:0}12%,82%{opacity:.84}28%{transform:translate(43px,36px) rotate(58deg)}59%{transform:translate(34px,95px) rotate(-34deg)}100%{transform:translate(113px,177px) rotate(95deg);opacity:0}}
+    }
+  </style>
+  <defs>
+    <linearGradient id="hill" x2="0" y2="1">
+      <stop stop-color="#a0ce7e"/>
+      <stop offset="1" stop-color="#b1d490"/>
+    </linearGradient>
+    <linearGradient id="sun" x2=".23" y2="1">
+      <stop stop-color="#fffbbd" stop-opacity=".31"/>
+      <stop offset="1" stop-color="#fffbd0" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="down" width="6" height="4" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r=".96" fill="#75809b"/>
+      <circle cx="4" cy="3" r=".96" fill="#75809b"/>
+    </pattern>
+    <g id="mushroom">
+      <path fill="#f9eef1" d="M-8-27C-7-18-21 0-8 2Q9 6 10-3L9-25Z"/>
+      <path fill="#e7d4d4" d="M-8-28 10-26 10-16Q0-16-10-20Z"/>
+      <path fill="#dd554a" d="M-31-32C-28-52-11-64 5-62C22-59 35-48 33-28C31-17-32-16-31-32Z"/>
+      <path fill="#fff8f4" d="M-12-57Q-7-62 4-62C11-54 6-46-2-47Q-9-47-12-57ZM15-51C21-51 32-38 31-34 21-29 11-43 15-51Z"/>
+      <ellipse fill="#fff8f4" cx="-16" cy="-36" rx="4.9" ry="4.5"/>
+      <ellipse fill="#fff8f4" rx="5.2" ry="8.4" transform="translate(3 -35) rotate(-14)"/>
+    </g>
+    <g id="tiny">
+      <g fill="#fff4ec">
+        <ellipse cx="-8" cy="-3" rx="8.7" ry="4" transform="rotate(8)"/>
+        <ellipse cx="7" cy="-5" rx="8.7" ry="4.5" transform="rotate(-7)"/>
+        <ellipse cx="10.5" cy="2.1" rx="7.1" ry="4.1"/>
+        <ellipse cx=".5" cy="5.7" rx="5.7" ry="4.4"/>
+        <ellipse cx="-9" cy="4.1" rx="7.6" ry="3.8"/>
+      </g>
+      <ellipse rx="5.6" ry="3.6" fill="#ffce76"/>
+    </g>
+    <path id="shine" fill="#fffdf4" d="M-2-14Q0-19 2-14L6-6 12-3Q18 0 12 3L6 6 2 15Q0 19-2 15L-6 6-13 2Q-17 0-13-2L-6-6Z"/>
+    <path id="petal" d="M0 2Q1-8 11-5Q13 0 0 2Z" fill="#fff4b3"/>
+    <path id="ray" fill="#f8e8a0" d="M-9-7C-35-43-10-74 10-60C27-49 17-23 10-6Z"/>
+    <g id="eyes" fill="none" stroke="#a64e39" stroke-width="2.8">
+      <path d="M-14-3C-14 5-7 5-7-3M7-3C7 5 14 5 14-3"/>
+    </g>
+    <g id="grass">
+      <path fill="#91bd76" d="M-31 4Q-40-16-53-21Q-27-23-20-11Q-24-37-33-44Q-7-38-6-11Q3-36 23-33Q11-28 11-5Q24-14 48-9Q34-6 31 4Z"/>
+      <path fill="#accd83" d="M-5 5Q-24-4-26-30Q-6-27-5-7Q-2-32 14-40Q16-19 5-7Q17-23 31-17L17 5Z"/>
+    </g>
+  </defs>
+
+  <!-- Deep woods behind the sloping glade -->
+  <path fill="#c4e4de" d="M0 0H720V350H0Z"/>
+  <path fill="#94b979" d="M0 49Q109 10 194 0H720V171H0Z"/>
+  <path fill="#749e5f" d="M91 57L125 0H144L141 59ZM207 67L241 0H253L264 69Z"/>
+  <path fill="#54885c" d="M93 49Q118 34 120 0H137Q138 27 129 57Z"/>
+  <path fill="#ceda85" d="M247 0C250 18 266 33 285 28Q301 57 328 44Q348 70 365 49C391 88 432 65 437 39Q479 48 493 0Z"/>
+  <path fill="#bfd47c" d="M536 0H720V52Q692 65 651 47Q627 72 597 64Q554 89 536 0Z"/>
+  <path fill="url(#hill)" d="M0 14Q206 47 414 86T720 91V350H0Z"/>
+  <path fill="url(#sun)" d="M141 0H199L161 152H73ZM170 0H213L282 210H156Z"/>
+  <path fill="#bed4a5" d="M0 137Q104 134 285 169T720 188V350H0Z"/>
+  <path fill="#f2d3b3" d="M0 165Q80 177 157 205T108 244L0 252Z"/>
+  <path fill="#e4b88e" d="M0 193Q40 181 61 198Q63 214 0 231ZM98 225Q109 206 135 218Q157 243 103 234Z"/>
+  <path fill="#b8d697" d="M34 253Q28 237 10 235Q41 232 50 243Q45 221 60 229L69 244Q77 216 83 244L111 246Z"/>
+  <path fill="#c38862" d="M-6 0H44Q38 99 55 145L37 151 24 142 7 149-6 151Z"/>
+  <path fill="#ab6b45" d="M14 47Q24 111 39 139Q25 128 14 47Z"/>
+  <use href="#mushroom" transform="translate(5 148) rotate(-12) scale(1.28)"/>
+  <use href="#mushroom" transform="translate(83 160) rotate(13) scale(1.03)"/>
+  <use href="#tiny" transform="translate(118 179) scale(.89)"/>
+  <use href="#tiny" transform="translate(60 268) scale(1.48)"/>
+  <use href="#tiny" transform="translate(653 107) rotate(9)"/>
+  <path fill="#c08155" d="M427-7H472Q497 33 528 83Q535 92 542 78Q558 28 554-7H573L575 23L602-7H633Q546 63 585 221L607 252Q578 245 563 249L571 250Q545 250 524 252Q487 247 449 252L464 234 434 247Q490 201 484 137Q486 50 427-7Z"/>
+  <path fill="#ad704b" d="M457 16Q499 83 489 126Q484 51 457 16ZM534 134Q517 222 533 249Q507 231 534 134ZM557 92Q569 40 608 8Q568 53 557 92ZM500 205Q494 233 478 248Q486 230 500 205Z"/>
+  <path fill="#96bd73" d="M489 250Q488 235 459 234L474 246Q454 238 421 253Q466 264 606 259L660 270Q624 228 568 238L550 230 547 237Q532 226 521 243L513 233Q502 232 489 250Z"/>
+  <path fill="#055f44" d="M651 223Q689 171 615 111C665 107 678 173 676 187C684 154 705 141 714 149Q696 167 684 218Z"/>
+  <path fill="#739d59" d="M640 215Q567 230 537 159Q619 137 640 215"/>
+  <path fill="#609357" d="M555 166Q600 170 630 206Q593 178 555 166Z"/>
+  <path fill="#f6a6a4" d="M719 148C684 130 702 89 724 80V157Z"/>
+  <g transform="translate(-12 0)">
+    <path fill="#ffe7f7" d="M599 197C603 154 674 158 683 190Q711 173 744 183V258Q710 282 691 261C689 293 627 277 618 261Q585 271 570 249Q535 203 599 197Z"/>
+    <path fill="#efd6e6" d="M602 196Q635 192 659 232Q640 209 602 196M684 188Q664 201 661 232Q661 205 684 188M724 222Q696 212 658 232Q691 219 724 222M684 268Q690 244 658 232Q686 251 684 268M619 261Q616 240 658 232Q622 245 619 261Z"/>
+    <path fill="#ffce66" d="M647 229Q628 213 649 218Q645 198 660 216Q678 207 666 223Q696 228 675 232Z"/>
+  </g>
+
+  <!-- Three little faces nod off at different phases of the breeze -->
+  <g class="daisy">
+    <path fill="#066349" d="M230 257Q238 251 246 221Q254 171 233 116L245 115Q263 170 257 213Q252 248 239 260Z"/>
+    <path fill="#328867" d="M248 181C278 174 313 130 331 163C302 152 284 206 248 181Z"/>
+    <path fill="#065d46" d="M244 214Q233 212 229 199C250 170 197 131 143 152Q165 157 176 184Q189 206 224 201Q226 215 245 219Z"/>
+    <path fill="#055541" d="M170 155Q201 156 225 199Q195 161 170 155Z"/>
+    <g transform="translate(234 104) rotate(-7)">
+      <use href="#ray"/>
+      <use href="#ray" transform="rotate(45)"/>
+      <use href="#ray" transform="rotate(90)"/>
+      <use href="#ray" transform="rotate(135)"/>
+      <use href="#ray" transform="rotate(180)"/>
+      <use href="#ray" transform="rotate(225)"/>
+      <use href="#ray" transform="rotate(270)"/>
+      <use href="#ray" transform="rotate(315)"/>
+      <circle r="21.7" fill="#faca61"/>
+      <use href="#eyes" transform="translate(0 1) scale(.83 1.06)"/>
+      <path fill="#a64e39" d="M-2.8 .4Q0 4 2.8 .4Q1.8 6-1 5Q-3 4-2.8 .4Z"/>
+    </g>
+  </g>
+  <g class="tulip">
+    <path fill="#005839" d="M351 249Q324 213 361 147L367 150Q335 211 362 250Z"/>
+    <path fill="#005b41" d="M340 230Q310 217 315 179Q316 167 330 161Q338 169 334 190Q335 218 344 219Q366 178 401 216Q383 222 353 211L348 222Z"/>
+    <g transform="translate(381 134) rotate(22)">
+      <path fill="#eba2ce" d="M-19 15Q-38-19-11-40Q14-38 18 11Z"/>
+      <path fill="#ffb9df" d="M-12 30C-33 23-38 1-29-42Q-9-40 2-5Q9-29 30-30Q35 25 9 31Z"/>
+      <path fill="#f4abd5" d="M-11-28Q3-11 2 6Q2-12 17-24L13-26Q7-24 2-9Z"/>
+      <ellipse fill="#ffb9df" cy="21" rx="20" ry="11"/>
+      <use href="#eyes" transform="translate(0 9)"/>
+      <path d="M-3 16Q0 22 3 16" fill="none" stroke="#ab5946" stroke-width="2.7"/>
+    </g>
+  </g>
+  <g class="bell">
+    <path fill="#075e41" d="M419 251Q467 213 455 170H462Q475 214 426 253Z"/>
+    <path fill="#005c43" d="M450 222C402 211 391 182 403 161Q410 188 424 195Q455 209 461 220C497 175 508 127 561 143Q523 152 505 196Q490 234 450 222Z"/>
+    <g transform="translate(454 154) rotate(-14)">
+      <path fill="#d8a5ef" d="M-17 14Q-29-32-11-28Q-7-27-4-19Q5-39 14-21Q29-32 24 2Q21 18 2 33Z"/>
+      <path fill="#e9bef5" d="M-2 30C-21 21-31 1-24-19Q-21-25-15-24Q-7-24-6-8C-6-36 13-33 13-10C14-29 24-26 25-13Q29 12 3 34Z"/>
+      <use href="#eyes" transform="translate(2 5) scale(.94)"/>
+      <ellipse cx="2" cy="14" rx="3" ry="3.7" fill="#aa5448"/>
+    </g>
+  </g>
+  <use href="#grass" transform="translate(233 260) scale(.94 .68)"/>
+  <use href="#grass" transform="translate(389 251) scale(1.58 .83)"/>
+  <g transform="translate(148 92)"><use class="star" href="#shine"/></g>
+  <g transform="translate(468 110)"><use class="star two" href="#shine"/></g>
+  <g transform="translate(279 233) scale(.48)"><use class="star three" href="#shine"/></g>
+  <g transform="translate(505 227) scale(.59)"><use class="star" href="#shine"/></g>
+  <g transform="translate(107 12)"><use class="petal" href="#petal"/></g>
+  <g transform="translate(410 5)"><use class="petal second" href="#petal"/></g>
+
+  <!-- Soft green path with an unbroken bottom edge for the planner's progress rail -->
+  <path fill="#98c57d" d="M0 305Q39 287 124 291L153 290Q150 276 172 284L180 290 197 287 202 293 291 296Q329 296 351 301L414 299 422 294Q429 288 436 299Q658 275 720 288V350H0Z"/>
+  <g fill="#faeb9e">
+    <ellipse rx="10" ry="4" transform="translate(121 313) rotate(11)"/>
+    <ellipse rx="6.4" ry="3.8" transform="translate(157 321) rotate(-4)"/>
+    <circle cx="115" cy="334" r="4"/>
+  </g>
+
+  <!-- Little walker. Feet cross behind the spotted feathers, the pack lags slightly. -->
+  <ellipse cx="360" cy="338" rx="26" ry="4.1" fill="#699056" opacity=".37"/>
+  <ellipse cx="360" cy="337.1" rx="15" ry="2.9" fill="#587b54" opacity=".34"/>
+  <path class="left" fill="#49505e" d="M351 327H358L359 332Q367 333 363 336Q349 339 351 333Z"/>
+  <path class="right" fill="#686879" d="M358 326H365V333Q375 333 369 337Q356 339 358 332Z"/>
+  <g class="hiker">
+    <path fill="#f9cb92" d="M353 324C333 325 327 315 336 315L349 314Z"/>
+    <path fill="#414553" d="M342 293Q374 283 381 305Q390 328 367 332Q335 337 342 293Z"/>
+    <path fill="url(#down)" d="M346 308Q352 320 372 316Q383 315 382 310Q386 330 364 332Q340 332 346 308Z"/>
+    <path fill="#7b8498" d="M337 291C332 263 373 262 377 283Q381 295 370 303L350 302Z"/>
+    <path fill="#ffce97" d="M355 298C362 296 355 275 368 277Q378 278 379 290Q379 304 367 303Z"/>
+    <ellipse class="eye" cx="373" cy="287" rx="2.9" ry="3.4" fill="#36251f"/>
+    <ellipse cx="366" cy="293" rx="3.8" ry="2.1" fill="#f69f7e"/>
+    <path fill="#493228" d="M378 284Q384 284 385 289Q381 291 377 289Z"/>
+    <path fill="#d83a38" d="M357 297Q368 302 377 298Q380 300 375 303L379 309 373 307 370 311 366 304 357 302Z"/>
+    <g class="pack">
+      <path fill="#b23532" d="M334 315Q322 312 324 298Q327 279 349 286Q360 289 362 311Q357 316 334 315Z"/>
+      <path fill="#d74340" d="M326 302C323 286 344 279 355 290Q362 297 358 309Q354 314 337 312Q325 311 326 302Z"/>
+      <path fill="#ed7772" d="M329 302Q327 288 341 288Q333 291 332 301Q331 305 329 302Z"/>
+      <path fill="#bd3931" d="M338 298Q340 295 348 297L347 302Q342 300 338 304Z"/>
+    </g>
+    <path class="wing" fill="#2c2d36" d="M341 307Q341 295 353 300Q366 302 372 312Q375 323 351 317Q341 314 341 307Z"/>
+  </g>
+</svg>

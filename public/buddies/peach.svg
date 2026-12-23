@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <title>Ếch má hồng</title>
+  <path fill="#bfd668" d="M14 34C10 12 37 5 44 24Q50 23 56 24C63 5 90 12 86 34C104 41 101 67 86 76C67 87 33 87 14 76C-1 67-4 41 14 34Z"/>
+  <ellipse cx="17" cy="54" rx="9" ry="8" fill="#f39773"/>
+  <ellipse cx="83" cy="54" rx="9" ry="8" fill="#f39773"/>
+  <circle cx="29" cy="34" r="5" fill="#687a2f"/>
+  <circle cx="71" cy="34" r="5" fill="#687a2f"/>
+  <path d="M27 48C32 63 68 63 73 48" fill="none" stroke="#738639" stroke-width="7" stroke-linecap="round"/>
+</svg>

@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { useSkin, illustrated } from "../lib/skin";
+import { useSkin, illustrated, isWellbeing } from "../lib/skin";
 import { Heart, CloudRain, Cloud, CloudSun, Sun, Rainbow } from "lucide-react";
 import { requestJson } from "../lib/planner-store";
 import { advance } from "../lib/catalog";
@@ -63,17 +63,39 @@ export function useMoods(date) {
   return { moods, save, error };
 }
 const labels = ["Nặng lòng", "Mỏi mệt", "Bình an", "Vui tươi", "Hân hoan"];
+const faces = ["😔", "😕", "😌", "😊", "🥰"];
 const skies = [CloudRain, Cloud, CloudSun, Sun, Rainbow];
 export function Mood({ today, selectedDate, moods, save, error }) {
-  const weather = illustrated(useSkin());
+  const theme = useSkin();
+  const weather = !isWellbeing(theme) && illustrated(theme);
+  const aura = theme === "aura";
   const week = Array.from({ length: 7 }, (_, i) => advance(selectedDate, i - 6));
+  const recorded = week.map((date) => moods[date]).filter(Boolean);
+  const counts =
+    aura &&
+    labels
+      .map((label, i) => ({
+        label,
+        score: i + 1,
+        n: recorded.filter((value) => value === i + 1).length,
+      }))
+      .filter((row) => row.n)
+      .sort((a, b) => b.n - a.n);
   return (
     <div className="mood card">
       <h2>
         <Heart size={20} fill="currentColor" />
         {selectedDate === today ? "Hôm nay bạn thế nào?" : "Tâm trạng trong ngày"}
       </h2>
-      <div>
+      <div className="mood-pick">
+        {aura && (
+          <svg viewBox="0 0 300 56" preserveAspectRatio="none" aria-hidden="true" className="mood-wave">
+            <path
+              fill="#853de6"
+              d="M0 7Q15 0 30 11T60 9T90 9T120 8T150 10T180 11T210 10T240 9T270 9T300 9V45Q285 38 270 46T240 47T210 47T180 46T150 46T120 46T90 44T60 44T30 45T0 44Z"
+            />
+          </svg>
+        )}
         {skies.map((Icon, i) => (
           <button
             key={i}
@@ -82,28 +104,47 @@ export function Mood({ today, selectedDate, moods, save, error }) {
             aria-pressed={moods[selectedDate] === i + 1}
             onClick={() => save(i + 1)}
           >
-            {weather ? (
-              <Icon aria-hidden="true" size={23} strokeWidth={1.65} />
-            ) : (
-              ["😔", "😕", "😌", "😊", "🥰"][i]
-            )}
+            {weather ? <Icon aria-hidden="true" size={23} strokeWidth={1.65} /> : faces[i]}
           </button>
         ))}
       </div>
-      <section className="mood-history" aria-label="Tâm trạng 7 ngày">
-        <p>
-          7 ngày qua <span>{labels[moods[selectedDate] - 1]}</span>
+      {aura && (
+        <p className="mood-chosen" aria-live="polite">
+          {labels[moods[selectedDate] - 1] || "Chọn cảm xúc của bạn"}
         </p>
-        <ol>
-          {week.map((date) => (
-            <li key={date} title={labels[moods[date] - 1] || "Chưa ghi nhận"}>
-              <span>{labels[moods[date] - 1] || "Chưa ghi nhận"}</span>
-              <i style={{ transform: "scaleY(" + (moods[date] || 0) / 5 + ")" }} />
-              <time dateTime={date}>{date.slice(-2)}</time>
-            </li>
-          ))}
-        </ol>
-      </section>
+      )}
+      {aura && recorded.length > 0 ? (
+        <section className="mood-share" aria-label="Tâm trạng 7 ngày">
+          <h3>
+            7 ngày qua <small>{recorded.length} ngày đã ghi</small>
+          </h3>
+          {counts.map(({ label, n, score }) => {
+            const pct = Math.round((n * 100) / recorded.length);
+            return (
+              <div key={label} style={{ "--share": pct + "%" }}>
+                <span aria-hidden="true">{faces[score - 1]}</span>
+                {label}
+                <b>{pct}%</b>
+              </div>
+            );
+          })}
+        </section>
+      ) : (
+        <section className="mood-history" aria-label="Tâm trạng 7 ngày">
+          <p>
+            7 ngày qua <span>{labels[moods[selectedDate] - 1]}</span>
+          </p>
+          <ol>
+            {week.map((date) => (
+              <li key={date} title={labels[moods[date] - 1] || "Chưa ghi nhận"}>
+                <span>{labels[moods[date] - 1] || "Chưa ghi nhận"}</span>
+                <i style={{ transform: "scaleY(" + (moods[date] || 0) / 5 + ")" }} />
+                <time dateTime={date}>{date.slice(-2)}</time>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
       {error && (
         <button className="error" onClick={() => save(error.score, error.day)}>
           Chưa lưu được tâm trạng. Thử lại

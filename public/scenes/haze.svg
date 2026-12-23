@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="live" viewBox="0 0 314 310">
+  <title>Mây lim dim</title>
+  <desc>Đám mây xanh nhạt có đôi mắt lim dim, mỉm cười và nghiêng đầu khe khẽ.</desc>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      :root:target .head { transform-origin:157px 205px; animation:sigh 6.4s ease-in-out infinite }
+      :root:target .lids { transform-origin:157px 70px; animation:doze 8.6s ease-in-out infinite }
+      :root:target .look { animation:glance 8.6s ease-in-out infinite }
+      @keyframes sigh {
+        0%,100% { transform:none }
+        46% { transform:translateY(-4px) rotate(2.5deg) }
+      }
+      @keyframes doze {
+        0%,18%,24%,58%,67%,100% { transform:none }
+        21%,62%,63% { transform:scaleY(2.06) }
+      }
+      @keyframes glance {
+        0%,20%,62%,100% { transform:none }
+        23%,58% { transform:translateX(-6px) }
+      }
+    }
+  </style>
+  <defs>
+    <radialGradient id="blur">
+      <stop stop-color="#7193f3"/>
+      <stop offset=".39" stop-color="#91adfa"/>
+      <stop offset=".68" stop-color="#afc6fd" stop-opacity=".78"/>
+      <stop offset=".87" stop-color="#c2cffe" stop-opacity=".43"/>
+      <stop offset="1" stop-color="#dbe2ff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="feet" x1=".37" y1="0" x2=".57" y2="1">
+      <stop stop-color="#dfe6f7"/><stop offset=".44" stop-color="#bdcdf5"/><stop offset="1" stop-color="#779cf8"/>
+    </linearGradient>
+    <linearGradient id="blue" x2=".36" y2="1">
+      <stop stop-color="#749af9"/><stop offset="1" stop-color="#628aea"/>
+    </linearGradient>
+    <pattern id="dust" patternUnits="userSpaceOnUse" width="17" height="13">
+      <path stroke="white" stroke-width=".9" opacity=".3" d="M2 1h1m3 2h1m8-1h1M0 4h1m2 1h1m6-3h1m2 4h1M1 8h1m3-1h1m3-2h1m-3 7h1m3-1h1m3-2h1M4 11h1m3-3h1m4 0h1"/>
+      <path stroke="#3f61c4" stroke-width="1" opacity=".19" d="M1 2h1m2 1h1m3-2h1m4 2h1m2 2h1M4 8h1m1-3h1m3 3h1m3 3h1M1 12h1m4-3h1m1 1h1m3-5h1m0-4h1"/>
+    </pattern>
+    <path id="legs" d="M106 232Q126 239 148 241V301H100Q106 296 106 283ZM166 241Q189 238 208 232V283Q208 297 214 301H166Z"/>
+    <path id="eyelids" d="M90 65H224V109H90Z"/>
+    <clipPath id="eyes">
+      <ellipse cx="124" cy="109" rx="30" ry="39"/>
+      <ellipse cx="190" cy="109" rx="30" ry="39"/>
+    </clipPath>
+    <mask id="fade">
+      <circle fill="url(#blur)" cx="157" cy="125" r="123"/>
+    </mask>
+  </defs>
+  <use href="#legs" fill="url(#feet)"/>
+  <use href="#legs" fill="url(#dust)"/>
+  <g class="head">
+    <circle cx="157" cy="125" r="123" fill="url(#blur)"/>
+    <circle cx="157" cy="125" r="123" mask="url(#fade)" fill="url(#dust)"/>
+    <g clip-path="url(#eyes)">
+      <path fill="white" d="M93 69H221V149H93Z"/>
+      <g class="look">
+        <ellipse cx="133" cy="109" rx="12" ry="19"/>
+        <ellipse cx="181" cy="109" rx="12" ry="19"/>
+      </g>
+      <g class="lids">
+        <use href="#eyelids" fill="url(#blue)"/>
+        <use href="#eyelids" fill="url(#dust)"/>
+      </g>
+    </g>
+    <path fill="none" stroke="#172444" stroke-linecap="round" stroke-width="4" d="M144 168C147 179 165 179 170 168"/>
+  </g>
+</svg>

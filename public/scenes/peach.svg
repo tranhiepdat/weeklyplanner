@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="live" viewBox="0 0 360 280">
+  <title>Ếch bên vườn đào</title>
+  <desc>Chú ếch xanh má hồng ngồi bên hoa đào, mỉm cười khi cánh hoa khẽ đung đưa.</desc>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      :root:target .petal { transform-origin:125px 151px; animation:sway 9s ease-in-out infinite }
+      :root:target .frog { transform-origin:180px 245px; animation:rest 4.4s ease-in-out infinite }
+      :root:target .eyes { transform-origin:180px 107px; animation:blink 6.3s ease-in-out infinite }
+      :root:target .mouth { transform-origin:180px 126px; animation:grin 6.3s ease-in-out infinite }
+      :root:target .glint { transform-origin:284px 75px; animation:shine 5.4s ease-in-out infinite }
+      @keyframes sway {
+        0%,100% { transform:rotate(-2deg) }
+        47% { transform:rotate(4deg) }
+      }
+      @keyframes rest {
+        0%,100% { transform:none }
+        42% { transform:scale(.993,1.025) }
+      }
+      @keyframes blink {
+        0%,21%,26%,78%,83%,100% { transform:none }
+        23.5%,80.5% { transform:scaleY(.06) }
+      }
+      @keyframes grin {
+        0%,23%,80%,100% { transform:none }
+        37%,58% { transform:scale(1.06,1.24) translateY(-3px) }
+      }
+      @keyframes shine { 50% { transform:scale(.72) rotate(12deg) } }
+    }
+  </style>
+  <defs>
+    <radialGradient id="leaf" cx=".43" cy=".55" r=".62">
+      <stop stop-color="#d4e5a5"/><stop offset="1" stop-color="#e2e7bf"/>
+    </radialGradient>
+    <radialGradient id="bloom" cx=".45" cy=".68" r=".77">
+      <stop stop-color="#ffd4ca"/><stop offset="1" stop-color="#fbe5e6"/>
+    </radialGradient>
+    <linearGradient id="body" x1=".22" y1="0" x2=".68" y2="1">
+      <stop stop-color="#c2d770"/><stop offset="1" stop-color="#b6cf67"/>
+    </linearGradient>
+    <path id="leg" d="M155 241C151 220 143 216 131 196C120 177 100 155 84 156C59 158 64 200 96 225C72 222 69 241 90 241Z"/>
+    <path id="arm" d="M132 195C133 206 149 215 151 231Q152 237 143 239C135 241 135 245 142 245H160C167 244 166 236 165 229Q163 211 153 196C143 184 131 184 132 195Z"/>
+  </defs>
+  <g class="petal">
+    <path d="M64 74C49 25 101-2 134 30C171-2 214 22 210 64C258 54 285 99 257 132C286 168 262 202 224 203C221 245 174 270 142 244C114 287 53 271 52 227C-2 223-14 172 24 146C-10 116 18 58 64 74Z" fill="url(#bloom)"/>
+    <circle cx="47" cy="120" r="9" fill="#ffd395"/>
+    <circle cx="58" cy="231" r="6" fill="#ffbc8b"/>
+    <path d="M98 51C102 66 103 67 118 71C102 75 102 77 98 91C94 77 93 75 78 71C93 66 94 66 98 51Z" fill="#fbf4bc"/>
+  </g>
+  <path d="M222 260C187 242 205 197 243 199C234 165 260 136 288 143C293 110 335 109 347 141C368 190 328 210 329 233C330 260 296 281 272 265Q248 255 222 260Z" fill="url(#leaf)"/>
+  <path class="glint" d="M281 59Q284 46 288 59L290 66Q291 69 294 69L303 72Q315 76 302 79L293 81Q290 82 289 86L287 94Q284 104 281 93L278 83L267 79Q256 76 268 72L277 69Z" fill="#ffc68d"/>
+  <circle cx="326" cy="99" r="5" fill="#f59f86"/>
+  <circle cx="294" cy="221" r="7" fill="#ffb190"/>
+  <g class="frog">
+    <g fill="#b6cc6a">
+      <use href="#leg"/><use href="#leg" transform="translate(360) scale(-1 1)"/>
+    </g>
+    <path d="M125 130Q179 107 235 130C261 173 243 200 250 223Q245 240 225 241H135Q111 238 110 223C117 199 99 177 125 130Z" fill="url(#body)"/>
+    <path d="M151 200Q180 165 209 200L207 238Q180 246 153 238Z" fill="#fff5df"/>
+    <g fill="#869848">
+      <use href="#arm"/><use href="#arm" transform="translate(360) scale(-1 1)"/>
+    </g>
+    <path fill="url(#body)" d="M120 109C113 76 154 65 164 92Q180 90 196 92C207 65 247 76 240 109C274 119 270 153 246 165C212 184 148 184 114 165C90 153 86 119 120 109Z"/>
+    <g fill="#f19973">
+      <ellipse cx="118" cy="135" rx="15" ry="12" transform="rotate(19 118 135)"/>
+      <ellipse cx="242" cy="135" rx="15" ry="12" transform="rotate(-19 242 135)"/>
+    </g>
+    <g class="eyes" fill="#78883e">
+      <ellipse cx="141" cy="106" rx="6.7" ry="7.3"/>
+      <ellipse cx="219" cy="106" rx="6.7" ry="7.3"/>
+    </g>
+    <path class="mouth" d="M136 126C149 152 211 152 224 126" fill="none" stroke="#7d9040" stroke-linecap="round" stroke-width="10"/>
+  </g>
+</svg>

@@ -17,7 +17,7 @@ const initial = () =>
     session: i === 3 ? "🌙 Tối" : "🌅 Sáng",
     done: i === 4,
   }));
-async function setup(page, tasks = initial()) {
+async function setup(page, tasks = initial(), moods = {}) {
   const writes = [],
     updates = [];
   const errors = [];
@@ -30,7 +30,7 @@ async function setup(page, tasks = initial()) {
     const send = (json) => route.fulfill({ json });
     if (path === "/api/tasks") return send({ tasks, mode: "snapshot", syncedAt: day + "T05:00:00Z" });
     if (path === "/api/verse") return send({ en: "Love", vi: "Hãy làm mọi việc vì yêu thương." });
-    if (path === "/api/mood") return send({ moods: {} });
+    if (path === "/api/mood") return send({ moods });
     if (path === "/api/projects") return send({ projects: [] });
     if (path === "/api/update") {
       const body = req.postDataJSON();
@@ -171,7 +171,9 @@ test("six new themes keep flat tasks and moving priority icons on phones and des
           cards
             .filter((card) => {
               const style = getComputedStyle(card);
-              return style.borderWidth !== "0px" || style.boxShadow !== "none" || style.outlineStyle !== "none";
+              return (
+                style.borderWidth !== "0px" || style.boxShadow !== "none" || style.outlineStyle !== "none"
+              );
             })
             .map((card) => card.dataset.row),
         );
@@ -500,7 +502,10 @@ test("completed tasks and progress stay grouped by session on desktop and mobile
   expect(errors).toEqual([]);
 });
 
-test("task hover previews a check and row padding toggles without opening edit", async ({ page }) => {
+test("Apple Picnic previews a check on hover and row padding toggles without opening edit", async ({
+  page,
+}) => {
+  await page.addInitScript(() => localStorage.setItem("dat-theme", "radish"));
   await page.setViewportSize({ width: 1300, height: 1050 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   const { updates, errors } = await setup(page);
@@ -529,5 +534,98 @@ test("task hover previews a check and row padding toggles without opening edit",
       { id: "1", done: false },
     ]);
   await expect(page.getByRole("dialog")).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test("wellbeing themes keep day selection usable on mobile and desktop and persist after reload", async ({
+  page,
+}) => {
+  test.setTimeout(150000);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const phone = { width: 390, height: 844 };
+  await page.setViewportSize(phone);
+  const { errors } = await setup(page);
+  const theme = page.locator("html[data-wellbeing]");
+  const scene = page.locator(".scenery img");
+  const today = name(page, "Thứ Sáu " + day);
+  const tomorrow = name(page, "Thứ Bảy 2026-09-12");
+  const priority = row(page, "1");
+  for (const [skin, label] of [
+    ["trail", "Forest Walk"],
+    ["tide", "Still Water"],
+    ["lime", "Lime"],
+    ["haze", "Blue Mist"],
+    ["peach", "Peach"],
+    ["aura", "Aura"],
+  ]) {
+    await page.setViewportSize(phone);
+    await name(page, "Đổi giao diện").click();
+    await name(page, label).click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(theme).toHaveAttribute("data-skin", skin);
+    expect(await page.evaluate(() => localStorage.getItem("dat-theme"))).toBe(skin);
+    await expect(scene).toHaveAttribute("src", `/scenes/${skin}.svg?motion=1#live`);
+    await scene.evaluate((img) => img.decode());
+    for (const width of [phone.width, 1280]) {
+      await test.step(`${label} at ${width}px`, async () => {
+        await page.setViewportSize({ width, height: phone.height });
+        await page.evaluate(() => document.fonts.ready);
+        await expect(page.locator(".agenda .task").first()).toBeInViewport();
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+        await expect(priority).toHaveAttribute("data-important", "true");
+        await expect(priority.locator(".thread")).toHaveCount(0);
+        await tomorrow.click();
+        await expect(tomorrow).toHaveAttribute("aria-pressed", "true");
+        await expect(active(page)).toHaveCount(0);
+        await today.click();
+        await expect(today).toHaveAttribute("aria-pressed", "true");
+        await expect(active(page)).toHaveCount(4);
+      });
+    }
+  }
+  await page.reload();
+  await expect(theme).toHaveAttribute("data-skin", "aura");
+  await expect(scene).toHaveAttribute("src", "/scenes/aura.svg?motion=1#live");
+  await expect(active(page)).toHaveCount(4);
+  expect(errors).toEqual([]);
+});
+
+test("Forest Walk, Lime and Aura reflect actual task and mood records", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 360, height: 800 });
+  const tasks = initial();
+  tasks.push({ ...tasks[4], id: "yesterday", date: "2026-09-10" });
+  const { updates, errors } = await setup(page, tasks, {
+    "2026-09-04": 2,
+    "2026-09-05": 4,
+    "2026-09-09": 4,
+    [day]: 3,
+  });
+  const trail = page.getByRole("progressbar", { name: "Hành trình trong ngày" });
+  await expect(trail).toHaveAttribute("aria-valuenow", "20");
+  const task = row(page, 1);
+  await expect(task.locator(".potential")).toHaveText("16");
+  await expect(task.locator(".checkbox svg")).toHaveCSS("opacity", "1");
+  await expect(task.getByRole("checkbox")).not.toBeChecked();
+  await task.locator(".task-title").click();
+  await expect(trail).toHaveAttribute("aria-valuenow", "40");
+  await expect(task.locator(".potential")).toHaveCount(0);
+  await expect(task.locator(".points")).toHaveText("+16");
+  await name(page, "Hoàn tác").click();
+  await expect(trail).toHaveAttribute("aria-valuenow", "20");
+  await expect.poll(() => updates.length).toBe(2);
+  const pick = async (label) => {
+    await name(page, "Đổi giao diện").click();
+    await name(page, label).click();
+  };
+  await pick("Lime");
+  await expect(page.locator(".days [aria-current] .habit-dot")).toHaveText("1/5");
+  await expect(page.locator(".habit-dot[data-finished]")).toHaveCount(1);
+  await pick("Aura");
+  await expect(page.locator(".mood-chosen")).toHaveText("Bình an");
+  await name(page, "Thống kê").click();
+  await expect(page.locator(".mood-share small")).toHaveText("3 ngày đã ghi");
+  await expect(page.locator(".mood-share b")).toHaveText(["67%", "33%"]);
+  await expect(page.locator(".mood-share")).not.toContainText("Mỏi mệt");
   expect(errors).toEqual([]);
 });

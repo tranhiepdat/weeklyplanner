@@ -17,6 +17,7 @@ import "../styles/gestures.css";
 import "../styles/ambience.css";
 import "../styles/desk.css";
 import "../styles/collection.css";
+import "../styles/wellbeing.css";
 import { PlannerProvider } from "../components/PlannerProvider";
 
 export default function App({ Component, pageProps }) {

@@ -6,7 +6,8 @@
   border: 1px solid var(--line);
   border-radius: var(--radius);
   color: var(--ink);
-  background: var(--paper);
+  background: var(--stats-paper, var(--paper));
+  border-width: var(--stats-line, 1px);
   box-shadow: var(--shadow);
   font-size: 0.84rem;
   font-weight: 700;

@@ -30,7 +30,7 @@ import { Mood, useMoods } from "../components/Mood";
 import { Board } from "../components/Board";
 import { advance, dayIndex, dayNames, shortDate, weekOf } from "../lib/catalog";
 import { taskBaseScore } from "../lib/analytics";
-import { inCollection, SkinContext } from "../lib/skin";
+import { defaultSkin, inCollection, isWellbeing, SkinContext } from "../lib/skin";
 import { useFeedback } from "../lib/feedback";
 import { sound, tune } from "../lib/sound";
 
@@ -99,7 +99,7 @@ export default function Home() {
   const planner = usePlanner();
   useFeedback();
   const { today, tasks, sync, isDemo, getSnapshot, changeBoard, undoBoard } = planner;
-  const [theme, setTheme] = useState(() => pref("theme", themes, "radish"));
+  const [theme, setTheme] = useState(() => pref("theme", themes, defaultSkin));
   const [tab, setTab] = useState(() => pref("tab", { plan: 1, stats: 1, word: 1 }, "plan"));
   const [mode, setMode] = useState(() => pref("sortmode", modes, "priority"));
   const [selected, setDate] = useState(today);
@@ -149,6 +149,7 @@ export default function Home() {
   useEffect(() => {
     document.documentElement.dataset.skin = theme;
     document.documentElement.toggleAttribute("data-collection", inCollection(theme));
+    document.documentElement.toggleAttribute("data-wellbeing", isWellbeing(theme));
   }, [theme]);
   function selectTab(next) {
     setTab(next);
@@ -328,6 +329,9 @@ export default function Home() {
     </button>
   );
   const showPlan = tab === "plan";
+  const remaining = dayTasks.filter((t) => !t.done).length;
+  const moodCard = <Mood {...mood} selectedDate={selected} today={today} />;
+  const moodFirst = theme === "aura" && showPlan;
   const showStats = tab === "stats" || (wide && showPlan);
   const banner = (
     <Banner
@@ -370,12 +374,21 @@ export default function Home() {
           )}
         </div>
         {showPlan && banner}
+        {moodFirst && moodCard}
         <div className="workspace">
           {showPlan && (
             <div className="agenda card">
               <WeekStrip days={days} date={selected} today={today} weekTasks={weekTasks} onDate={pickDate} />
               <div className="actions">
-                <h2>{selected === today ? "Việc hôm nay" : "Công việc"}</h2>
+                <h2>
+                  {isWellbeing(theme) && dayTasks.length
+                    ? remaining
+                      ? "Còn " + remaining + " việc"
+                      : "Đã xong cả ngày"
+                    : selected === today
+                      ? "Việc hôm nay"
+                      : "Công việc"}
+                </h2>
                 {recent && (
                   <button
                     className="plain recent-undo"
@@ -446,7 +459,7 @@ export default function Home() {
               {refresh}
             </div>
           )}
-          {(showPlan || showStats) && (
+          {((showPlan && !moodFirst) || showStats) && (
             <aside>
               {showStats && (
                 <Stats
@@ -457,7 +470,7 @@ export default function Home() {
                   onDate={pickDate}
                 />
               )}
-              <Mood {...mood} selectedDate={selected} today={today} />
+              {!moodFirst && moodCard}
             </aside>
           )}
           {tab === "word" && <Scripture {...scripture} />}
