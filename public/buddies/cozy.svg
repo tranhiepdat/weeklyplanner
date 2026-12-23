@@ -1,27 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" stroke-linecap="round" stroke-linejoin="round">
- <title>Mực, mèo đưa thư</title>
- <style>@media(prefers-reduced-motion:no-preference){.flash{animation:hello 1.15s ease;transform-origin:88px 64px}@keyframes hello{0%,58%,90%,100%{transform:scaleY(1)}70%{transform:scaleY(.06)}}}</style>
- <path d="M12 51 9 25l4-5 14 6Q36 15 55 12 85 6 90 25l15-9 4 5-5 34q13 33-9 41-19 14-47 9-57-3-36-54Z" stroke="#fffdf4" stroke-width="15" fill="#fffef7"/>
- <g stroke="#301e29" stroke-width="4">
-  <path d="M15 49Q6 18 14 20q6 1 23 15l41-1q28-23 30-15 1 10-4 32 20 50-40 53Q-7 107 15 49Z" fill="#38252f"/>
-  <path d="m18 43-2-15 15 10m56-1 15-11-3 18" fill="#fb8472" stroke="none"/>
-  <g transform="rotate(-10 55 33)">
-   <path d="M23 30Q15 14 50 11q38-2 39 9 1 8-8 14l-6 7-42 3Z" fill="#368675"/>
-   <path d="M28 31q28-7 53 0l-2 10-52 1Z" fill="#165457"/>
-   <path d="M26 40q29-6 52 0-11 13-47 8Z" fill="#bd8346"/>
-   <path d="M43 17h20v15H43z" fill="#ffe694" stroke-width="3"/>
-   <path d="m44 18 9 7 9-7" fill="none" stroke-width="2"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 104 100" fill="none" stroke-linecap="round">
+  <path d="M52 23Q40 8 61 4" stroke="#742929" stroke-width="6"/>
+  <path d="M50 22Q35 28 25 9Q44 3 50 22" fill="#97b839"/>
+  <path d="M53 19C93-1 113 56 86 82Q69 100 51 91Q30 101 13 78C-11 37 21 2 53 19" fill="#d74b45" stroke="#fffbe5" stroke-width="3"/>
+  <g transform="rotate(10 55 60)"><path d="M17 56Q10 22 36 41Q53 35 68 41Q96 20 88 55C107 96-3 103 17 56" fill="#211d21"/>
+    <path d="M21 44q0-10 8-2l-7 5M76 42q9-9 8 4" fill="#dc7d7f"/>
+    <path d="M37 60v2M65 60v2" stroke="#fff4cb" stroke-width="19"/>
+    <path d="M36 60v2M64 60v2" stroke="#211d21" stroke-width="11"/>
+    <path d="M50 70h3" stroke="#e17a84" stroke-width="4"/>
+    <path d="M26 67l-7-2m8 5-6 2m55-5 7-2m-6 5 6 2" stroke="#fff2cc" stroke-width="1.45"/>
   </g>
- </g>
- <g fill="#ffedba">
-  <ellipse cx="39" cy="67" rx="12" ry="14"/>
-  <g class="flash"><ellipse cx="79" cy="65" rx="12" ry="14"/><ellipse cx="77" cy="65" rx="7" ry="10" fill="#221c26"/><circle cx="74" cy="61" r="3.6" fill="white"/></g>
-  <ellipse cx="38" cy="67" rx="7" ry="10" fill="#221c26"/><circle cx="35" cy="63" r="3.6" fill="white"/>
- </g>
- <path d="M54 73q5-4 10 0-4 9-10 0" fill="#f6907b"/>
- <path d="M51 81q5 6 8-2 5 7 9 1M19 69 6 65m12 11L6 80m94-12 14-5m-14 12 14 4" stroke="#fff6be" stroke-width="3" fill="none"/>
- <g transform="translate(62 89) rotate(10)" stroke="#693c30" stroke-width="3">
-  <rect width="36" height="20" rx="3" fill="#fff3bf"/>
-  <path d="m2 2 16 10L34 2" fill="none" stroke="#cc8344"/><circle cx="18" cy="11" r="5" fill="#eb4b31" stroke="none"/>
- </g>
+  <path d="M10 29l7 2 4-5 1 7 7 2-6 4v7l-6-5-7 2 3-7Z" fill="#ffe184"/>
 </svg>

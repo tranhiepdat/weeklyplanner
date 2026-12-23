@@ -1,5 +1,6 @@
 import Head from "next/head";
 import "@fontsource-variable/manrope";
+import "@fontsource-variable/nunito";
 import "@fontsource-variable/lora";
 import "@fontsource-variable/oxanium";
 import "../styles/planner.css";
@@ -14,6 +15,7 @@ import "../styles/priority.css";
 import "../styles/studio.css";
 import "../styles/gestures.css";
 import "../styles/ambience.css";
+import "../styles/desk.css";
 import { PlannerProvider } from "../components/PlannerProvider";
 
 export default function App({ Component, pageProps }) {

@@ -66,7 +66,7 @@ async function setup(page, tasks = initial()) {
   return { writes, updates, errors };
 }
 
-test("eight original themes load on a narrow phone and keep the list in the first viewport", async ({
+test("ten original themes load on a narrow phone and keep the list in the first viewport", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
@@ -74,6 +74,8 @@ test("eight original themes load on a narrow phone and keep the list in the firs
   const { errors } = await setup(page);
   for (const label of [
     "Cutie",
+    "Azure",
+    "Signal",
     "Ocean Glass",
     "Vinyl Club",
     "Hội An",

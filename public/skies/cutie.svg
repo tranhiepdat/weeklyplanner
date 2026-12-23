@@ -1,20 +1,25 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" stroke-linejoin="round" stroke-linecap="round">
+  <title>Dải nơ cúc họa mi</title>
   <defs>
-    <g id="sweets" stroke-linejoin="round">
-      <path d="M-26-7Q-26-30 0-18Q26-29 26-7C28 6 7 28 0 28S-28 7-26-7Z" fill="#ff87a9" stroke="#e35380" stroke-width="2"/>
-      <path d="M-19-19Q-12-31-5-24Q3-39 7-24Q17-29 21-19L7-16 1-9-7-18Z" fill="#8dd8b0" stroke="#64b392" stroke-width="2"/>
-      <path d="M-15-8l1 2M9-9l1 2M-6 4l1 2M7 12v2M18-2v2" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+    <g id="bow" stroke="#ad3672" stroke-width="2.5">
+      <path d="M0-4Q25-27 28-8C35 16 24 20 0 6Q-26 21-28 7C-32-16-26-25 0-4Z" fill="#ff8ab6"/>
+      <path d="M-28 0Q-24 12-5 2L-4 7Q-30 22-28 0M27 0Q28 9 5 2L6 8Q30 21 27 0" fill="#ee558f" stroke="none"/>
+      <path d="M6-2L13-5M5 2L13 4M-5-2L-14-5M-4 1L-11 3" fill="none" stroke-width="2"/>
+      <path fill="#ff679e" d="M-7-1C-7-12 10-10 7 2C7 13-10 9-7-1Z"/>
+      <path d="M-24-6Q-24-12-18-10M19-10L22-10M-3-3L-2-4" fill="none" stroke="#fff" stroke-width="3"/>
     </g>
-    <g id="candy"><path d="M0-12Q3-3 10 0Q2 1 0 12Q-1 2-10 0Q-2-1 0-12" fill="#ffce56" stroke="#fff" stroke-width="2"/></g>
-    <pattern id="cream" patternUnits="userSpaceOnUse" width="240" height="110">
-      <path d="M0 0H240V49Q225 74 210 49Q195 74 180 49Q165 74 150 49Q135 74 120 49Q105 74 90 49Q75 74 60 49Q45 74 30 49Q15 74 0 49Z" fill="#fff7ce" stroke="#fff" stroke-width="5"/>
-      <use href="#sweets" transform="translate(38 43) rotate(19) scale(.64)"/>
-      <use href="#candy" x="103" y="79"/><use href="#candy" x="183" y="50"/>
-      <path d="M130 22l8 6M56 87l9-5M215 94l8-4" stroke="#ff9ac0" stroke-width="6" stroke-linecap="round"/>
-      <path d="M20 80l4 8M162 75l9 4M83 27l-8 6" stroke="#77d2cd" stroke-width="6" stroke-linecap="round"/>
-    </pattern>
-    <linearGradient id="fade" x2="0" y2="1"><stop stop-opacity="0"/><stop offset=".28" stop-color="#fff"/><stop offset=".75" stop-color="#fff"/><stop offset="1" stop-opacity="0"/></linearGradient>
-    <mask id="veil"><path fill="url(#fade)" d="M0 92h1200v190H0Z"/></mask>
+    <path id="heart" fill="#ff7aad" stroke="#ad346e" stroke-width="1.6" d="M0-4C-5-13-16-5-7 4L0 10L7 4C16-5 5-13 0-4Z"/>
+    <g id="daisy" stroke="#bb477f" stroke-width="1.6">
+      <path d="M-5-8C-4-19 6-19 6-8C15-14 21-4 11 1C21 7 12 16 5 10C4 21-7 18-5 9C-14 17-21 6-11 1C-20-5-15-14-5-8Z" fill="#fffdf9"/>
+      <circle r="5.7" fill="#ffe470"/>
+    </g>
+    <path id="star" d="M0-13Q2-4 10 0Q3 1 0 13Q-2 3-10 0Q-2-2 0-13Z" fill="#ffec77" stroke="#b55288" stroke-width="1.7"/>
   </defs>
-  <path d="M0 0h1200v360H0Z" fill="url(#cream)" mask="url(#veil)" opacity=".54"/>
+  <g fill="none">
+      <path d="M-20 95Q143 331 303 128Q435 281 603 120Q731 284 905 130Q1050 302 1230 112" stroke="#f48cbd" stroke-width="13"/>
+      <path d="M-20 95Q143 331 303 128Q435 281 603 120Q731 284 905 130Q1050 302 1230 112" stroke="#fff" stroke-dasharray="10 10" stroke-width="4"/>
+      <path d="M-20 96Q136 408 303 128Q450 359 603 120Q751 373 905 130Q1075 356 1230 112" stroke="#f9a7cf" stroke-dasharray=".25 13" stroke-width="6"/>
+    </g>
+    <use href="#bow" transform="translate(0 127) rotate(-9) scale(1.38)"/><use href="#heart" transform="translate(150 237) rotate(13) scale(1.6)"/><use href="#bow" transform="translate(300 127) rotate(-9) scale(1.38)"/><use href="#heart" transform="translate(450 237) rotate(13) scale(1.6)"/><use href="#bow" transform="translate(600 127) rotate(-9) scale(1.38)"/><use href="#heart" transform="translate(750 237) rotate(13) scale(1.6)"/><use href="#bow" transform="translate(900 127) rotate(-9) scale(1.38)"/><use href="#heart" transform="translate(1050 237) rotate(13) scale(1.6)"/><use href="#bow" transform="translate(1200 127) rotate(-9) scale(1.38)"/>
+    <use href="#daisy" transform="translate(79 200) rotate(0) scale(0.8)"/><use href="#star" transform="translate(50 267) rotate(0) scale(0.64)"/><use href="#daisy" transform="translate(229 186) rotate(19) scale(0.8)"/><use href="#star" transform="translate(200 121) rotate(0) scale(0.95)"/><use href="#daisy" transform="translate(379 174) rotate(38) scale(0.8)"/><use href="#star" transform="translate(350 267) rotate(0) scale(0.95)"/><use href="#daisy" transform="translate(529 181) rotate(57) scale(0.8)"/><use href="#star" transform="translate(500 121) rotate(0) scale(0.64)"/><use href="#daisy" transform="translate(679 188) rotate(76) scale(0.8)"/><use href="#star" transform="translate(650 267) rotate(0) scale(0.95)"/><use href="#daisy" transform="translate(829 184) rotate(95) scale(0.8)"/><use href="#star" transform="translate(800 121) rotate(0) scale(0.95)"/><use href="#daisy" transform="translate(979 191) rotate(114) scale(0.8)"/><use href="#star" transform="translate(950 267) rotate(0) scale(0.64)"/><use href="#daisy" transform="translate(1129 184) rotate(133) scale(0.8)"/><use href="#star" transform="translate(1100 121) rotate(0) scale(0.95)"/>
 </svg>
