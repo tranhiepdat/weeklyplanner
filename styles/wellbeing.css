@@ -342,7 +342,7 @@ html[data-wellbeing] {
     color: var(--ink);
     font-size: 0.82rem;
   }
-  & :is(.agenda, body) .task .shift-day {
+  & :is(.agenda, body) .task .quick-delete {
     grid-row: 2;
     grid-column: 4;
   }
@@ -372,7 +372,7 @@ html[data-wellbeing] {
     width: 25px;
     height: 25px;
   }
-  & .agenda .task .plain:is(.shift-day, .pin) > svg {
+  & .agenda .task .plain:is(.quick-delete, .pin) > svg {
     width: 16px;
     height: 16px;
   }
@@ -1233,7 +1233,7 @@ html[data-skin="lime"] {
     grid-column: 3/5;
     align-self: center;
   }
-  & .agenda .board .task .shift-day {
+  & .agenda .board .task .quick-delete {
     grid-column: 3;
   }
   & .agenda .board .task .more {

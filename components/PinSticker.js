@@ -75,20 +75,19 @@ const signs = {
 function CosmicPin({ type, badge }) {
   return (
     <svg width="35" height="35" viewBox="0 0 40 40" fill="none">
-      <circle cx="20" cy="20" r="18" fill="#0a0c22" stroke="var(--type)" strokeWidth="2" />
-      <path d="M6 25A15 15 0 0 1 23 5M34 15A15 15 0 0 1 17 35" stroke="#efd7a3" />
-      <circle cx="8" cy="33" r="2.3" fill="var(--type)" />
+      <circle cx="20" cy="20" r="18" fill="#0a0c22" stroke="var(--type)" strokeWidth="1.3" />
+      <circle cx="8" cy="33" r="1.7" fill="var(--type)" />
       <path
         d={signs[type] || signs.neutral}
         stroke="#fff9ed"
-        strokeWidth="2.5"
+        strokeWidth="1.8"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
       {!badge && (
         <path
           className="tack"
-          fill="#efd7a3"
+          fill="#e3cfad"
           stroke="#0a0c22"
           d="M31 0Q32 7 40 8Q32 9 31 17Q30 9 22 8Q30 7 31 0Z"
         />
@@ -144,5 +143,43 @@ export function PinSticker({ type, badge = false }) {
         </svg>
       )}
     </span>
+  );
+}
+
+// A fixed corner mark stays recognizable even when the orbit is paused.
+const petal = "M0-13C3-5 5-3 13 0 5 3 3 5 0 13-3 5-5 3-13 0-5-3-3-5 0-13Z";
+const point = "M0-15Q1.5-1.5 13 0Q1.5 1.5 0 15Q-1.5 1.5-13 0Q-1.5-1.5 0-15Z";
+const folded = "M0-14 4-4 13 0 4 4 0 14-4 4-13 0-4-4Z";
+const stars = {
+  trail: { shape: petal, fill: "#266646", core: "#ffe79c" },
+  tide: { shape: point, fill: "#147483", core: "#c3fff1" },
+  lime: { shape: folded, fill: "#d6fa67", core: "#202419" },
+  haze: { shape: point, fill: "#c5d4ff", core: "#4654be" },
+  peach: { shape: petal, fill: "#c95438", core: "#ffe698" },
+  cosmic: { shape: point, fill: "#fff8e8", core: "#101330" },
+  radish: { shape: petal, fill: "#dc4932", core: "#ffdf70" },
+  apple: { shape: folded, fill: "#456834", core: "#fff5bd" },
+  meadow: { shape: petal, fill: "#506e39", core: "#ffde89" },
+  ribbon: { shape: folded, fill: "#ffabe5", core: "#fff4fb", edge: "#853981" },
+  cutie: { shape: petal, fill: "#ffda69", core: "#fff7db", edge: "#9c3b61" },
+  light: { shape: point, fill: "#b06c21", core: "#fff8d3" },
+  nature: { shape: folded, fill: "#286749", core: "#d0ed95" },
+};
+
+export function PinStar() {
+  const theme = useSkin();
+  const { shape, fill, core, edge } = stars[theme] || stars.trail;
+  return (
+    <svg
+      className="pin-star"
+      viewBox="-16 -16 32 32"
+      width="24"
+      height="24"
+      focusable="false"
+      aria-hidden="true"
+    >
+      <path d={shape} fill={fill} stroke={edge} strokeWidth="2" strokeLinejoin="round" />
+      <path d="M0-5Q1-1 4 0Q1 1 0 5Q-1 1-4 0Q-1-1 0-5" fill={core} />
+    </svg>
   );
 }

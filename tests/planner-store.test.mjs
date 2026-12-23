@@ -522,3 +522,127 @@ test("a backdated task stays put across reloads until the next Vietnam midnight"
   await store.rollover("2026-09-08");
   assert.deepEqual(store.getSnapshot().tasks.map(t => t.date), ["2026-09-08", "2026-09-08"]);
 });
+
+test("quick deletion and immediate undo keep identity, queue order and earlier board changes", async () => {
+  const archive = deferred();
+  const row = task({ project: ["KUN"], priority: ["🟡 Important"] });
+  const { store, requests } = fixture({ handle: (url, { method, body }) => {
+    if (url.startsWith("/api/tasks")) return snapshot([row]);
+    if (url === "/api/update") return { task: Object.assign({}, row, body) };
+    if (url === "/api/delete" && method === "POST") return archive.promise;
+    if (url === "/api/delete" && method === "PATCH") return { task: { ...row, done: true, name: "Renamed" } };
+    throw new Error("Unexpected request");
+  } });
+  await store.sync();
+  const toggle = store.changeBoard("toggle", [{ id: row.id, done: true }]);
+  await toggle.saved;
+  const remove = store.changeBoard("remove", [{ id: row.id }]);
+  assert.equal(store.getSnapshot().tasks.length, 0);
+  assert.equal(store.undoBoard(toggle.entry.key), undefined);
+  const undo = store.undoBoard(remove.entry.key);
+  assert.deepEqual(store.getSnapshot().tasks, [{ ...row, done: true }]);
+  assert.equal(store.undoBoard(remove.entry.key), undefined);
+  await turn();
+  assert.equal(requests.at(-1).method, "POST");
+  assert.equal(requests.filter(r => r.url === "/api/delete").length, 1);
+  archive.resolve({ ok: true });
+  assert.equal(await remove.saved, true);
+  assert.equal(await undo.saved, true);
+  assert.deepEqual(requests.slice(-2).map(r => [r.method, r.body]), [
+    ["POST", { id: row.id }], ["PATCH", { id: row.id }],
+  ]);
+  assert.deepEqual(store.getSnapshot().tasks, [{ ...row, done: true, name: "Renamed" }]);
+  assert.equal(await store.undoBoard(toggle.entry.key).saved, true);
+});
+
+test("failed quick delete rolls back, and a failed restore can be retried even if the task is absent", async () => {
+  const row = task({ date: null });
+  let fail = true;
+  const { store } = fixture({ handle: (url, { method }) => {
+    if (url.startsWith("/api/tasks")) return snapshot([row]);
+    if (fail) throw new Error("offline");
+    return method === "PATCH" ? { task: row } : { ok: true };
+  } });
+  await store.sync();
+  assert.equal(await store.changeBoard("remove", [{ id: "a" }]).saved, false);
+  assert.deepEqual(store.getSnapshot().tasks, [row]);
+  assert.equal(store.getSnapshot().history.length, 0);
+  fail = false;
+  await store.retryError(store.getSnapshot().errors[0].id);
+  assert.equal(store.getSnapshot().tasks.length, 0);
+  fail = true;
+  const undo = store.undoBoard(store.getSnapshot().history[0].key);
+  assert.equal(await undo.saved, false);
+  assert.equal(store.getSnapshot().tasks.length, 0);
+  assert.equal(store.getSnapshot().history.length, 1);
+  fail = false;
+  assert.equal(await store.retryError(store.getSnapshot().errors[0].id), true);
+  assert.deepEqual(store.getSnapshot().tasks, [row]);
+  assert.equal(store.getSnapshot().history.length, 0);
+  assert.equal(store.getSnapshot().errors.length, 0);
+});
+
+test("restoration on another device invalidates undo for a removed task", async () => {
+  const { store } = fixture({ handle: url => url === "/api/delete" ? { ok: true } : undefined });
+  await store.sync();
+  const deletion = store.changeBoard("remove", [{ id: "a" }]);
+  assert.equal(await deletion.saved, true);
+  await store.sync({ full: true });
+  assert.equal(store.undoBoard(deletion.entry.key), undefined);
+  assert.equal(store.getSnapshot().history.length, 0);
+});
+
+test("an archive rejected as missing never restores another device's deletion", async () => {
+  for (const status of [404, 410]) {
+    const archive = deferred();
+    const { store, requests } = fixture({ handle: (url, { method }) => {
+      if (url === "/api/delete" && method === "POST") return archive.promise;
+    } });
+    await store.sync();
+    const removal = store.changeBoard("remove", [{ id: "a" }]);
+    const undo = store.undoBoard(removal.entry.key);
+    const toggle = store.toggleTask("a", true);
+    archive.reject(Object.assign(new Error("Already removed"), { status }));
+    assert.deepEqual(await Promise.all([removal.saved, undo.saved, toggle]), [false, false, false]);
+    assert.deepEqual(requests.slice(1).map(r => r.method), ["POST"]);
+    assert.equal(store.getSnapshot().pendingCount, 0);
+    assert.deepEqual(store.getSnapshot().tasks, []);
+    assert.deepEqual(store.getSnapshot().history, []);
+    assert.deepEqual(store.getSnapshot().errors, []);
+    assert.equal(store.undoBoard(removal.entry.key), undefined);
+  }
+});
+
+test("a failed restore cancels dependent edits without ghost rows or losing retry", async () => {
+  const restore = deferred();
+  const other = task({ id: "b" });
+  let first = true;
+  const { store, requests } = fixture({ handle: (url, { method }) => {
+    if (url.startsWith("/api/tasks")) return snapshot([task(), other]);
+    if (url === "/api/delete" && method === "POST") return { ok: true };
+    if (url === "/api/delete" && method === "PATCH") return first ? restore.promise : { task: task() };
+    if (url === "/api/plan") return { results: [{ id: "b", ok: true }] };
+  } });
+  await store.sync();
+  const removal = store.changeBoard("remove", [{ id: "a" }]);
+  await removal.saved;
+  const undo = store.undoBoard(removal.entry.key);
+  const toggle = store.changeBoard("toggle", [{ id: "a", done: true }]);
+  const move = store.planBatch([{ id: "a", planOrder: 7 }, { id: "b", planOrder: 9 }]);
+  assert.deepEqual(store.getSnapshot().tasks.find(t => t.id === "a"), task({ done: true, planOrder: 7 }));
+  const seen = [];
+  store.subscribe(() => seen.push(store.getSnapshot().tasks.some(t => t.id === "a")));
+  restore.reject(new Error("Offline"));
+  assert.deepEqual(await Promise.all([undo.saved, toggle.saved, move]), [false, false, false]);
+  assert.ok(!seen.includes(true));
+  assert.deepEqual(requests.slice(1).map(r => r.url), ["/api/delete", "/api/delete", "/api/plan"]);
+  assert.deepEqual(requests.at(-1).body.orders, [{ id: "b", order: 9 }]);
+  assert.deepEqual(store.getSnapshot().tasks, [{ ...other, planOrder: 9 }]);
+  assert.equal(store.getSnapshot().history[0].key, removal.entry.key);
+  assert.equal(store.getSnapshot().errors.length, 1);
+  first = false;
+  assert.equal(await store.retryError(store.getSnapshot().errors[0].id), true);
+  assert.deepEqual(store.getSnapshot().tasks.find(t => t.id === "a"), task());
+  assert.equal(store.getSnapshot().pendingCount, 0);
+  assert.equal(store.getSnapshot().errors.length, 0);
+});

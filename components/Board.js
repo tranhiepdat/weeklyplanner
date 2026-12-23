@@ -12,7 +12,7 @@ import {
   Sun,
   Clock3,
   CalendarX2,
-  CalendarArrowRight,
+  Trash2,
 } from "lucide-react";
 import {
   flags,
@@ -30,7 +30,7 @@ import { useFinishing } from "../lib/useFinishing";
 import { inCollection, isWellbeing, useSkin } from "../lib/skin";
 import { sound } from "../lib/sound";
 import { Charm, FinishSeal } from "./Charms";
-import { PinSticker } from "./PinSticker";
+import { PinStar, PinSticker } from "./PinSticker";
 import { SessionBadge } from "./SessionBadge";
 import { TaskCheck } from "./TaskCheck";
 
@@ -77,12 +77,14 @@ export function Board({
   mode,
   onMove,
   onShift,
+  onDelete,
   onEdit,
   onToggle,
   onPin,
   onAdd,
   today,
   planning = false,
+  past = false,
   undated = empty,
 }) {
   const skin = useSkin();
@@ -140,6 +142,13 @@ export function Board({
     ]);
     return { groups, doneCount, pending, layout };
   }, [items, mode, finishing, undated]);
+  // A review of a past day gives the space from idle lanes to the work
+  // finished that day. Keep the original groups intact for keyboard moves.
+  const recap = past && !planning && doneCount > 0;
+  const idle = recap ? groups.filter((g) => g.key >= 0 && !g.rows.length) : empty;
+  const span = 1 + idle.length;
+  const doneLanes = recap ? groups.filter((g) => g.finished.length).length : 0;
+  const doneColumns = Math.min(span, 3, doneLanes === 1 ? doneCount : doneLanes);
   const latest = useRef();
   latest.current = { groups, items, mode, onMove, onToggle, pending };
 
@@ -450,7 +459,12 @@ export function Board({
             )}
           </span>
         )}
-        {pinned && !task.done && !leaving && <span className="pin-gradient" aria-hidden="true" />}
+        {pinned && !task.done && !leaving && (
+          <>
+            <span className="pin-gradient" aria-hidden="true" />
+            <PinStar />
+          </>
+        )}
         {(urgent || important) && <span className="priority-stripes" aria-hidden="true" />}
         {handle && (
           <button
@@ -521,14 +535,13 @@ export function Board({
         {!planning && (
           <button
             type="button"
-            className="plain shift-day"
+            className="plain quick-delete"
             disabled={temp || leaving}
-            aria-label={"Dời ngày " + title}
-            aria-haspopup="dialog"
-            title="Dời sang hôm trước hoặc hôm sau"
-            onClick={() => onShift(task)}
+            aria-label={"Xóa " + title}
+            title="Xóa công việc · Có thể hoàn tác"
+            onClick={() => onDelete(task)}
           >
-            <CalendarArrowRight size={17} />
+            <Trash2 size={16} strokeWidth={1.65} />
           </button>
         )}
         {!planning && (
@@ -550,6 +563,7 @@ export function Board({
   function session(section) {
     const { key, name, Icon, rows } = section;
     const column = wide && key !== -1;
+    if (recap && key >= 0 && !rows.length) return null;
     if (!column && !rows.length && !dragging && !planning) return null;
     return (
       <section
@@ -614,6 +628,23 @@ export function Board({
     );
   }
 
+  // Compact add controls remain drop targets even while the list is folded.
+  const shortcuts = idle.length > 0 && (
+    <div className="recap-adds">
+      {idle.map(({ key, label, name }) => (
+        <button
+          key={key}
+          data-group={key}
+          aria-label={"Thêm việc vào " + name}
+          className={marker?.key === key ? "drop-target" : ""}
+          onClick={() => onAdd(key)}
+        >
+          <Plus size={15} aria-hidden="true" />
+          {label}
+        </button>
+      ))}
+    </div>
+  );
   const completed = !planning && (wide || items.length > 0) && (
     <section
       className={
@@ -623,6 +654,7 @@ export function Board({
       }
       aria-label="Đã xong"
       data-completed={wide || undefined}
+      style={recap && wide ? { gridColumn: "span " + span } : undefined}
     >
       <button
         className="session-title done-toggle"
@@ -636,7 +668,14 @@ export function Board({
         <i />
         {!!items.length && <ChevronDown size={18} />}
       </button>
-      {!collapsed && groups.map(doneSession)}
+      {!collapsed &&
+        (recap && wide ? (
+          <div className="done-columns" style={{ "--columns": doneColumns }}>
+            {groups.map(doneSession)}
+          </div>
+        ) : (
+          groups.map(doneSession)
+        ))}
       {wide && !items.length && <div className="target column-empty">Chưa có việc hoàn thành</div>}
       {wide && dragging && <div className="target complete-drop">Thả để hoàn thành</div>}
     </section>
@@ -648,13 +687,18 @@ export function Board({
     ? groups
     : [...groups].sort((a, b) => Number(!a.rows.length) - Number(!b.rows.length));
   return (
-    <div ref={root} className={"board" + (wide ? " board-wide" : "") + (dragging ? " dragging" : "")}>
+    <div
+      ref={root}
+      className={"board" + (wide ? " board-wide" : "") + (dragging ? " dragging" : "")}
+      data-recap={recap || undefined}
+    >
       <span hidden id={helpId}>
         Kéo để di chuyển, hoặc dùng phím lên xuống trong nhóm, trái phải chuyển buổi.
       </span>
+      {wide && shortcuts}
       {wide ? groups.slice(0, 3).map(session) : ordered.map(session)}
       {wide && completed}
-      {!wide && !planning && doneCount === items.length && (
+      {!wide && !planning && !recap && doneCount === items.length && (
         <div className="empty">
           <CircleCheck size={29} />
           <strong>{doneCount ? "Tuyệt vời, bạn đã xong hết việc!" : "Một ngày còn trống"}</strong>
@@ -676,6 +720,7 @@ export function Board({
       )}
       {wide && !groups[3].rows.length && session(groups[3])}
       {!wide && completed}
+      {!wide && shortcuts}
     </div>
   );
 }

@@ -18,6 +18,7 @@ function task(id, name, patch = {}) {
 
 // Browser contexts share this small mock server but never share browser state.
 function fixture() {
+  const archived = new Map();
   const server = {
     tasks: [
       task("a", "Dựng TVC", { planTier: "must", planOrder: 2048, priority: [urgent, important], project: ["KUN"] }),
@@ -73,6 +74,15 @@ function fixture() {
         return send({ id, task: server.byId(id) });
       }
       case "/api/delete":
+        if (server.delay) await server.delay;
+        if (req.method() === "PATCH") {
+          const task = archived.get(body.id);
+          if (!task) return send({ error: "Không thể khôi phục" }, 404);
+          archived.delete(body.id);
+          server.tasks.push(task);
+          return send({ ok: true, task });
+        }
+        archived.set(body.id, server.byId(body.id));
         server.tasks = server.tasks.filter(t => t.id !== body.id);
         return send({ ok: true });
       case "/api/projects": return send({ projects: ["KUN", "Mây"] });
@@ -270,7 +280,7 @@ test("daily plan drafts can be cancelled and a partial commit retries only faile
   const pin = id => row(dialog, id).locator(".task-content");
   await plan.click();
   await expect(row(dialog, "d")).toHaveCount(0);
-  await expect(dialog.locator(".shift-day")).toHaveCount(0);
+  await expect(dialog.locator(".quick-delete")).toHaveCount(0);
   await pin("b").click();
   await expect(row(dialog, "b").locator(".pin-sticker")).toHaveAttribute("data-type", "parttime");
   await expect(dialog.getByRole("checkbox")).toHaveCount(0);
@@ -340,70 +350,109 @@ test("calendar and section navigation retain the selected day and saved tab", as
   healthy(server);
 });
 
-test("day buttons preserve completion across weeks and support undo on either day", async ({ page }) => {
+test("delete and undo before the server replies operate on the original task", async ({ page }) => {
   const server = fixture();
-  server.tasks.push(task("u", "Chưa hẹn", { date: null }));
   await open(page, server);
-  const calendar = page.locator(".calendar");
-  const dialog = page.getByRole("dialog", { name: "Dời ngày" });
-  const previous = dialog.getByRole("button", { name: /^Hôm trước/ });
-  const next = dialog.getByRole("button", { name: /^Hôm sau/ });
-
-  await button(page, "Dời ngày Giặt đồ").click();
-  await expect(previous).toContainText("06/09");
-  await expect(next).toContainText("08/09");
-  await previous.click();
-  await expect(dialog).toHaveCount(0);
-  await expect(row(page, "d")).toHaveCount(0);
-  await expect(button(calendar, "Thứ Hai 2026-09-07")).toHaveAttribute("aria-pressed", "true");
-  await expect.poll(() => server.byId("d").date).toBe("2026-09-06");
-  await button(page.locator(".toast"), "Xem").click();
-  await expect(button(calendar, "Chủ nhật 2026-09-06")).toHaveAttribute("aria-pressed", "true");
-  await expect(row(page, "d").getByRole("checkbox")).toBeChecked();
-  await page.keyboard.press("Control+z");
-  await expect(row(page, "d")).toHaveCount(0);
-  await expect.poll(() => server.byId("d").date).toBe(today);
-
-  await button(calendar, "Hôm nay").click();
-  await expect(row(page, "d").getByRole("checkbox")).toBeChecked();
-  await button(page, "Dời ngày Chưa hẹn").click();
-  await next.click();
-  await expect.poll(() => server.byId("u").date).toBe("2026-09-08");
-  await button(page.locator(".toast"), "Hoàn tác").click();
-  await expect(row(page.locator(".undated"), "u")).toBeVisible();
-  await expect.poll(() => server.byId("u").date).toBeNull();
-  expect(server.calls("/api/update").map(r => r.body)).toEqual([
-    { id: "d", date: "2026-09-06" }, { id: "d", date: today },
-    { id: "u", date: "2026-09-08" }, { id: "u", date: null },
-  ]);
+  let release;
+  server.delay = new Promise(resolve => { release = resolve; });
+  try {
+    await button(page, "Xóa Dựng TVC").click();
+    await expect(row(page, "a")).toHaveCount(0);
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page.locator(".toast")).toContainText("Đã xóa");
+    await button(page.locator(".toast"), "Hoàn tác").click();
+    await expect(row(page, "a")).toHaveClass(/pinned/);
+    await expect(row(page, "a")).toContainText("KUN");
+    await expect.poll(() => server.calls("/api/delete").length).toBe(1);
+  } finally {
+    release();
+  }
+  await expect.poll(() => server.calls("/api/delete").map(r => r.method)).toEqual(["POST", "PATCH"]);
+  await expect.poll(() => !!server.byId("a")).toBe(true);
+  await expect(row(page, "a").getByRole("checkbox")).not.toBeChecked();
+  expect(server.calls("/api/update")).toHaveLength(0);
+  expect(server.calls("/api/create")).toHaveLength(0);
   healthy(server);
 });
 
 test.describe("phone", () => {
   test.use(phone);
 
+  async function swipe(page, title, dx) {
+    const session = await page.context().newCDPSession(page);
+    await page.evaluate(() => document.fonts.ready);
+    await title.evaluate(el => el.scrollIntoView({ block: "center" }));
+    const box = await title.boundingBox();
+    const x = box.x + box.width / 2, y = box.y + box.height / 2;
+    const touch = (type, offset) => session.send("Input.dispatchTouchEvent", {
+      type, touchPoints: type === "touchEnd" ? [] : [{ x: x + offset, y }],
+    });
+    await touch("touchStart", 0);
+    await touch("touchMove", dx / 2);
+    await touch("touchMove", dx);
+    await touch("touchEnd");
+    await session.detach();
+  }
+
+  test("one-tap delete and undo work for completed, undated and active tasks", async ({ page }) => {
+    const server = fixture();
+    server.tasks.push(task("u", "Chưa hẹn", { date: null }));
+    await open(page, server);
+    for (const id of ["d", "u", "a"]) {
+      const original = server.byId(id);
+      await row(page, id).locator(".quick-delete").tap();
+      await expect(row(page, id)).toHaveCount(0);
+      await expect.poll(() => server.byId(id)).toBeUndefined();
+      await button(page.locator(".toast"), "Hoàn tác").tap();
+      await expect(row(page, id)).toBeVisible();
+      await expect.poll(() => server.byId(id)).toEqual(original);
+    }
+    expect(server.calls("/api/update")).toHaveLength(0);
+    expect(server.calls("/api/create")).toHaveLength(0);
+    healthy(server);
+  });
+
+  test("swipes on finished and undated tasks preserve completion across weeks and support undo on either day", async ({ page }) => {
+    const server = fixture();
+    server.tasks.push(task("u", "Chưa hẹn", { date: null }));
+    await open(page, server);
+    const calendar = page.locator(".calendar");
+    const dialog = page.getByRole("dialog");
+    await swipe(page, row(page, "d").locator(".task-title"), -98);
+    await expect(dialog).toHaveCount(0);
+    await expect(row(page, "d")).toHaveCount(0);
+    await expect(button(calendar, "Thứ Hai 2026-09-07")).toHaveAttribute("aria-pressed", "true");
+    await expect.poll(() => server.byId("d").date).toBe("2026-09-06");
+    await button(page.locator(".toast"), "Xem").click();
+    await expect(button(calendar, "Chủ nhật 2026-09-06")).toHaveAttribute("aria-pressed", "true");
+    await expect(row(page, "d").getByRole("checkbox")).toBeChecked();
+    await page.keyboard.press("Control+z");
+    await expect(row(page, "d")).toHaveCount(0);
+    await expect.poll(() => server.byId("d").date).toBe(today);
+
+    await button(calendar, "Hôm nay").click();
+    await expect(row(page, "d").getByRole("checkbox")).toBeChecked();
+    await swipe(page, row(page, "u").locator(".task-title"), 100);
+    await expect.poll(() => server.byId("u").date).toBe("2026-09-08");
+    await button(page.locator(".toast"), "Hoàn tác").click();
+    await expect(row(page.locator(".undated"), "u")).toBeVisible();
+    await expect.poll(() => server.byId("u").date).toBeNull();
+    expect(server.calls("/api/update").map(r => r.body)).toEqual([
+      { id: "d", date: "2026-09-06" }, { id: "d", date: today },
+      { id: "u", date: "2026-09-08" }, { id: "u", date: null },
+    ]);
+    healthy(server);
+  });
+
+
   test("day swipes move only the date, ignore short drags and preserve normal taps", async ({ page }) => {
     const server = fixture();
     await open(page, server);
     const title = row(page, "a").locator(".task-title");
-    const session = await page.context().newCDPSession(page);
-    await page.evaluate(() => document.fonts.ready);
-    async function swipe(dx) {
-      await title.evaluate(el => el.scrollIntoView({ block: "center" }));
-      const box = await title.boundingBox();
-      const x = box.x + box.width / 2, y = box.y + box.height / 2;
-      const touch = (type, offset) => session.send("Input.dispatchTouchEvent", {
-        type, touchPoints: type === "touchEnd" ? [] : [{ x: x + offset, y }],
-      });
-      await touch("touchStart", 0);
-      await touch("touchMove", dx / 2);
-      await touch("touchMove", dx);
-      await touch("touchEnd");
-    }
-    await swipe(32);
+    await swipe(page, title, 32);
     await expect(row(page, "a").getByRole("checkbox")).not.toBeChecked();
     for (const [dx, date] of [[105, "2026-09-08"], [-105, "2026-09-06"]]) {
-      await swipe(dx);
+      await swipe(page, title, dx);
       await expect(title).toHaveCount(0);
       await expect.poll(() => server.byId("a").date).toBe(date);
       const notice = page.locator(".toast");
@@ -489,7 +538,10 @@ test.describe("phone", () => {
     await remove.click();
     await expect(dialog).toHaveCount(0);
     await expect(button(page, "Sửa Kiểm tra màu")).toHaveCount(0);
-    expect(server.calls("/api/delete")).toHaveLength(1);
+    await expect.poll(() => server.calls("/api/delete").length).toBe(1);
+    await button(page.locator(".toast"), "Hoàn tác").click();
+    await expect(button(page, "Sửa Kiểm tra màu")).toBeEnabled();
+    await expect.poll(() => server.calls("/api/delete").length).toBe(2);
     healthy(server);
   });
 

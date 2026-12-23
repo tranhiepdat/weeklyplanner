@@ -103,6 +103,7 @@ async function fields(input) {
 
 export function createDemo(today = vietnamDay()) {
   const tasks = new Map(),
+    archived = new Map(),
     moods = {},
     requestIds = new Map(),
     previews = new Map();
@@ -233,8 +234,16 @@ export function createDemo(today = vietnamDay()) {
       }
       case "DELETE /api/delete":
       case "POST /api/delete":
-        if (!tasks.delete(body.id)) throw missing();
+        if (!tasks.has(body.id)) throw missing();
+        archived.set(body.id, tasks.get(body.id));
+        tasks.delete(body.id);
         return { ok: true };
+      case "PATCH /api/delete": {
+        const task = tasks.get(body.id) || archived.get(body.id);
+        if (!task) throw missing();
+        if (archived.delete(body.id)) put(task);
+        return { ok: true, task };
+      }
       case "POST /api/plan": {
         const jobs = planJobs(body);
         for (const job of jobs) await taskPatchProperties(job.patch);

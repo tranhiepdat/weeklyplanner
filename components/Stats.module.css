@@ -13,6 +13,9 @@
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
+:global(html[data-skin="cosmic"]) .panel :is(.periods, .todayAward, .empty, .insight, .strip, .bar, .column) {
+  border-radius: 0;
+}
 
 .panel button {
   color: inherit;

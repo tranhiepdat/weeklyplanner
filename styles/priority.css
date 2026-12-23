@@ -192,3 +192,40 @@ html[data-skin] .task:is([data-urgent], [data-important]):not(.completed, .flyin
   background-color: var(--card-fill, var(--paper));
   color: var(--card-ink, var(--ink));
 }
+
+/* Rest the star on the top-right corner, clear of the action rail. */
+.task .pin-star {
+  position: absolute;
+  top: -6px;
+  right: -2px;
+  width: 24px;
+  height: 24px;
+  z-index: 3;
+  pointer-events: none;
+  transform-origin: center;
+  filter: drop-shadow(0 1px 1px #24183025);
+}
+[data-skin="cosmic"] .task .pin-star {
+  top: -10px;
+  right: -10px;
+  filter: drop-shadow(0 0 4px #c0d8ffab);
+}
+[data-skin="haze"] .task .pin-star {
+  filter: drop-shadow(0 0 4px #93a6ff99);
+}
+.task:has(> .pin-star) .pin-sticker::after {
+  display: none;
+}
+@keyframes pin-star-breathe {
+  from {
+    transform: scale(0.94);
+  }
+  to {
+    transform: scale(1.06);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-live] .board:not(.dragging) .task-orbit[data-visible] ~ .pin-star {
+    animation: pin-star-breathe 2.15s ease-in-out infinite alternate;
+  }
+}

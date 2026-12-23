@@ -8,8 +8,6 @@ import {
   Undo2,
   Check,
   ArrowDownWideNarrow,
-  ArrowLeft,
-  ArrowRight,
 } from "lucide-react";
 import { usePlanner, PlannerSyncNotice } from "../components/PlannerProvider";
 import { requestJson } from "../lib/planner-store";
@@ -27,7 +25,7 @@ import {
 } from "../components/Header";
 import { Mood, useMoods } from "../components/Mood";
 import { Board } from "../components/Board";
-import { advance, dayIndex, dayNames, shortDate, weekOf } from "../lib/catalog";
+import { advance, shortDate, weekOf } from "../lib/catalog";
 import { taskBaseScore } from "../lib/analytics";
 import { resolveSkin, inCollection, isWellbeing, SkinContext } from "../lib/skin";
 import { useFeedback } from "../lib/feedback";
@@ -40,7 +38,7 @@ const WeekStrip = memo(Calendar);
 const Chat = dynamic(() => import("../components/Chat"));
 const Editor = dynamic(() => import("../components/Editors").then((m) => m.Editor));
 const PlanDay = dynamic(() => import("../components/Editors").then((m) => m.PlanDay));
-const actionNames = { toggle: "trạng thái", pin: "ghim", move: "vị trí", reschedule: "ngày" };
+const actionNames = { toggle: "trạng thái", pin: "ghim", move: "vị trí", reschedule: "ngày", remove: "xóa" };
 const modes = { priority: "Ưu tiên", session: "Thủ công", type: "Loại việc" };
 const pref = (key, list, def) => (Object.hasOwn(list, stored(key, "")) ? stored(key) : def);
 
@@ -53,45 +51,6 @@ function useWide() {
     return () => media.removeEventListener("change", change);
   }, []);
   return wide;
-}
-
-function ShiftDay({ task, today, onShift }) {
-  if (!task)
-    return (
-      <p className="modal-body" role="alert">
-        Việc này không còn ở ngày đang xem.
-      </p>
-    );
-  const base = task.date || today;
-  return (
-    <div className="modal-body">
-      <strong>{task.name}</strong>
-      <div className="day-options">
-        {[-1, 1].map((offset) => {
-          const date = advance(base, offset);
-          return (
-            <button type="button" key={offset} onClick={() => onShift(task, offset)}>
-              <span>
-                {offset < 0 ? (
-                  <>
-                    <ArrowLeft size={16} /> Hôm trước
-                  </>
-                ) : (
-                  <>
-                    Hôm sau <ArrowRight size={16} />
-                  </>
-                )}
-              </span>
-              <small>
-                {dayNames[dayIndex(date)]} · {shortDate(date)}
-              </small>
-            </button>
-          );
-        })}
-      </div>
-      <small>Vuốt thẻ sang trái hoặc phải để dời nhanh.</small>
-    </div>
-  );
 }
 
 export default function Home() {
@@ -272,20 +231,25 @@ export default function Home() {
   );
   const shift = useCallback(
     (task, offset) => {
-      if (offset == null) {
-        show({ kind: "shift", title: "Dời ngày", id: task.id });
-        return;
-      }
       const current = getSnapshot().tasks.find((t) => t.id === task.id);
       if (!current || (current.date || today) !== selected) return;
       const date = advance(current.date || today, offset);
       const action = changeBoard("reschedule", [{ id: current.id, date }]);
       if (!action) return;
-      show(null);
       sound("drop");
       report(action, "Đã dời sang " + shortDate(date));
     },
     [changeBoard, getSnapshot, report, selected, today],
+  );
+  const remove = useCallback(
+    (task) => {
+      const action = changeBoard("remove", [{ id: task.id }]);
+      if (!action) return;
+      sound("remove");
+      report(action, "Đã xóa · " + task.name);
+      return true;
+    },
+    [changeBoard, report],
   );
   const toggle = useCallback(
     (task) => {
@@ -437,6 +401,8 @@ export default function Home() {
                   mode={mode}
                   onMove={move}
                   onShift={shift}
+                  onDelete={remove}
+                  past={selected < today}
                   onToggle={toggle}
                   today={today}
                   onEdit={editor}
@@ -466,13 +432,6 @@ export default function Home() {
       </main>
       {modal && (
         <Modal title={modal.title} kind={modal.kind} onClose={close}>
-          {modal.kind === "shift" && (
-            <ShiftDay
-              task={dayTasks.find((t) => t.id === modal.id) || undated.find((t) => t.id === modal.id)}
-              today={today}
-              onShift={shift}
-            />
-          )}
           {modal.kind === "postcards" && (
             <Postcards theme={theme} change={changeTheme} live={ambience.live} />
           )}
@@ -491,6 +450,7 @@ export default function Home() {
           {modal.kind === "editor" && (
             <Editor
               {...modal}
+              onDelete={remove}
               date={selected}
               close={close}
               projects={projects}
