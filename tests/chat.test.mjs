@@ -445,6 +445,7 @@ test("short corrections target the last saved task and preserve unrelated fields
     ["Cho nó qua chiều mai nha", { date: advance(today, 1), session: SESSIONS[1] }],
     ["Dời sang mai", { date: advance(today, 1) }],
     ["Sáng mai nhé", { date: advance(today, 1), session: SESSIONS[0] }],
+    ["chiều nay", { date: today, session: SESSIONS[1] }],
     ["Để buổi tối nhé", { session: SESSIONS[2] }],
     ["Đổi thành Part-time", { taskType: TASK_TYPES[1] }],
     ["Part-time nhé", { taskType: TASK_TYPES[1] }],
@@ -518,6 +519,34 @@ test("a shorthand schedule can create paraphrased tasks without an imperative ve
     data.tasks.map((t) => t.session),
     SESSIONS.slice(0, 2),
   );
+});
+
+test("afternoon belongs to Office, even if the model used the evening label", async (t) => {
+  const ask = model(t);
+  const date = advance(today, 1);
+  const evening = { date, session: SESSIONS[2] };
+  const { data } = await ask("Mai sáng render logo, chiều gửi bản nháp", {
+    tasks: [
+      { name: "Render logo", ...evening },
+      { name: "Gửi bản nháp", ...evening },
+    ],
+  });
+  assert.deepEqual(
+    data.tasks.map((t) => t.session),
+    SESSIONS.slice(0, 2),
+  );
+  const history = [
+    { role: "user", content: "Thêm task duyệt màu" },
+    { role: "assistant", content: "Bạn muốn lên lịch duyệt màu ngày nào?" },
+  ];
+  const followUp = await ask("Chiều mai nha", { tasks: [{ name: "Duyệt màu", ...evening }] }, [], {
+    history,
+  });
+  assert.equal(followUp.data.tasks[0].session, SESSIONS[1]);
+  const edit = await ask("Dời dựng cảnh qua trưa mai", { edits: [{ ref: 1, patch: evening }] });
+  assert.equal(edit.data.edits[0].patch.session, SESSIONS[1]);
+  const unrelated = await ask("Thêm Duyệt ánh sáng ngày mai", { tasks: [{ name: "Duyệt ánh sáng", date }] });
+  assert.equal(unrelated.data.tasks[0].session, undefined);
 });
 
 test("recent focus cannot turn a question, refusal or thanks into an edit", async (t) => {

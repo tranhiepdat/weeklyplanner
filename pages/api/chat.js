@@ -17,6 +17,7 @@ Trả về một JSON duy nhất, không markdown. Dạng chuẩn:
 - Hiểu cả cách ghi lịch rút gọn không có từ “thêm”, ví dụ “mai sáng render logo, chiều gửi bản nháp” là hai việc ngày mai. Khi thêm việc mà ngụ ý làm ngay dùng hôm nay, khi ghi việc cho ngày đang xem dùng selectedDate. Giữ ngày của việc khi chỉ đổi buổi. Bỏ hẳn trường tùy chọn chưa biết, không cần hỏi loại, dự án hay buổi. Dùng nguyên giá trị trong danh mục, kể cả emoji.
 - Chỉnh sửa trong edits, mỗi việc {"ref":1,"patch":{"done":true}} dùng ref trong refs, chỉ gửi trường thay đổi. Có thể đổi name, date, done (true/false), taskType, session, priority, project, planTier. Chuyển việc có sẵn bằng edits. Không tự sáng tạo ref.
 - Kiểu taskType theo danh mục. Personal là Part-time. Tham khảo byType khi phân loại. Không rõ để trống. session là một giá trị theo danh mục, chỉ xếp khi nói rõ hoặc yêu cầu sắp lịch. Xóa buổi dùng null.
+- Ánh xạ buổi bắt buộc. Sáng (trước 11h) = ${SESSIONS[0]}. Trưa hoặc chiều (11h đến trước 19h, kể cả cuối tuần và việc cá nhân) = ${SESSIONS[1]}. Tối (từ 19h) = ${SESSIONS[2]}. Ví dụ “chiều mai” dùng session "${SESSIONS[1]}".
 - Dat làm thêm cho cậu Tuân. Việc liên quan cậu Tuân (cau Tuan) mặc định là 💻 Part-time, trừ khi Dat chỉ định loại khác. Phân biệt cậu Tuấn, tuần và Tuân. Xét riêng từng việc, giữ loại đã có khi sửa nếu Dat không yêu cầu đổi. Không tự coi tên người là dự án.
 - priority là mảng, khẩn/gấp = Urgent, quan trọng = Important, có thể có cả hai. Giữ nhãn đang có khi thêm nhãn. planTier độc lập, chỉ gửi "must" khi yêu cầu ghim/ưu tiên/làm trước, "optional" khi để dành, null khi bỏ ghim. Tuyệt đối không mặc định ghim. Không thay đổi ghim vì gấp hay quan trọng.
 - project trong task là mảng tên dự án. Dùng đúng tên hiện có kể cả emoji. Nếu Dat nêu rõ tên dự án mới, chép nguyên tên đó vào tasks[].project hay edits[].patch.project. Ứng dụng sẽ tạo nhãn khi lưu việc. Không bịa tên, không tự thêm emoji. Giữ các dự án khác trừ khi Dat yêu cầu gỡ hoặc thay thế. Nếu có nhiều dự án phù hợp, hỏi Dat chọn. Nacon là khách hàng, VP91 là studio UE, KUNVANDONG là phim riêng, AOV26 là dự án công ty.
@@ -110,7 +111,7 @@ function quickCorrection(message, context, prior) {
         "",
       );
     if (/^(?:tôi|một)(?: |$)/iu.test(when)) return;
-    const time = shortText(when);
+    const time = shortText(when).replace(/^(sang|chieu|trua|toi) nay$/, "$1 hom nay");
     const match =
       /^(?:(?:buoi )?(sang|trua|chieu|office|toi) )?(hom nay|(?:ngay )?mai|ngay kia|mot|hom qua)(?: (sang|trua|chieu|office|toi))?$/.exec(
         time,
@@ -132,6 +133,30 @@ function quickCorrection(message, context, prior) {
     );
   if (patch.priority) patch.priority = [...new Set([...(refs[ref - 1].priority || []), ...patch.priority])];
   return parseReply({ reply: "Cập nhật việc vừa chọn.", edits: [{ ref, patch }] }, context, message, prior);
+}
+
+// The middle slot has an English label. Reconcile explicit Vietnamese
+// time phrases before checking for duplicate creations. Leave a clause
+// with both source and destination in the model's hands.
+function explicitSession(patch, name, message, single) {
+  const title = normalize(name);
+  const clauses = single
+    ? [message]
+    : message.split(/[,;\n]|\s+và\s+/iu).filter((clause) => normalize(clause).includes(title));
+  if (clauses.length !== 1) return;
+  const clause = normalize(clauses[0].replace(/\bsang\b/giu, "qua").replace(/\btôi\b/giu, "minh")).replace(
+    title,
+    " task ",
+  );
+  const times = clause.match(/\b(sang|trua|chieu|toi)\b/g) || [];
+  if (times.length !== 1) return;
+  const [time] = times;
+  if (
+    !/\b(?:sang|trua|chieu|toi)\s+(?:nay|mai|mot|hom nay|hom qua|ngay mai|thu |task\b)/.test(clause) &&
+    !/\b(buoi|qua|vao|hom nay|ngay mai) (sang|trua|chieu|toi)\b/.test(clause)
+  )
+    return;
+  patch.session = SESSIONS[time === "sang" ? 0 : time === "toi" ? 2 : 1];
 }
 
 function applyTypeDefault(patch, target, message, single) {
@@ -264,6 +289,7 @@ export function parseReply(obj, context, message, prior = "") {
   }
   for (const input of obj.tasks || []) {
     const task = fields(input, true, projects, request);
+    explicitSession(task, task.name, message, obj.tasks.length === 1 && !obj.edits?.length);
     if (
       [...refs, ...tasks].some(
         (t) =>
@@ -341,6 +367,7 @@ export function parseReply(obj, context, message, prior = "") {
         return choices(refs, matches);
     }
     const changes = fields(patch, false, projects, request);
+    if (changes.session) explicitSession(changes, target.name, message, rows.length === 1 && !tasks.length);
     if (!Object.keys(changes).length) continue;
     const previous = edits.find((e) => e.id === target.id);
     if (previous) Object.assign(previous.patch, changes);
