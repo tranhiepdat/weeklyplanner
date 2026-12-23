@@ -453,7 +453,6 @@ aside {
   border-radius: var(--tile);
   margin-bottom: 8px;
   border: 1px solid var(--line);
-  background: color-mix(in srgb, var(--type) var(--tint), var(--paper));
   padding: 8px 6px 8px 2px;
   min-height: 72px;
   transition: opacity 0.14s;
@@ -517,19 +516,11 @@ aside {
 }
 .type-tag {
   background: color-mix(in srgb, var(--type) 14%, var(--paper));
-  color: color-mix(in srgb, var(--type) 64%, #161625);
+  color: color-mix(in srgb, var(--type) 37%, #151322);
 }
 .project-tag {
   color: var(--muted);
   background: color-mix(in srgb, var(--paper) 80%, transparent);
-}
-.urgent {
-  background: #ffe3df;
-  color: #ad2923;
-}
-.important {
-  background: #fff0be;
-  color: #814706;
 }
 .pin.hot {
   color: var(--accent);
@@ -537,7 +528,6 @@ aside {
   min-height: 32px;
 }
 .completed {
-  background: color-mix(in srgb, var(--type) 23%, var(--paper));
   border-color: color-mix(in srgb, var(--type) 36%, var(--line));
   padding-left: 10px;
 }

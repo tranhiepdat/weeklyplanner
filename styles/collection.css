@@ -41,7 +41,6 @@
   --tile: 15px;
   --radius: 23px;
   --lane-head: 0;
-  --tint: 7%;
   --tag: 13px;
   --shine: var(--accent);
   --trail: var(--second);
@@ -177,13 +176,6 @@ html[data-collection] {
     border: 0;
     box-shadow: none;
   }
-  & .task:not(.completed, .finishing) {
-    background-color: color-mix(in srgb, var(--type) var(--tint), var(--paper));
-  }
-  & .board .task:is([data-urgent], [data-important]):not(.completed, .finishing) {
-    background-color: color-mix(in srgb, var(--priority-color) 14%, var(--paper));
-    background-image: none;
-  }
   & .task .tags > span {
     border-radius: var(--tag);
   }
@@ -197,21 +189,10 @@ html[data-collection] {
   & .board .task .checkbox span {
     border-width: 2px;
   }
-  & .task.completed {
-    background-color: color-mix(in srgb, var(--type) 24%, var(--paper));
-  }
   & .agenda .column-empty {
     border: 0;
     background: var(--soft);
     color: var(--ink);
-  }
-  & .board .task .tags .important {
-    background: #ffe895;
-    color: #643816;
-  }
-  & .board .task .tags .urgent {
-    background: #ffcfc4;
-    color: #891a2d;
   }
   & .calendar {
     background: var(--paper);
@@ -231,7 +212,9 @@ html[data-collection] {
     filter: brightness(0.92);
   }
   html[data-collection] .board:not(.dragging) .task:not(.finishing):hover {
-    background-image: linear-gradient(color-mix(in srgb, var(--card-accent) 9%, transparent) 0 100%);
+    background-image:
+      var(--priority-wash, none),
+      linear-gradient(color-mix(in srgb, var(--card-ink, var(--ink)) 5%, transparent) 0 100%);
   }
 }
 @media (max-width: 1099px) {
@@ -543,7 +526,7 @@ html[data-skin="radish"] {
   --banner: #dfe8a7;
   --line: #b5ba7c;
   --soft: #edeab9;
-  --ink: #435637;
+  --ink: #3a4c30;
   --accent: #566d40;
   --muted: #5b6945;
   --green: #769741;
@@ -557,7 +540,7 @@ html[data-skin="radish"] {
   --gesture: unfurl;
   --chrome: #a7bb79;
   --frame: 3px solid #647052;
-  --tint: 5%;
+  --tint: 15%;
 }
 html[data-skin="apple"] {
   & .atmosphere {
@@ -950,7 +933,7 @@ html:is([data-skin="meadow"], [data-skin="flight"]) {
   --control: 3px;
   --tile: 5px;
   --tag: 5px;
-  --tint: 5%;
+  --tint: 13%;
   --stamp: seal-sprout;
   --gesture: unfurl;
 }
@@ -1162,7 +1145,7 @@ html[data-skin="meadow"] {
   --second: #f564a9;
   --soft: #ffe0f0;
   --banner: #fff5fa;
-  --tint: 11%;
+  --tint: 17%;
   --tag: 12px;
   --radius: 26px;
   --tile: 15px;
@@ -1692,14 +1675,6 @@ html[data-skin="flight"] {
     background:
       linear-gradient(90deg, var(--priority-color) 2px, transparent 2px) 0 0/14px 14px,
       linear-gradient(var(--priority-color) 2px, transparent 2px) 0 0/14px 14px;
-  }
-  & .board .task .tags .urgent {
-    background: #ffcbe6;
-    color: #9a1146;
-  }
-  & .board .task .tags .important {
-    background: #ffec9a;
-    color: #783115;
   }
 }
 @media (min-width: 960px) {

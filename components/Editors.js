@@ -198,7 +198,8 @@ export function Editor({ task, date, session, close, projects, refreshProjects, 
                     )
                   }
                 >
-                  {i === 0 ? "🔴 Khẩn" : "🟡 Quan trọng"}
+                  <i style={{ background: i === 0 ? "var(--urgent-color)" : "var(--important-color)" }} />
+                  {i === 0 ? "Khẩn" : "Quan trọng"}
                 </button>
               );
             })}

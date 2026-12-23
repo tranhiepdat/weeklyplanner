@@ -144,7 +144,7 @@
   }
   50%,
   100% {
-    background-color: color-mix(in srgb, var(--type) 19%, var(--paper));
+    background-color: color-mix(in srgb, var(--type) var(--done-tint), var(--card-fill, var(--paper)));
   }
   100% {
     opacity: 0.04;

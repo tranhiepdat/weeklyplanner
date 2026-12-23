@@ -136,7 +136,6 @@ html:is([data-skin="cozy"], [data-skin="cutie"]) {
 [data-skin="cozy"] {
   --landscape: url(/ribbons/cozy.svg);
   --shadow: 0 3px #d49b5430;
-  --tint: 4%;
   --tag: 12px;
   --press-radius: 19px 13px;
   --bg: #fff1cb;
@@ -351,15 +350,10 @@ html[data-skin="cozy"] {
   }
   & .task:not(.completed) {
     border-color: #eaca91;
-    background-color: #fffef9;
     box-shadow: 0 2px #e8b74b1a;
   }
   & .board .task .tags > span {
     border-radius: 12px;
-  }
-  & .task .important {
-    background: #ffeaa9;
-    color: #713f19;
   }
   & .agenda .card,
   & .modal:not(.shift) {
@@ -434,7 +428,7 @@ html[data-skin="cozy"] {
   --tag: 16px;
   --control: 23px;
   --tile: 19px;
-  --tint: 15%;
+  --tint: 19%;
   --key-shadow: 0 3px #782354, inset 0 3px #ffffff50;
   --shadow: 0 4px #e592ba49, 0 6px 13px #92326909;
   --label: #ff9cc8;
@@ -759,7 +753,6 @@ html[data-skin="nature"] {
   }
   & .task:not(.completed) {
     border: 1.5px solid #c5cda4;
-    background-color: #fffdf5;
   }
 }
 @media (min-width: 960px) {

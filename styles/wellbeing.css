@@ -27,8 +27,6 @@
   --stamp: seal-press;
   --surface: none;
   --check-shape: 50%;
-  --tint: 0%;
-  --card-fill: var(--paper);
   --day-well: var(--soft);
   --task-weight: 770;
   --card-ink: var(--ink);
@@ -288,22 +286,16 @@ html[data-wellbeing] {
     min-height: 78px;
     padding: 5px 7px 4px 2px;
     margin-bottom: 10px;
-    background: var(--card-fill);
     color: var(--card-ink);
     border: 0;
     border-radius: var(--tile);
   }
-  & .agenda .board .task:is([data-urgent], [data-important]):not(.finishing, .completed, .flying) {
-    background: var(--card-fill);
-  }
   & .agenda .task .priority-stripes {
     mask-image: linear-gradient(95deg, #0005, transparent 54%);
+    opacity: 0.45;
   }
   & .agenda .task.completed {
     --grip: 5px;
-    --card-fill: color-mix(in srgb, var(--type) 24%, var(--paper));
-    --card-ink: var(--ink);
-    --card-icon: var(--muted);
   }
   & .agenda .board .task .plain,
   & body > .task.flying .plain {
@@ -399,7 +391,6 @@ html[data-wellbeing] {
   & .agenda .task .tags .type-tag {
     padding-inline: 0;
     background: none;
-    color: color-mix(in srgb, var(--type) 57%, #191825);
   }
   & .agenda .task .tags .charm {
     width: 14px;
@@ -421,9 +412,6 @@ html[data-wellbeing] {
   & .agenda .board .task .checkbox span {
     flex-shrink: 1;
     min-width: 0;
-  }
-  & .agenda .task .priority-stripes {
-    opacity: 0.45;
   }
   & .mood button[aria-pressed="true"] {
     box-shadow: none;
@@ -577,6 +565,7 @@ html:is([data-skin="trail"], [data-skin="peach"]) {
   --tile: 22px;
   --radius: 26px;
   --badge-bg: #7657c6;
+  --tint: 12%;
   --task-weight: 900;
   --stamp: seal-sprout;
 }
@@ -725,9 +714,8 @@ html[data-skin="trail"] {
     letter-spacing: -0.018em;
   }
   & .agenda .task .tags .type-tag {
-    color: #69717d;
     font-size: 0.78rem;
-    font-weight: 620;
+    font-weight: 730;
   }
   & .agenda .task .potential {
     display: flex;
@@ -742,8 +730,8 @@ html[data-skin="trail"] {
     pointer-events: none;
   }
   & .agenda .board .task .checkbox span {
-    background: #eff0ef;
-    box-shadow: 0 3px 0 #d7d9d6;
+    background: #ffffffda;
+    box-shadow: 0 3px 0 color-mix(in srgb, var(--type) 18%, #ddd);
     border-radius: 12px;
     width: 40px;
     height: 33px;
@@ -958,7 +946,7 @@ html[data-skin="trail"] {
   --radius: 30px;
   --tile: 24px;
   --day-well: #faffffae;
-  --card-fill: #ffffffdf;
+  --card-fill: #ffffffef;
 }
 html[data-skin="tide"] {
   & .brand,
@@ -1021,7 +1009,7 @@ html[data-skin="tide"] {
     box-shadow: 0 7px 15px #2b647407;
   }
   & .agenda .task .checkbox span {
-    background: #c6f2fa;
+    background: #ffffffdb;
   }
   & .agenda .task .checkbox[aria-checked="true"] span {
     background: #1dab8a;
@@ -1102,11 +1090,14 @@ html[data-skin="tide"] {
   --gesture: dash;
   --stamp: seal-boost;
   --day-well: #b4ce5c;
-  --card-fill: #181a1d;
-  --card-ink: #fff;
-  --card-icon: #d6e4c4;
 }
 html[data-skin="lime"] {
+  & .task:not(.completed) {
+    --card-fill: #181a1d;
+    --card-ink: #fff;
+    --card-icon: #e3ecd7;
+    color: var(--card-ink);
+  }
   & .banner .banner-inner {
     padding: 8px 0 12px 0;
     width: 63%;
@@ -1209,8 +1200,8 @@ html[data-skin="lime"] {
     height: 10px;
     border-radius: 50%;
   }
-  & .agenda .board .task:not(.completed) .tags :is(.type-tag, .project-tag) {
-    color: #dbdfd7;
+  & .task:not(.completed) .tags .type-tag {
+    color: color-mix(in srgb, var(--type) 29%, white);
     background: none;
     padding-inline: 2px;
   }
@@ -1337,17 +1328,26 @@ html[data-skin="haze"] {
     display: block;
     margin-top: -4px;
   }
-  & .agenda .board .task[data-category="parttime"] .grip img {
-    filter: hue-rotate(57deg);
+  & .task[data-category="parttime"] .grip img {
+    filter: hue-rotate(37deg);
   }
-  & .agenda .board .task[data-category="health"] .grip img {
-    filter: hue-rotate(-69deg);
+  & .task[data-category="health"] .grip img {
+    filter: hue-rotate(108deg);
   }
-  & .agenda .board .task[data-category="work"] .grip img {
-    filter: hue-rotate(132deg);
-  }
-  & .agenda .board .task[data-category="family"] .grip img {
+  & .task[data-category="chore"] .grip img {
     filter: hue-rotate(175deg);
+  }
+  & .task[data-category="family"] .grip img {
+    filter: hue-rotate(148deg);
+  }
+  & .task[data-category="entertainment"] .grip img {
+    filter: hue-rotate(-54deg);
+  }
+  & .task[data-category="vacation"] .grip img {
+    filter: hue-rotate(-131deg);
+  }
+  & .task[data-category="neutral"] .grip img {
+    filter: grayscale(1);
   }
   & .agenda .board .task .checkbox {
     grid-area: 1/1/-1/2;
@@ -1361,13 +1361,15 @@ html[data-skin="haze"] {
     scale: 1;
     color: white;
   }
-  & .agenda .board .task.pinned:not(.completed) {
+  & .task.pinned:not(.completed) {
     --card-fill: #29292c;
     --card-ink: #fff;
     --card-icon: #f4f4f4;
+    color: var(--card-ink);
   }
-  & .agenda .board .task.pinned:not(.completed) .tags .type-tag {
-    color: white;
+  & .task.pinned:not(.completed) .tags .type-tag {
+    color: color-mix(in srgb, var(--type) 23%, white);
+    background: none;
   }
   & .agenda .board .task.pinned:not(.completed) .checkbox span {
     background: white;
@@ -1428,7 +1430,8 @@ html[data-skin="haze"] {
   --stamp: seal-pop;
   --day-well: #fff0cf;
   --badge-bg: #fff6ed;
-  --card-fill: #ffefcc;
+  --card-fill: #fffbf3;
+  --tint: 18%;
   --task-weight: 720;
 }
 html[data-skin="peach"] {
@@ -1463,15 +1466,6 @@ html[data-skin="peach"] {
   & .agenda .actions :is(.sort, .plan-day) {
     background: #ffe3a8;
   }
-  & .agenda .board .session[data-group="1"] {
-    --card-fill: #ffe5d3;
-  }
-  & .agenda .board .session[data-group="2"] {
-    --card-fill: #eae7f8;
-  }
-  & .agenda .board .session .task.completed {
-    --card-fill: color-mix(in srgb, var(--type) 24%, var(--paper));
-  }
   & .agenda .board .task .grip svg {
     opacity: 0.94;
   }
@@ -1490,12 +1484,6 @@ html[data-skin="peach"] {
   }
   & .agenda .task .tags .project-tag {
     background: #fffcf1;
-  }
-  & .agenda .board .task .tags .important {
-    background: #ffda87;
-  }
-  & .agenda .task .tags .type-tag {
-    color: #705239;
   }
   & .mood {
     background: #fff1d2;
@@ -1543,7 +1531,7 @@ html[data-skin="peach"] {
   --second: #eba349;
   --leaf: #533774;
   --day-well: #ffea9f;
-  --card-fill: #f3edff;
+  --tint: 21%;
   --tile: 23px;
   --radius: 28px;
   --control: 29px;
@@ -1578,15 +1566,6 @@ html[data-skin="aura"] {
   }
   & .agenda .actions :is(.sort, .plan-day, .recent-undo) {
     background: #f1e6ff;
-  }
-  & .agenda .board .session[data-group="1"] {
-    --card-fill: #ffedfb;
-  }
-  & .agenda .board .session[data-group="2"] {
-    --card-fill: #e4f4ff;
-  }
-  & .agenda .board .task.completed {
-    --card-fill: color-mix(in srgb, var(--type) 24%, var(--paper));
   }
   & .agenda .board .task .checkbox[aria-checked="false"] span {
     background: white;

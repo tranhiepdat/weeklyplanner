@@ -1,19 +1,43 @@
-/* Leave the actual card free to move between lanes. Clip the moving pattern
-   alone, below the label, its controls and the completion animation. */
-.task[data-urgent] {
-  --priority-color: #ff3449;
+/* The category sets the whole surface. Priority deepens the same color,
+   with a second hue near the controls, away from the title. */
+.task {
+  --done-tint: calc(var(--tint) + 22%);
+  --strength: var(--tint);
+  background-color: color-mix(in srgb, var(--type) var(--strength), var(--card-fill, var(--paper)));
 }
-.task[data-important] {
-  --priority-color: #ffd000;
+.task:where([data-urgent]) {
+  --priority-color: var(--urgent-color);
+  --strength: calc(var(--tint) + 6%);
 }
-.task[data-urgent][data-important] {
-  --priority-color: #ff7714;
+.task:where([data-important]) {
+  --priority-color: var(--important-color);
+  --strength: calc(var(--tint) + 11%);
+}
+.task:where([data-urgent][data-important]) {
+  --priority-color: var(--joint-color);
+  --strength: calc(var(--tint) + 17%);
 }
 .task:is([data-urgent], [data-important]) {
   isolation: isolate;
 }
+.task.completed {
+  --strength: var(--done-tint);
+}
+.urgent {
+  background: color-mix(in srgb, var(--urgent-color) 32%, white);
+  color: color-mix(in srgb, var(--urgent-color) 45%, #470d20);
+}
+.important {
+  background: color-mix(in srgb, var(--important-color) 46%, white);
+  color: color-mix(in srgb, var(--important-color) 24%, #271821);
+}
 html[data-skin] .task:is([data-urgent], [data-important]):not(.completed) {
-  background-color: color-mix(in srgb, var(--priority-color) 5%, var(--paper));
+  --priority-wash: radial-gradient(
+    ellipse 58% 150% at 105% 0%,
+    color-mix(in srgb, var(--priority-color) var(--strength), var(--card-fill, var(--paper))),
+    transparent
+  );
+  background-image: var(--priority-wash);
   border-color: color-mix(in srgb, var(--priority-color) 40%, var(--line));
 }
 html[data-skin] .task:is([data-urgent], [data-important]):not(.completed, .flying) {
@@ -81,8 +105,8 @@ html[data-skin] .task:is([data-urgent], [data-important]):not(.completed, .flyin
   .task .checkbox:enabled:has(+ label:hover) {
     outline: 1px var(--hover-line, solid) color-mix(in srgb, var(--card-accent) 53%, transparent);
     outline-offset: -2px;
-    background-color: color-mix(in srgb, var(--card-accent) 8%, var(--paper));
-    color: var(--ink);
+    background-color: color-mix(in srgb, var(--card-accent) 8%, var(--card-fill, var(--paper)));
+    color: var(--card-ink, var(--ink));
   }
 }
 :is(button:enabled, summary):focus-visible,
@@ -99,7 +123,7 @@ html[data-skin] .task:is([data-urgent], [data-important]):not(.completed, .flyin
   outline-offset: -2px;
 }
 .task button:enabled:focus-visible {
-  outline: 2px solid var(--ink);
-  background-color: var(--paper);
-  color: var(--ink);
+  outline: 2px solid var(--card-ink, var(--ink));
+  background-color: var(--card-fill, var(--paper));
+  color: var(--card-ink, var(--ink));
 }
