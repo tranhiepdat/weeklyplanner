@@ -310,7 +310,7 @@ async function main() {
         ["GET", "HEAD"].includes(req.method) &&
         (pathname === "/" ||
           pathname.startsWith("/_next/static/") ||
-          /^\/(?:img|scenes|buddies|ribbons|motifs)\//.test(pathname) ||
+          /^\/(?:img|scenes|buddies|ribbons|motifs|skies|orbits)\//.test(pathname) ||
           /^\/[\w-]+\.(?:json|ico|svg|png)$/.test(pathname))
       ) {
         return await handle(req, res);

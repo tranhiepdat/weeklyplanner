@@ -43,6 +43,25 @@ function position(el, board) {
   return { x, y };
 }
 
+// Only run a border animation when the card is near the viewport. React
+// clears the observer subscription on completion, reparenting or removal.
+let orbitObserver;
+function observeOrbit(node) {
+  if (!node) return;
+  if (typeof IntersectionObserver === "undefined") {
+    node.dataset.visible = "";
+    return;
+  }
+  orbitObserver ??= new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) entry.target.toggleAttribute("data-visible", entry.isIntersecting);
+    },
+    { rootMargin: "32px" },
+  );
+  orbitObserver.observe(node);
+  return () => orbitObserver.unobserve(node);
+}
+
 const empty = [];
 const sections = [
   [0, "Buổi sáng", Sun, "Sáng"],
@@ -411,6 +430,9 @@ export function Board({
         style={{ "--type": "var(--" + (TYPES[kind] || "neutral") + ")" }}
       >
         {leaving && <FinishSeal />}
+        {!planning && !task.done && !leaving && (pinned || urgent || important) && (
+          <span ref={observeOrbit} className="task-orbit" aria-hidden="true" />
+        )}
         {(urgent || important) && <span className="priority-stripes" aria-hidden="true" />}
         {handle && (
           <button

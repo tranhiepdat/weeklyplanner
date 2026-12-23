@@ -141,7 +141,7 @@ async function observeEffects(page) {
 const effects = (page) => page.evaluate(() => window.feedback);
 const sample = (page, skin) => page.locator(`.theme-sample[data-skin="${skin}"]`);
 
-test("mouse and keyboard presses morph the button in place, without particles or idle loops", async ({
+test("mouse and keyboard feedback stays local and idle motion is limited to scenery and task borders", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
@@ -166,11 +166,15 @@ test("mouse and keyboard presses morph the button in place, without particles or
     expect(record.frames[0].boxShadow).toContain("inset");
     expect(record.duration).toBeLessThan(300);
   }
-  expect(
-    await page.evaluate(
-      () => document.getAnimations().filter((a) => a.effect.getTiming().iterations === Infinity).length,
-    ),
-  ).toBe(0);
+  const loops = await page.evaluate(() =>
+    document
+      .getAnimations()
+      .filter((a) => a.effect.getTiming().iterations === Infinity)
+      .map((a) => [a.animationName, Boolean(a.effect.target.closest(".atmosphere, .task-orbit"))]),
+  );
+  expect(loops.length).toBeGreaterThan(0);
+  expect(loops.filter(([, allowed]) => !allowed)).toEqual([]);
+  expect(loops.map(([name]) => name)).toEqual(expect.arrayContaining(["deliver", "shimmer", "revolution"]));
   expect(errors).toEqual([]);
 });
 
@@ -308,6 +312,7 @@ test("theme sound previews keep the current skin and the hover switch works inde
 test("postcards open from the artwork, wrap around and change the theme only on request", async ({
   page,
 }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize({ width: 320, height: 670 });
   const errors = await openPlanner(page);
   const art = page.locator(".scenery");
@@ -339,5 +344,50 @@ test("postcards open from the artwork, wrap around and change the theme only on 
   expect(await page.evaluate(() => localStorage.getItem("dat-theme"))).toBe("cutie");
   await pressArt();
   await expect(picture).toHaveAttribute("src", "/scenes/cutie.svg");
+  expect(errors).toEqual([]);
+});
+
+test("ambient motion pauses in dialogs, honors the system setting, and remembers a manual pause", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 820 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const errors = await openPlanner(page, sampleTasks());
+  const art = page.locator(".scenery img");
+  const toggle = page.getByRole("checkbox", { name: "Chuyển động nền" });
+  const loops = () =>
+    page.evaluate(
+      () => document.getAnimations().filter((a) => a.effect.getTiming().iterations === Infinity).length,
+    );
+  const orbit = page.locator('[data-row="job-0"] .task-orbit');
+  await expect(art).toHaveAttribute("src", "/scenes/cozy.svg?motion=1#live");
+  await expect(orbit).toHaveCSS("pointer-events", "none");
+  await expect
+    .poll(() => orbit.evaluate((el) => getComputedStyle(el, "::after").animationName))
+    .toBe("deliver");
+  await expect(page.locator('[data-row="job-1"] .task-orbit, .completed .task-orbit')).toHaveCount(0);
+  await page.locator(".scenery").click();
+  await expect(page.locator(".postcard > img")).toHaveAttribute("src", "/scenes/cozy.svg?motion=1#live");
+  await expect(art).toHaveAttribute("src", "/scenes/cozy.svg");
+  await expect.poll(loops).toBe(0);
+  await page.keyboard.press("Escape");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(art).toHaveAttribute("src", "/scenes/cozy.svg");
+  await expect.poll(loops).toBe(0);
+  await page.locator(".palette").click();
+  await expect(toggle).toBeDisabled();
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await expect(toggle).toBeChecked();
+  await toggle.uncheck();
+  await page.keyboard.press("Escape");
+  await page.reload();
+  await expect(art).toHaveAttribute("src", "/scenes/cozy.svg");
+  await expect.poll(loops).toBe(0);
+  await page.locator(".palette").click();
+  await expect(toggle).not.toBeChecked();
+  await toggle.check();
+  await sample(page, "cosmic").click();
+  await expect(art).toHaveAttribute("src", "/scenes/cosmic.svg?motion=1#live");
+  await expect.poll(loops).toBeGreaterThan(0);
   expect(errors).toEqual([]);
 });

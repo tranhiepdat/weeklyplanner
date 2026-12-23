@@ -1,12 +1,61 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 240" shape-rendering="crispEdges">
+<svg id="live" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 240" shape-rendering="crispEdges">
   <style>
     @media (prefers-reduced-motion:no-preference) {
-      .sign {animation:power .92s steps(1,end)}
-      .airmail {animation:drift 1.4s steps(9,end)}
-      .spark {animation:blink 1.2s steps(2,end)}
-      @keyframes power {0%,26% {opacity:.38} 18%,34% {opacity:1}}
-      @keyframes drift {from {transform:translate(-9px,3px)}}
-      @keyframes blink {0%,75% {opacity:.52} 38%,100% {opacity:1}}
+      /* The clerk tracks the plane, raises a letter and lights up the sign. */
+      :root:target .airmail {animation:route 9s linear infinite}
+      :root:target .clerk {animation:look 9s steps(1,end) infinite}
+      :root:target .ear {animation:listen 9s steps(1,end) infinite}
+      :root:target .gaze {animation:follow 9s steps(1,end) infinite}
+      :root:target .eyes {animation:blink 9s steps(1,end) infinite}
+      :root:target .parcel {animation:offer 9s steps(1,end) infinite}
+      :root:target .message {animation:dispatch 9s steps(1,end) infinite}
+      :root:target .heart {animation:reply 9s steps(1,end) infinite}
+      :root:target .signal {animation:signal 9s steps(4,end) infinite}
+      :root:target .moon {animation:glow 5.4s steps(5,end) infinite}
+      :root:target .spark {animation:twinkle 6s steps(4,end) infinite}
+      :root:target .reflections {animation:ripple 6s steps(3,end) infinite}
+      :root:target .fan {transform-origin:157px 93px;animation:turn 1.6s steps(2,end) infinite}
+      @keyframes route {
+        0% {transform:translate(0,0);animation-timing-function:steps(76,end)}
+        28%,50% {transform:translate(76px,-23px);animation-timing-function:steps(1,end)}
+        51% {transform:translate(-138px,29px);animation-timing-function:steps(138,end)}
+        100% {transform:translate(0,0)}
+      }
+      @keyframes look {
+        0%,22%,58%,100% {transform:translateY(-1px)}
+        8%,40%,75% {transform:translateY(0)}
+        27%,96% {transform:translateY(-2px)}
+      }
+      @keyframes listen {
+        0%,18%,67%,99% {transform:translate(0,0)}
+        13%,64%,94% {transform:translate(1px,-1px)}
+        15%,95% {transform:translate(2px,1px)}
+      }
+      @keyframes follow {
+        0%,92%,100% {transform:translate(0,-1px)}
+        3% {transform:translate(1px,-1px)}
+        14%,40%,81% {transform:translate(0,0)}
+        26% {transform:translate(0,1px)}
+        71% {transform:translate(-1px,0)}
+        77% {transform:translate(-1px,-1px)}
+      }
+      @keyframes blink {
+        0%,20%,61%,100% {opacity:1}
+        17.5%,58.5% {opacity:0}
+      }
+      @keyframes offer {
+        0%,19%,42%,100% {transform:translate(0,0)}
+        22%,39% {transform:translate(0,-1px)}
+        25%,36% {transform:translate(0,-2px)}
+        27% {transform:translate(0,-3px)}
+      }
+      @keyframes dispatch {0%,46%,100% {opacity:1} 27% {opacity:0}}
+      @keyframes reply {0%,46%,100% {opacity:0} 27% {opacity:1}}
+      @keyframes signal {0%,18%,62%,100% {opacity:.8} 33%,48% {opacity:1}}
+      @keyframes glow {0%,64%,100% {opacity:.63} 28% {opacity:1}}
+      @keyframes twinkle {0%,67%,100% {opacity:1} 42% {opacity:.42}}
+      @keyframes ripple {50% {transform:translateX(3px)}}
+      @keyframes turn {to {transform:rotate(180deg)}}
     }
   </style>
   <defs>
@@ -66,7 +115,10 @@
     <path d="M55 15h4v-1h6v1h-4v2h-2v2h-2v4h-1v6h2v3h3v2h4v1h5v-2h2v-3h1v4h-2v2h-3v2H55v-2h-3v-2h-2v-3h-1V21h1v-2h2v-2h3Z" fill="#bd8ffe"/>
     <path d="M55 15h3v-1h7v1h-5v2h-3v3h-1v3h-1v5h1v2h2v2h3v2h9v-1h2v-3h1v3h-2v2h-3v1H56v-1h-3v-2h-2v-3h-1V21h1v-2h2v-2h2Z" fill="#fff4b0"/>
     <path d="M53 20h2v2h-2zm-2 6h2v3h-2zm5 5h1v2h-1z" fill="#ffcc97"/>
-    <use href="#star" x="66" y="24"/>
+    <g class="moon">
+      <use href="#star" x="66" y="24"/>
+      <path fill="#fff7d6" d="M66 19h1v2h-1zm0 9h1v2h-1zm-5-4h2v1h-2zm9 0h2v1h-2z"/>
+    </g>
     <path d="M50 41h11v-2h15v-2h4v3h5v2H50zM62 45h11v1H62z" fill="#e38bf7"/>
     <g class="airmail">
       <path d="M105 21h5v-1h4v-1h4v-1h3v1h-2v1h-5v1h-4v1h-5Z" fill="#fc99e6"/>
@@ -123,9 +175,14 @@
     <path d="M135 21h4v3h-4z" fill="#a3fbff"/>
     <path d="M126 30h2v-2h19v2h3v18h-2v2h-21v-2h-2V31h1Z" fill="#b53399"/>
     <path d="M128 31h2v-1h15v2h2v14h-2v2h-15v-2h-2Z" fill="#35144f"/>
-    <g class="sign">
+    <g class="signal">
       <path d="M128 28h19v1h-19zm-3 3h2v16h-2zm4 18h17v1h-17zm19-18h1v16h-1z" fill="#ff95eb"/>
-      <use href="#neon" x="131" y="34"/>
+      <use class="message" href="#neon" x="131" y="34"/>
+      <g class="heart" opacity="0">
+        <path d="M131 35h2v-2h3v1h1v1h2v-1h1v-1h3v2h2v4h-2v2h-2v2h-2v2h-2v-2h-2v-2h-2v-2h-2Z" fill="#ff659e"/>
+        <path d="M133 35h3v1h-2v2h-1Z" fill="#fff9f6"/>
+        <path d="M141 39h2v-2h1v2h-1v2h-2v2h-2v-2h2Z" fill="#ff3584"/>
+      </g>
     </g>
     <path d="M129 53h16v27h-16z" fill="#21499e"/>
     <path d="M130 54h2v16h-2zm11 0h2v12h-2z" fill="#5df4ed"/>
@@ -142,40 +199,54 @@
     <path d="M138 95h2v2h-2z" fill="#ffe2ae"/>
 
     <!-- Night clerk, black fur with two colors of reflected light -->
-    <path d="M80 48h3v-5h4v2h3v2h3v2h2v1h13v-2h3v-2h3v-2h4v2h2v9h2v4h2v11h-2v3h-3v2h-3v5H83v-5h-3v-2h-2v-4h-2V59h2v-5h2Z" fill="#080a29"/>
-    <path d="M80 50h2v-5h4v2h2v1h-4v8h-2v4h-2v8h1v3h-2v-3h-1v-8h2Z" fill="#50d6ed"/>
-    <path d="M82 54h3v-7h2v2h3v3h2v2h-3v1h-4v3h-3zm27-1h3v-3h3v-3h3v10h1v3h-4v-3h-3v-2h-3z" fill="#444391"/>
-    <path d="M85 49h2v2h2v2h-4zm28 4h2v-3h2v5h-4z" fill="#ff91cb"/>
-    <path d="M117 46h2v10h2v4h1v9h-2v3h-3v1h-2v-2h3v-3h1v-8h-2z" fill="#e957b0"/>
-    <path d="M84 56h7v-2h6v3h-3v2H84zm18-2h7v2h5v3h-10v-2h-2zM83 69h3v2h5v1h-6v-1h-2Z" fill="#31265e"/>
-    <path d="M85 60h2v-2h6v2h2v7h-2v1h-6v-1h-2zm20 0h2v-2h6v2h2v7h-2v1h-6v-1h-2z" fill="#ffb74b"/>
-    <path d="M86 61h8v4h-8zm20 0h8v4h-8z" fill="#fff6ac"/>
-    <path d="M89 59h3v8h-3zm19 0h3v8h-3z" fill="#111036"/>
-    <path d="M88 60h2v2h-2zm19 0h2v2h-2z" fill="white"/>
-    <path d="M83 67h4v2h-4zm30 0h4v2h-4zm-15-2h4v1h-1v1h-2v-1h-1z" fill="#ff81b9"/>
-    <path d="M99 67h2v2h-2zm-4 1h1v1h3v1h-4zm6 1h3v-1h1v2h-4z" fill="#fed6ea"/>
-    <path d="M73 65h6v1h-6zm3 5h5v1h-5zm45-4h5v1h-5zm-2 4h5v1h-5z" fill="#b88adf"/>
-    <path d="M85 74h7v1h16v-1h7v3h-5v2H90v-1h-5z" fill="#5be6f0"/>
-    <!-- Tilted conductor's cap -->
-    <path d="M83 44v-4h3v-3h4v-2h5v-2h9v1h4v2h3v5h-2v3h-2v3h-3v2h-6v2h-9v-2h-3v-3h-3Z" fill="#100b29"/>
-    <path d="M85 41h3v-3h4v-2h5v-1h7v1h3v2h2v3h-5v2H94v2h-7v-1h-2Z" fill="#f74481"/>
-    <path d="M85 41h3v-3h4v-2h5v-1h7v1h-6v2h-5v2h-4v2h-4z" fill="#ffac9e"/>
-    <path d="M88 45h5v-2h14v2h-4v1h-5v1h-8v-1h-2Z" fill="#752469"/>
-    <path d="M90 45h5v-2h10v1h-9v2h-6z" fill="#ffd85c"/>
-    <path d="M96 39h2v-1h3v2h2v2h-2v2h-3v-1h-2z" fill="#ffcd45"/>
-    <path d="M98 39h2v2h-2z" fill="#ffffc1"/>
-    <path d="M91 49h6v-1h6v-1h3v-1h5v2h-4v1h-4v1H91Z" fill="#403677"/>
-
+    <g class="clerk">
+      <g class="ear">
+        <path d="M107 55v-5h1v-2h3v-2h3v-2h4v2h2v11h-13Z" fill="#080a29"/>
+        <path d="M109 53h3v-3h3v-3h3v10h-4v-2h-5Z" fill="#444391"/>
+        <path d="M113 53h2v-3h2v5h-4z" fill="#ff91cb"/>
+        <path d="M117 46h2v10h-2z" fill="#e957b0"/>
+      </g>
+      <path d="M80 48h3v-5h4v2h3v2h3v2h2v1h13v3h2v2h7v1h4v3h3v11h-2v3h-3v2h-3v5H83v-5h-3v-2h-2v-4h-2V59h2v-5h2Z" fill="#080a29"/>
+      <path d="M80 50h2v-5h4v2h2v1h-4v8h-2v4h-2v8h1v3h-2v-3h-1v-8h2Z" fill="#50d6ed"/>
+      <path d="M82 54h3v-7h2v2h3v3h2v2h-3v1h-4v3h-3z" fill="#444391"/>
+      <path d="M85 49h2v2h2v2h-4z" fill="#ff91cb"/>
+      <path d="M117 56h4v4h1v9h-2v3h-3v1h-2v-2h3v-3h1v-8h-2z" fill="#e957b0"/>
+      <path d="M84 56h7v-2h6v3h-3v2H84zm18-2h7v2h5v3h-10v-2h-2zM83 69h3v2h5v1h-6v-1h-2Z" fill="#31265e"/>
+      <path d="M85 63h2v1h6v-1h2v2h-2v1h-6v-1h-2zm20 0h2v1h6v-1h2v2h-2v1h-6v-1h-2z" fill="#fbb557"/>
+      <g class="eyes">
+        <path d="M85 60h2v-2h6v2h2v7h-2v1h-6v-1h-2zm20 0h2v-2h6v2h2v7h-2v1h-6v-1h-2z" fill="#ffb74b"/>
+        <path d="M86 61h8v4h-8zm20 0h8v4h-8z" fill="#fff6ac"/>
+        <g class="gaze">
+          <path d="M89 59h3v8h-3zm19 0h3v8h-3z" fill="#111036"/>
+          <path d="M88 60h2v2h-2zm19 0h2v2h-2z" fill="white"/>
+        </g>
+      </g>
+      <path d="M83 67h4v2h-4zm30 0h4v2h-4zm-15-2h4v1h-1v1h-2v-1h-1z" fill="#ff81b9"/>
+      <path d="M99 67h2v2h-2zm-4 1h1v1h3v1h-4zm6 1h3v-1h1v2h-4z" fill="#fed6ea"/>
+      <path d="M73 65h6v1h-6zm3 5h5v1h-5zm45-4h5v1h-5zm-2 4h5v1h-5z" fill="#b88adf"/>
+      <path d="M85 74h7v1h16v-1h7v3h-5v2H90v-1h-5z" fill="#5be6f0"/>
+      <!-- Tilted conductor's cap -->
+      <path d="M83 44v-4h3v-3h4v-2h5v-2h9v1h4v2h3v5h-2v3h-2v3h-3v2h-6v2h-9v-2h-3v-3h-3Z" fill="#100b29"/>
+      <path d="M85 41h3v-3h4v-2h5v-1h7v1h3v2h2v3h-5v2H94v2h-7v-1h-2Z" fill="#f74481"/>
+      <path d="M85 41h3v-3h4v-2h5v-1h7v1h-6v2h-5v2h-4v2h-4z" fill="#ffac9e"/>
+      <path d="M88 45h5v-2h14v2h-4v1h-5v1h-8v-1h-2Z" fill="#752469"/>
+      <path d="M90 45h5v-2h10v1h-9v2h-6z" fill="#ffd85c"/>
+      <path d="M96 39h2v-1h3v2h2v2h-2v2h-3v-1h-2z" fill="#ffcd45"/>
+      <path d="M98 39h2v2h-2z" fill="#ffffc1"/>
+      <path d="M91 49h6v-1h6v-1h3v-1h5v2h-4v1h-4v1H91Z" fill="#403677"/>
+    </g>
     <!-- A letter just slid across the counter -->
-    <path d="M89 71h23v14H89Z" fill="#211033"/>
-    <path d="M90 72h21v12H90Z" fill="#fff6d3"/>
-    <path d="M90 82h3v-2h3v-2h8v2h3v2h4v2H90Z" fill="#ffc096"/>
-    <path d="M90 73h2v1h2v1h2v1h2v1h5v-1h2v-1h2v-1h2v-1h2v1h-1v1h-2v1h-2v1h-2v1h-7v-1h-2v-1h-2v-1h-2v-1h-1Z" fill="#9e535c"/>
-    <path d="M98 77h1v-1h3v1h1v3h-1v1h-3v-1h-1z" fill="#e92650"/>
-    <path d="M99 77h2v1h-2z" fill="#ffb599"/>
-    <path d="M80 78h2v-2h5v2h2v5h-2v1h-6v-1h-1zm32 0h2v-2h5v2h2v5h-2v1h-6v-1h-1z" fill="#0d0f2f"/>
-    <path d="M81 78h2v-1h3v1h-3v2h-2zm32 0h2v-1h3v1h-3v2h-2z" fill="#84eeff"/>
-    <path d="M82 81h1v2h-1zm3 0h1v2h-1zm29 0h1v2h-1zm3 0h1v2h-1z" fill="#695095"/>
+    <g class="parcel">
+      <path d="M89 71h23v14H89Z" fill="#211033"/>
+      <path d="M90 72h21v12H90Z" fill="#fff6d3"/>
+      <path d="M90 82h3v-2h3v-2h8v2h3v2h4v2H90Z" fill="#ffc096"/>
+      <path d="M90 73h2v1h2v1h2v1h2v1h5v-1h2v-1h2v-1h2v-1h2v1h-1v1h-2v1h-2v1h-2v1h-7v-1h-2v-1h-2v-1h-2v-1h-1Z" fill="#9e535c"/>
+      <path d="M98 77h1v-1h3v1h1v3h-1v1h-3v-1h-1z" fill="#e92650"/>
+      <path d="M99 77h2v1h-2z" fill="#ffb599"/>
+      <path d="M80 78h2v-2h5v2h2v5h-2v1h-6v-1h-1zm32 0h2v-2h5v2h2v5h-2v1h-6v-1h-1z" fill="#0d0f2f"/>
+      <path d="M81 78h2v-1h3v1h-3v2h-2zm32 0h2v-1h3v1h-3v2h-2z" fill="#84eeff"/>
+      <path d="M82 81h1v2h-1zm3 0h1v2h-1zm29 0h1v2h-1zm3 0h1v2h-1z" fill="#695095"/>
+    </g>
     <!-- Piled parcels, ventilation unit and reflections -->
     <path d="M45 89h4v-5h3v-9h10v6h5v7h6v15H45Z" fill="#141237"/>
     <path d="M53 76h8v7h-8zm-2 8h15v7H51zm-4 9h13v8H47zm15-3h9v11h-9z" fill="#da657f"/>
@@ -184,10 +255,13 @@
     <path d="M150 86h15v15h-15z" fill="#121034"/>
     <path d="M151 87h12v12h-12z" fill="#51418f"/>
     <path d="M153 91h2v-2h4v2h2v4h-2v2h-4v-2h-2Z" fill="#161838"/>
-    <path d="M155 91h2v2h2v2h-2v-2h-2zM151 87h12v1h-12z" fill="#89cbfb"/>
+    <path class="fan" d="M155 91h2v2h2v2h-2v-2h-2z" fill="#89cbfb"/>
+    <path d="M151 87h12v1h-12z" fill="#89cbfb"/>
     <path d="M47 104h42v2H47zm17 5h14v1H64zm31-5h53v3H95zm11 5h29v2h-29zm20 6h35v2h-35z" fill="#402774"/>
-    <path d="M114 105h32v1h-32zm19 3h18v1h-18zm-6 5h12v1h-12zm16 3h7v1h-7zM47 105h9v1h-9z" fill="#ed559b"/>
-    <path d="M63 105h22v1H63zm6 3h7v1h-7zm-5 5h15v1H64zm28-9h8v1h-8z" fill="#6d95ed"/>
+    <g class="reflections">
+      <path d="M114 105h32v1h-32zm19 3h18v1h-18zm-6 5h12v1h-12zm16 3h7v1h-7zM47 105h9v1h-9z" fill="#ed559b"/>
+      <path d="M63 105h22v1H63zm6 3h7v1h-7zm-5 5h15v1H64zm28-9h8v1h-8z" fill="#6d95ed"/>
+    </g>
     <path d="M0 116h7v-3h9v2h35v2h45v2h43v-3h23v-2h18v6H0z" fill="#0c0a25"/>
   </g>
 </svg>

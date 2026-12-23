@@ -69,6 +69,7 @@ async function setup(page, tasks = initial()) {
 test("eight original themes load on a narrow phone and keep the list in the first viewport", async ({
   page,
 }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.setViewportSize({ width: 360, height: 740 });
   const { errors } = await setup(page);
   for (const label of [
@@ -87,7 +88,16 @@ test("eight original themes load on a narrow phone and keep the list in the firs
     await expect
       .poll(() => page.locator(".scenery img").evaluate((img) => img.naturalWidth))
       .toBeGreaterThan(0);
-    await expect(page.locator(".scenery img")).toHaveAttribute("src", /^\/scenes\/\w+\.svg$/);
+    await expect(page.locator(".scenery img")).toHaveAttribute("src", /^\/scenes\/\w+\.svg\?motion=1#live$/);
+    const skin = await page.locator("html").getAttribute("data-skin");
+    await expect(page.locator(".horizon")).toHaveCSS(
+      "background-image",
+      new RegExp("/skies/" + skin + "[.]svg"),
+    );
+    await expect(row(page, "0").locator(".task-orbit")).toHaveCount(0);
+    await expect(row(page, "1").locator(".task-orbit")).toHaveCount(1);
+    await expect(row(page, "2").locator(".task-orbit")).toHaveCount(1);
+    await expect(page.locator(".completed .task-orbit")).toHaveCount(0);
     if (["Electric Blue", "Lunar Arcade", "Star Cosmic"].includes(label)) {
       const frame = await page
         .locator(".banner")

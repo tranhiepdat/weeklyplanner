@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360">
+  <title>Dòng sao băng qua bầu trời đêm</title>
+  <defs>
+    <radialGradient id="dust">
+      <stop stop-color="#ecbaff" stop-opacity=".83"/><stop offset=".19" stop-color="#b472ee" stop-opacity=".76"/>
+      <stop offset=".56" stop-color="#6c3dda" stop-opacity=".47"/><stop offset="1" stop-color="#322080" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="ice">
+      <stop stop-color="#9cdef9" stop-opacity=".9"/><stop offset=".33" stop-color="#5b97f3" stop-opacity=".67"/>
+      <stop offset="1" stop-color="#5036b9" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="veil">
+      <stop stop-color="#72c6f7" stop-opacity="0"/><stop offset=".35" stop-color="#ad70ec"/>
+      <stop offset=".53" stop-color="#ffc6dc"/><stop offset=".77" stop-color="#877cf4"/>
+      <stop offset="1" stop-color="#8eeaff" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="galaxy" width="107" height="66" patternUnits="userSpaceOnUse">
+      <path d="M5 20h.1M34 8h.1M20 54h.1M41 18h.1M40 39h.1M21 35h.1M14 60h.1M6 14h.1M30 55h.1M70 22h.1M79 3h.1M81 60h.1M84 28h.1M100 7h.1M91 40h.1M64 61h.1M99 48h.1M85 46h.1M57 29h.1M52 1h.1" stroke="#f7dafe" stroke-linecap="round" stroke-width="1.15"/>
+      <path d="M13 43h.1M64 15h.1M89 58h.1M56 57h.1" stroke="#ffe8a7" stroke-linecap="round" stroke-width="1.9"/>
+    </pattern>
+  </defs>
+  <g transform="rotate(-9 612 174)">
+    <ellipse cx="710" cy="181" rx="485" ry="106" fill="url(#dust)"/>
+    <ellipse cx="563" cy="159" rx="311" ry="87" fill="url(#ice)"/>
+    <ellipse cx="467" cy="133" rx="274" ry="68" fill="url(#dust)"/>
+    <ellipse cx="920" cy="163" rx="254" ry="47" fill="url(#ice)"/>
+    <ellipse cx="292" cy="170" rx="258" ry="87" fill="url(#ice)"/>
+    <path d="M14 242C212 171 283 82 483 128S651 236 826 168Q1012 100 1178 148Q1019 113 842 191C638 282 594 141 391 137S180 230 14 242Z" fill="url(#veil)" opacity=".28"/>
+    <path d="M29 269C229 181 270 90 499 156S711 219 860 149Q951 101 1155 123Q983 104 878 164C668 287 579 149 403 149S148 248 29 269" fill="url(#veil)" opacity=".34"/>
+    <path d="M18 218C216 79 419 113 578 160S749 269 955 108L924 195Q753 253 542 191T18 257Z" fill="url(#galaxy)" opacity=".73"/>
+    <path d="M68 184Q299 51 541 137T880 201C1025 151 1032 124 1164 76M40 269C323 115 390 122 635 206S968 52 1139 130" fill="none" stroke="url(#veil)" stroke-width="1.1" opacity=".68"/>
+  </g>
+</svg>

@@ -46,7 +46,7 @@ html[data-skin] .task:is([data-urgent], [data-important]):not(.completed, .flyin
 .task.completed .priority-stripes::before {
   opacity: 0.065;
 }
-/* The pattern rests until the user interacts with its card. */
+/* Only the diagonal bands wait for direct interaction. The outline travels independently. */
 @media (prefers-reduced-motion: no-preference) {
   .task:is(:focus-within, :active) .priority-stripes::before {
     animation: priority-flow 0.48s var(--ease);

@@ -16,7 +16,7 @@ const cards = {
 const keys = Object.keys(themes);
 const number = (n) => String(n).padStart(2, "0");
 
-export default function Postcards({ theme, change }) {
+export default function Postcards({ theme, change, live }) {
   const [index, setIndex] = useState(() => keys.indexOf(theme));
   const key = keys[index];
   const [title, description] = cards[key];
@@ -36,7 +36,7 @@ export default function Postcards({ theme, change }) {
   return (
     <div className="modal-body">
       <figure className="postcard" data-skin={key} aria-live="polite" aria-atomic="true">
-        <img key={key} src={scene(key)} width="360" height="240" alt={description} />
+        <img key={key} src={scene(key, live)} width="360" height="240" alt={description} />
         <figcaption>
           <div>
             <small>
