@@ -1,10 +1,10 @@
 /* Illustrated desks. Frame artwork and tabs are outside the task hit areas. */
-:is([data-skin="cozy"], [data-skin="nature"], [data-skin="cutie"]) {
+:is([data-skin="nature"], [data-skin="cutie"]) {
   --body: "Nunito Variable", sans-serif;
   --heading: var(--body);
   --display: var(--body);
 }
-html:is([data-skin="cozy"], [data-skin="nature"], [data-skin="cutie"]) {
+html:is([data-skin="nature"], [data-skin="cutie"]) {
   & body {
     font-family: var(--body);
     font-weight: 650;
@@ -45,7 +45,7 @@ html:is([data-skin="cozy"], [data-skin="nature"], [data-skin="cutie"]) {
   }
 }
 /* A hanging tag on the lip of the panel, with its own inset rim. */
-html:is([data-skin="cozy"], [data-skin="cutie"]) {
+html[data-skin="cutie"] {
   & .board .session-title {
     position: relative;
     overflow: visible;
@@ -114,12 +114,12 @@ html:is([data-skin="cozy"], [data-skin="cutie"]) {
   }
 }
 @media (min-width: 1100px) {
-  html:is([data-skin="cozy"], [data-skin="cutie"]) .agenda .actions {
+  html[data-skin="cutie"] .agenda .actions {
     margin-block: 22px 24px;
   }
 }
 @media (min-width: 1100px) and (max-width: 1280px) {
-  html:is([data-skin="cozy"], [data-skin="cutie"]) {
+  html[data-skin="cutie"] {
     & .board-column > .session-title {
       gap: 4px;
       padding-inline: 10px;
@@ -129,294 +129,6 @@ html:is([data-skin="cozy"], [data-skin="cutie"]) {
     }
   }
 }
-/* Mực's apple picnic */
-.theme-list .theme-sample[data-skin="cozy"] > img {
-  object-position: center 76%;
-}
-[data-skin="cozy"] {
-  --landscape: url(/ribbons/cozy.svg);
-  --shadow: 0 3px #d49b5430;
-  --tag: 12px;
-  --press-radius: 19px 13px;
-  --bg: #fff1cb;
-  --paper: #fffcf4;
-  --ink: #5a2825;
-  --muted: #83504a;
-  --accent: #be3d39;
-  --second: #d6423d;
-  --green: #759729;
-  --leaf: #774323;
-  --line: #edc174;
-  --soft: #fff0c5;
-  --banner: #dcf297;
-  --control: 26px;
-  --radius: 30px;
-  --tile: 17px;
-  --surface:
-    linear-gradient(90deg, #ffb54326 50%, transparent 50%), linear-gradient(#ffc45b26 50%, transparent 50%);
-  --repeat: 118px 118px;
-  --key-shadow: inset 0 2px #fff4, 0 3px #932c2b;
-  --label: #ffdb7b;
-  --label-text: #642c27;
-  --rim: #edb849;
-  --trail: #c7382d;
-}
-html[data-skin="cozy"] {
-  & .top {
-    background: #fffcf3;
-    border-bottom: 2px solid #f2c460;
-  }
-  & .brand {
-    color: #672622;
-  }
-  & .brand img {
-    width: 41px;
-    height: 41px;
-    rotate: -8deg;
-  }
-  & .top nav [aria-current] {
-    background: #ffe391;
-    color: #702924;
-    box-shadow: inset 0 0 0 2px #f6c257;
-  }
-  & .top .palette {
-    border: 2px solid #eca94c;
-    background: #fff4d8;
-  }
-  & .top .ask.primary,
-  & .add {
-    background: #ce4543;
-    border: 2px solid #b93934;
-  }
-  & .atmosphere::before {
-    content: "";
-    position: absolute;
-    inset: 65px 0 0;
-    background:
-      radial-gradient(ellipse 64% 64% at 42% 68%, #fffcf5 99.5%, transparent 100%),
-      radial-gradient(ellipse 53% 69% at 86% 77%, #fffcf5 98%, transparent 99%),
-      radial-gradient(ellipse 37% 53% at 9% 94%, #fff8e2 99%, transparent);
-  }
-  & .horizon {
-    top: 115px;
-  }
-  & .passing {
-    left: 34%;
-    width: 27px;
-    height: 27px;
-    top: 298px;
-  }
-  & .banner {
-    border: 3px solid #9bb639;
-    background-image:
-      linear-gradient(90deg, #fff3 50%, transparent 50%), linear-gradient(#fff3 50%, transparent 50%),
-      linear-gradient(105deg, #cbeb78, #e0f3a3 65%, #fff1ad);
-    background-size:
-      64px 64px,
-      64px 64px,
-      auto;
-    box-shadow: none;
-  }
-  & .calendar .daylight {
-    opacity: 0.5;
-  }
-  & .banner-inner {
-    padding-left: 5%;
-    z-index: 1;
-  }
-  & .banner h1 {
-    color: #673427;
-    font-weight: 900;
-  }
-  & .banner .quote {
-    color: #642523;
-    font-weight: 930;
-  }
-  & .banner .verse-line cite {
-    color: #9c2d25;
-    font-weight: 850;
-  }
-  & .banner .track {
-    background: #fffbe8a8;
-  }
-  & .banner .scenery img {
-    width: 107%;
-    object-position: 57% 85%;
-    --fade: linear-gradient(to right, transparent 5%, #000 21%);
-  }
-  & .scenery span {
-    width: 27px;
-    height: 27px;
-    align-self: flex-start;
-  }
-  & .banner-mark {
-    position: absolute;
-    left: 1%;
-    top: 44%;
-    width: 16px;
-    height: 28px;
-    background: url(/frames/rays.svg) center/contain no-repeat;
-    pointer-events: none;
-  }
-  & .calendar {
-    background: #fffcf1;
-    border: 2px solid #eebd53;
-  }
-  & .cal-top h2 {
-    color: #652e27;
-  }
-  & .days [aria-pressed="true"] {
-    background: #d34a45;
-    border: 2px solid #bd3833;
-  }
-  & .actions .sort,
-  & .actions .plan-day,
-  & .cal-top .soft-btn {
-    border: 1.5px solid #efbc59;
-    background: #ffedb8;
-    color: #652e27;
-  }
-  & .board-column {
-    background: transparent;
-    border: 0;
-    box-shadow: none;
-    padding-bottom: 25px;
-    --inset: clamp(12px, 1.1vw, 20px);
-  }
-  & .board-column::before {
-    content: "";
-    position: absolute;
-    inset: -14px 0 0;
-    z-index: -1;
-    pointer-events: none;
-    border: solid transparent;
-    border-width: 46px 61px 33px 38px;
-    border-image: url(/frames/cozy.svg) 46 61 33 38 fill stretch;
-  }
-  & .session[data-group="1"] {
-    --label: #cf4643;
-    --label-text: #fff9e6;
-    --rim: #ae362f;
-  }
-  & .session[data-group="2"] {
-    --label: #ffb257;
-    --rim: #f19232;
-  }
-  & .completed-group {
-    --label: #c3e57e;
-    --rim: #8daf35;
-    --label-text: #35461e;
-  }
-  & .board-column::after {
-    content: "";
-    position: absolute;
-    bottom: 5px;
-    right: 22px;
-    width: 69px;
-    height: 28px;
-    pointer-events: none;
-    background: url(/frames/peek.svg) center bottom/contain no-repeat;
-  }
-  & .board-column[data-group="1"]::after {
-    background-image: url(/orbits/cozy.svg);
-    width: 26px;
-    rotate: 13deg;
-    bottom: 1px;
-  }
-  & .board-column[data-group="2"]::after {
-    background-image: url(/frames/loop.svg);
-    right: 18px;
-    width: 110px;
-    bottom: -6px;
-  }
-  & .completed-group.board-column::after {
-    background-image: url(/frames/paws.svg);
-    width: 58px;
-  }
-  & .board-column > .session-title {
-    margin-bottom: 14px;
-  }
-  & .board-column > .session-title small {
-    background: #fffae9;
-    padding-inline: 2px;
-  }
-  & .board-column > .session-title .plain {
-    margin-top: 18px;
-    align-self: flex-start;
-  }
-  & .session-title .plain {
-    background: #fff4d2;
-    border-color: #efbc59;
-  }
-  & .task:not(.completed) {
-    border-color: #eaca91;
-    box-shadow: 0 2px #e8b74b1a;
-  }
-  & .board .task .tags > span {
-    border-radius: 12px;
-  }
-  & .agenda .card,
-  & .modal:not(.shift) {
-    border-color: #efc052;
-  }
-}
-@media (max-width: 1099px) {
-  html[data-skin="cozy"] {
-    & .agenda.card {
-      border: 2px solid #efc052;
-    }
-    & .agenda .calendar {
-      border: 0;
-      border-bottom: 1.5px solid #edc078;
-      border-radius: 0;
-    }
-    & .session-title {
-      margin: 13px 0 9px;
-    }
-    & .board .session-title :is(h3, strong) {
-      padding: 4px 11px;
-    }
-    & .banner-mark {
-      display: none;
-    }
-    & .banner-inner {
-      padding-left: 12px;
-    }
-    & .top nav {
-      background: #fffdf5;
-      border-top: 2px solid #f0bf59;
-    }
-  }
-}
-@media (max-width: 599px) {
-  html[data-skin="cozy"] {
-    --radius: 22px;
-    & .brand img {
-      width: 32px;
-      height: 32px;
-    }
-    & .banner .scenery img {
-      width: 125%;
-      object-position: 69% 50%;
-      --fade: linear-gradient(to right, transparent 10%, #000 30%);
-    }
-    & .banner .scenery span {
-      width: 25px;
-      height: 25px;
-      margin: 6px;
-    }
-    & .banner .quote {
-      font-size: 0.96rem;
-    }
-    & .banner-inner {
-      width: 57%;
-    }
-    & .top nav button[aria-current] {
-      border-radius: 18px;
-    }
-  }
-}
-
 /* Rose stationery with stitched corners, a paper lace border and ribbon tabs. */
 [data-skin="cutie"] {
   --landscape: url(/ribbons/cutie.svg);

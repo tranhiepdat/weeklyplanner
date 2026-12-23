@@ -6,7 +6,7 @@ import {
   Mail,
   Home,
   CloudSun,
-  Headphones,
+  Orbit,
   Expand,
   ChevronLeft,
   ChevronRight,
@@ -214,11 +214,9 @@ export function Header({ wide, tab, selectTab, theme, onTheme, chat, demo }) {
   const tabIcons = {
     trail: [Home, ChartColumn, BookOpen],
     peach: [Home, ChartColumn, BookOpen],
-    aura: [Home, Heart, BookOpen],
+    cosmic: [Orbit, ChartColumn, BookOpen],
     apple: [Heart, FolderOpen, Mail],
     meadow: [Home, FolderOpen, CloudSun],
-    radar: [Headphones, ChartColumn, BookOpen],
-    flight: [Home, ChartColumn, BookOpen],
   }[theme] || [CalendarDays, ChartColumn, BookOpen];
   const palette = (
     <button
@@ -229,7 +227,7 @@ export function Header({ wide, tab, selectTab, theme, onTheme, chat, demo }) {
     >
       {wide ? (
         <Palette size={18} />
-      ) : isWellbeing(theme) ? (
+      ) : isWellbeing(theme) || theme === "cosmic" ? (
         <Palette className="palette-sticker" />
       ) : (
         <PaletteSticker />

@@ -2,7 +2,7 @@ import Head from "next/head";
 import "@fontsource-variable/manrope";
 import "@fontsource-variable/nunito";
 import "@fontsource-variable/lora";
-import "@fontsource-variable/oxanium";
+import "@fontsource-variable/cormorant-garamond";
 import "../styles/planner.css";
 import "../styles/board.css";
 import "../styles/completed.css";
@@ -18,6 +18,7 @@ import "../styles/ambience.css";
 import "../styles/desk.css";
 import "../styles/collection.css";
 import "../styles/wellbeing.css";
+import "../styles/cosmic.css";
 import { PlannerProvider } from "../components/PlannerProvider";
 
 export default function App({ Component, pageProps }) {

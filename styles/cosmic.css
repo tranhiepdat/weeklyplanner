@@ -1,0 +1,460 @@
+/* Cosmic · a brass instrument against an indigo sky. These tokens also
+   travel with the miniature and postcard when another theme is active. */
+[data-skin="cosmic"] {
+  --body: "Manrope Variable", sans-serif;
+  --display: "Cormorant Garamond Variable", "Lora Variable", Georgia, serif;
+  --heading: var(--display);
+  --bg: #090b1d;
+  --paper: #12162f;
+  --banner: #0e1230;
+  --ink: #faf8ff;
+  --muted: #b9c2dd;
+  --line: #383f62;
+  --soft: #22294a;
+  --accent: #f1d8a4;
+  --on-accent: #15152a;
+  --leaf: #acccff;
+  --green: #9fbefc;
+  --second: #edbd92;
+  --shadow: 0 6px 18px #03051c33;
+  --radius: 12px;
+  --lane-head: 11px 11px 0 0;
+  --tile: 10px;
+  --control: 9px;
+  --check-shape: 50%;
+  --tag: 5px;
+  --tint: 13%;
+  --work: #67a7ff;
+  --parttime: #b597ff;
+  --health: #ff83a9;
+  --chore: #efbd5b;
+  --family: #ff9e68;
+  --entertainment: #53d3da;
+  --vacation: #afe481;
+  --care: #7eddaf;
+  --neutral: #abb9d6;
+  --urgent-color: #ff8096;
+  --important-color: #f9d282;
+  --joint-color: #fc996e;
+  --am: #f2cd8c;
+  --pm: #9ac8ff;
+  --eve: #c3afff;
+  --finish: #8cddc9;
+  --sky: url(/skies/cosmic.svg);
+  --landscape: url(/ribbons/cosmic.svg);
+  --courier: url(/orbits/cosmic.svg);
+  --spark: var(--courier);
+  --trail: #eee3bb;
+  --shine: #fff1bf;
+  --cross-sky: precession;
+  --period-sky: 32s;
+  --gesture: orbit;
+  --stamp: seal-orbit;
+  --press-radius: 17px 6px;
+}
+.postcard[data-skin="cosmic"] figcaption {
+  background: linear-gradient(105deg, #131831, #1f2850);
+  border-top: 1px solid #b6a17d;
+}
+.postcard[data-skin="cosmic"] h3 {
+  font: 650 1.52rem var(--display);
+}
+html[data-skin="cosmic"] {
+  color-scheme: dark;
+  --surface: radial-gradient(ellipse at 62% 0%, #1c2449, #0b0d22 55%, #08091b);
+  & .horizon {
+    inset: -6%;
+    height: auto;
+    background-size: cover;
+    opacity: 0.53;
+  }
+  & .sky-detail {
+    inset: 0;
+    height: auto;
+    opacity: 0.42;
+    background:
+      radial-gradient(ellipse at 29% 48%, #515ab274, transparent 58%),
+      radial-gradient(ellipse at 82% 80%, #86538452, transparent 42%);
+  }
+  & .passing {
+    width: 28px;
+    height: 28px;
+    top: 35%;
+    left: 21%;
+  }
+  & .top {
+    background: #0d1026;
+    border-color: #c3ab794d;
+  }
+  & .brand {
+    font-size: clamp(1.42rem, 2vw, 1.86rem);
+    font-weight: 620;
+    letter-spacing: -0.02em;
+  }
+  & .top nav [aria-current] {
+    background: linear-gradient(0deg, #838cd933, #3c4e9509);
+    box-shadow: inset 0 -1px 0 #ecd39d;
+    border-radius: 7px;
+  }
+  & .top nav button {
+    font-weight: 640;
+  }
+  & .primary {
+    background: linear-gradient(114deg, #fce7bc, #e8c387);
+    border-radius: var(--control);
+    font-weight: 790;
+  }
+  & :is(.soft-btn, .sort, .plan-day) {
+    border-radius: var(--control);
+  }
+  & :is(.banner, .calendar, .board-column, .board-strip, .card:not(.task), .modal) {
+    border-width: 1px;
+  }
+  /* Only the corners of the engraved frame keep a fixed size. The center
+     expands with the verse, including a long passage on a small screen. */
+  & .banner,
+  & .agenda .calendar {
+    border-radius: var(--radius);
+    border: 1px solid #63627c;
+  }
+  & .banner {
+    background:
+      radial-gradient(ellipse at 40% 130%, #28376788, transparent 70%),
+      linear-gradient(107deg, #101533, #0c0f27 60%, #121633);
+  }
+  & .banner::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--sky) 10% 34% / 135% auto;
+    opacity: 0.17;
+  }
+  & .banner::after,
+  & .calendar::before {
+    content: "";
+    pointer-events: none;
+    position: absolute;
+    inset: 5px;
+    z-index: 2;
+    border: 22px solid transparent;
+    border-image: url(/frames/cosmic.svg) 29 stretch;
+  }
+  & .banner-inner {
+    width: 56%;
+    padding: 21px 0 22px clamp(19px, 2vw, 34px);
+  }
+  & .banner h1 {
+    color: var(--accent);
+    font: 680 0.72rem var(--body);
+    letter-spacing: 0.115em;
+    text-transform: uppercase;
+    margin-bottom: 7px;
+  }
+  & .banner .quote {
+    font: 600 clamp(1.3rem, 1.7vw, 1.7rem)/1.13 var(--display);
+    letter-spacing: -0.006em;
+    text-wrap: pretty;
+    color: #fffaf0;
+  }
+  & .verse-line cite {
+    font-weight: 630;
+    margin-top: 8px;
+    font-size: 0.74rem;
+  }
+  & .banner .progress {
+    font-weight: 580;
+    color: var(--muted);
+  }
+  & .progress b {
+    color: var(--ink);
+  }
+  & .track {
+    height: 3px;
+    background: #48507b;
+  }
+  & .scenery {
+    width: 44%;
+  }
+  & .scenery img {
+    --fade: linear-gradient(90deg, transparent 15%, #000 43%);
+    width: 126%;
+    height: 100%;
+    max-height: 135cqw;
+    top: 50%;
+    translate: 0 -50%;
+    object-position: 43% 50%;
+    mask-image: var(--fade);
+  }
+  & .scenery span {
+    background: #121832e8;
+    color: var(--accent);
+    box-shadow: inset 0 0 0 1px #efd7a35c;
+    margin: 14px;
+  }
+  & .scenery:is(:hover, :focus-visible) span {
+    background: var(--soft);
+    box-shadow:
+      inset 0 0 0 1px var(--accent),
+      0 0 12px #fcc98d44;
+  }
+  & .agenda .calendar {
+    background: linear-gradient(126deg, #171f46, #0e1028);
+    padding: 19px clamp(16px, 1.75vw, 32px) 40px;
+  }
+  & .calendar::after {
+    bottom: 9px;
+    height: 22px;
+    width: min(74%, 330px);
+  }
+  & .daylight::before {
+    opacity: 0.48;
+  }
+  & .daylight i {
+    bottom: 12px;
+    left: 7%;
+    width: 18px;
+    height: 18px;
+  }
+  & .daylight i + i {
+    left: auto;
+    right: 7%;
+  }
+  & .cal-top h2,
+  & .actions h2 {
+    font-weight: 650;
+    letter-spacing: -0.01em;
+  }
+  & .cal-top h2 {
+    font-size: 1.51rem;
+  }
+  & .actions h2 {
+    font-size: 1.94rem;
+  }
+  & .days button {
+    border-radius: 50% 50% 9px 9px / 32px 32px 9px 9px;
+    padding-block: 12px 6px;
+  }
+  & .days button[aria-pressed="true"] {
+    background: radial-gradient(ellipse at 50% 15%, #fff6dd, #edc98b);
+    --key-shadow: inset 0 0 0 3px #1e2036, 0 0 0 1px #edce95, 0 0 12px #f7cb8424;
+  }
+  & .days button[aria-pressed="true"]::after {
+    content: "";
+    position: absolute;
+    background: var(--courier) center / contain no-repeat;
+    width: 18px;
+    height: 18px;
+    top: -9px;
+  }
+  & .board-column,
+  & .board-strip {
+    --lane-bg: linear-gradient(160deg, #121831ed, #0c1025d9);
+    --lane-line: #5a5a78;
+  }
+  & .board-column > .session-title {
+    --lane-mark: radial-gradient(
+      ellipse at 0% 50%,
+      color-mix(in srgb, var(--tone) 12%, transparent),
+      transparent 75%
+    );
+    background-color: #111530;
+    border-color: color-mix(in srgb, var(--tone) 24%, var(--bg));
+  }
+  & .board .session-title :is(h3, strong) {
+    letter-spacing: 0.005em;
+    font: 650 1.35rem/1.14 var(--display);
+  }
+  & .board .session-title .line-badge {
+    color: var(--tone, var(--accent));
+    padding: 1px;
+  }
+  & .board .session-title .bubble {
+    color: var(--tone, var(--accent));
+    border-radius: 50%;
+  }
+  & .board-column > .session-title > i {
+    background:
+      radial-gradient(circle at 93% 50%, var(--tone) 2px, transparent 2.6px),
+      linear-gradient(90deg, transparent, var(--tone)) left center / 93% 1px no-repeat;
+    clip-path: none;
+  }
+  & :is(.sort, .modal) option {
+    color: var(--ink);
+    background: var(--paper);
+  }
+  & .task {
+    --done-tint: 32%;
+  }
+  & .task .tags .type-tag {
+    background: #0c1026c9;
+    color: color-mix(in srgb, var(--type) 74%, #fff);
+  }
+  & .task .project-tag {
+    color: #d5d9ef;
+  }
+  & .task .urgent {
+    color: #ffb2bf;
+    background: #361832;
+  }
+  & .task .important {
+    color: #ffdd9a;
+    background: #35263a;
+  }
+  & .task.completed .checkbox span {
+    color: var(--bg);
+  }
+  & .task.pinned:not(.finishing, .completed) .pin-sticker {
+    background: none;
+    box-shadow: none;
+  }
+  & .task.pinned:not(.finishing, .completed) .pin-sticker > svg {
+    padding: 0;
+  }
+  & .task .task-orbit:has(.thread) {
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tracer) 55%, transparent);
+  }
+  & .task .thread .stroke {
+    stroke-width: 2;
+  }
+  & .task .thread .wash {
+    stroke-width: 1.1;
+    opacity: 0.64;
+  }
+  & .task .priority-stripes::before {
+    opacity: 0.08;
+  }
+  & .task.completed .priority-stripes::before {
+    opacity: 0.035;
+  }
+  & .finish-seal .ink-fill {
+    background: radial-gradient(ellipse at 95% 50%, #eaedff70, #9baffd36 35%, transparent 80%);
+    box-shadow: inset 0 -1px var(--shine);
+  }
+  & .mood-chosen {
+    margin-top: 8px;
+    color: var(--accent);
+    text-align: center;
+    font-size: 0.84rem;
+  }
+  & .mood-share {
+    border-top: 1px solid var(--line);
+    margin-top: 14px;
+    padding-top: 13px;
+  }
+  & .mood-share h3,
+  & .mood-share > div {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    font: 630 0.82rem var(--body);
+  }
+  & .mood-share small,
+  & .mood-share b {
+    margin-left: auto;
+    color: var(--muted);
+  }
+  & .mood-share > div {
+    padding: 8px;
+    margin-top: 6px;
+    border-radius: 6px;
+    background: linear-gradient(90deg, #343e71 var(--share), var(--soft) var(--share));
+  }
+}
+@container (aspect-ratio < 3/4) {
+  html[data-skin="cosmic"] .scenery img {
+    mask-image: var(--fade), linear-gradient(transparent, #000 18% 82%, transparent);
+    mask-composite: intersect;
+  }
+}
+@media (max-width: 1099px) {
+  html[data-skin="cosmic"] {
+    & .agenda.card {
+      background: transparent;
+      border: 0;
+      box-shadow: none;
+      padding: 0;
+    }
+    & .actions h2 {
+      font-size: 1.5rem;
+    }
+  }
+}
+@media (max-width: 599px) {
+  html[data-skin="cosmic"] {
+    & .banner-inner {
+      width: 61%;
+      padding: 18px 0 19px 17px;
+    }
+    & .scenery {
+      width: 39%;
+    }
+    & .scenery img {
+      object-position: 42% 50%;
+    }
+    & .scenery span {
+      margin: 13px;
+      width: 27px;
+      height: 27px;
+    }
+    & .banner h1 {
+      font-size: 0.64rem;
+      letter-spacing: 0.065em;
+    }
+    & .banner .quote {
+      font-size: 1.14rem;
+      line-height: 1.12;
+    }
+    & .verse-line cite {
+      font-size: 0.66rem;
+      margin-top: 5px;
+    }
+    & .calendar .cal-top h2 {
+      font-size: clamp(1rem, 5vw, 1.24rem);
+    }
+    & .actions h2 {
+      font-size: clamp(1.03rem, 5vw, 1.31rem);
+    }
+    & .calendar .days {
+      gap: 4px;
+    }
+    & .days button {
+      min-height: 65px;
+    }
+    & .calendar .cal-top {
+      gap: 3px;
+    }
+    & .agenda .calendar {
+      padding: 15px 14px 35px;
+    }
+  }
+}
+@keyframes precession {
+  from {
+    transform: rotate(-1deg) translate(-1%, -1%);
+  }
+  to {
+    transform: rotate(1deg) translate(1%, 1%);
+  }
+}
+@keyframes starlight {
+  from {
+    opacity: 0.62;
+    scale: 0.86;
+  }
+  to {
+    opacity: 1;
+    scale: 1.1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-skin="cosmic"] [data-live] {
+    & .days button[aria-pressed="true"]::after,
+    & .session-badge .star-glint {
+      animation: starlight 2.9s ease-in-out infinite alternate;
+    }
+    & .daylight::before {
+      animation-duration: 23s;
+    }
+  }
+}

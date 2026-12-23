@@ -34,10 +34,22 @@ const charms = {
     </g>,
   ],
   peach: [simpleAlert, starBadge],
-  aura: [
-    simpleAlert,
-    <g key="star" fill="#8543c9">
-      {star}
+  cosmic: [
+    <g key="meteor" stroke="none">
+      <circle cx="16" cy="16" r="14" fill="#0a0c22" stroke="#ff98ae" />
+      <path d="M5 16A11 11 0 0 1 16 5" stroke="#ff98ae" fill="none" strokeWidth="1.2" />
+      <g className="charm-detail" fill="#ff98ae">
+        <path d="M10 19 21 6Q24 3 26 7L14 22Z" />
+        <circle cx="9.5" cy="23" r="3.2" fill="#fff9ed" />
+      </g>
+    </g>,
+    <g key="polaris" stroke="none">
+      <circle cx="16" cy="16" r="13.5" fill="#0a0c22" stroke="#efd7a3" />
+      <g fill="#fff9ed" transform="rotate(12 16 16)">
+        <g className="charm-detail">{sparkle}</g>
+        <path d="m16 12 3 4-3 4-3-4Z" fill="#0a0c22" />
+      </g>
+      <circle cx="26" cy="7" r="2.6" fill="#efd7a3" />
     </g>,
   ],
   radish: [
@@ -85,31 +97,6 @@ const charms = {
     <g key="wand" stroke="#94286f" fill="#ff77ae">
       <path d="M16 19V30" />
       <path className="charm-detail" d="M16 23Q-6 11 8 5Q12 3 16 9Q20 2 26 6Q35 13 16 23Z" />
-    </g>,
-  ],
-  radar: [
-    <path key="pulse" d="M1 16H8L13 5 19 26 24 14H31" stroke="#932469" strokeWidth="4" fill="none" />,
-    <g key="saucer" stroke="#342363">
-      <ellipse cx="16" cy="17" rx="15" ry="6" fill="#dfff69" />
-      <path className="charm-detail" d="M6 16A10 10 0 0 1 26 16Z" fill="#ae91ff" />
-    </g>,
-  ],
-  flight: [
-    <path key="plane" fill="#c8347c" d="M1 12 31 1 22 30 15 19 7 24 9 16 25 7 13 18 20 25 26 6 9 16Z" />,
-    <g key="star" className="charm-detail" fill="#f7a42f">
-      {star}
-    </g>,
-  ],
-  cozy: [
-    <g key="fire">
-      <path d="M4 20q0-5 6-11l1 6Q17 11 14 2q9 2 10 13l3-4Q35 26 17 30 5 30 4 20Z" />
-      <path d="M9 22q1-4 7-9 9 7 7 11-1 5-8 4-7-1-6-6" fill="#ffd768" stroke="none" />
-      {smile}
-    </g>,
-    <g key="star">
-      {star}
-      {smile}
-      <path d="m12 12 3-5" stroke="white" className="charm-detail" />
     </g>,
   ],
   cutie: [

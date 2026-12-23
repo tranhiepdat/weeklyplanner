@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <radialGradient id="sky" cx=".54" cy=".4" r=".6">
+      <stop stop-color="#728cd0"/>
+      <stop offset=".42" stop-color="#27356e"/>
+      <stop offset=".95" stop-color="#0a0c22"/>
+    </radialGradient>
+  </defs>
+  <circle cx="32" cy="32" r="30" fill="url(#sky)" stroke="#efd7a3" stroke-width="1.5"/>
+  <g stroke="#a5c6ff">
+    <circle cx="32" cy="32" r="25" stroke-dasharray="1.4 3.5"/>
+    <circle cx="32" cy="32" r="18" opacity=".7"/>
+  </g>
+  <g transform="rotate(-23 32 32)">
+    <ellipse cx="32" cy="32" rx="34" ry="10" stroke="#efd7a3" stroke-width="1.5"/>
+    <circle cx="4" cy="37.8" r="3.2" fill="#ff98ae"/>
+    <circle cx="57" cy="25.2" r="2.8" fill="#a5c6ff"/>
+  </g>
+  <g transform="rotate(12 32 32)">
+    <path d="M32 5C34 26 37 29 56 32 37 34 34 38 32 59 30 38 27 35 8 32 27 30 30 26 32 5Z" fill="#fff9ed"/>
+    <path d="M32 25Q33 31 39 32Q33 33 32 39Q31 33 25 32Q31 31 32 25" fill="#0a0c22"/>
+  </g>
+  <path fill="#fff9ed" d="m15 12 1.3 4.7L21 18l-4.7 1.3L15 24l-1.3-4.7L9 18l4.7-1.3Zm33 31 1 4 4 1-4 1-1 4-1-4-4-1 4-1Z"/>
+</svg>

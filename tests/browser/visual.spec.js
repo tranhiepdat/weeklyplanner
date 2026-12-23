@@ -66,13 +66,13 @@ async function setup(page, tasks = initial(), moods = {}) {
   return { writes, updates, errors };
 }
 
-test("four classic themes load on a narrow phone and keep the list in the first viewport", async ({
+test("classic themes load on a narrow phone and keep the list in the first viewport", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.setViewportSize({ width: 360, height: 740 });
   const { errors } = await setup(page);
-  for (const label of ["Cutie", "Nature", "Sacred", "Cozy"]) {
+  for (const label of ["Cutie", "Nature", "Sacred"]) {
     await name(page, "Đổi giao diện").click();
     await name(page, label).click();
     await expect(page.getByRole("dialog")).toHaveCount(0);
@@ -110,7 +110,7 @@ test("four classic themes load on a narrow phone and keep the list in the first 
   expect(errors).toEqual([]);
 });
 
-test("six illustrated themes keep flat tasks and moving priority icons on phones and desktop", async ({ page }) => {
+test("illustrated themes keep flat tasks and moving priority icons on phones and desktop", async ({ page }) => {
   test.setTimeout(120000);
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.setViewportSize({ width: 360, height: 780 });
@@ -125,8 +125,6 @@ test("six illustrated themes keep flat tasks and moving priority icons on phones
     ["apple", "Apple Web"],
     ["meadow", "Meadow"],
     ["ribbon", "Ribbon"],
-    ["radar", "Orbit FM"],
-    ["flight", "Skyline"],
   ]) {
     await name(page, "Đổi giao diện").click();
     await name(page, label).click();
@@ -134,11 +132,6 @@ test("six illustrated themes keep flat tasks and moving priority icons on phones
     await expect(page.locator("html[data-collection]")).toHaveAttribute("data-skin", skin);
     await expect(page.locator(".scenery img")).toHaveAttribute("src", `/scenes/${skin}.svg?motion=1#live`);
     await page.locator(".scenery img").evaluate((img) => img.decode());
-    if (skin === "radar") {
-      // Orbit FM is the illustrated set's dark theme. Keep light copy over dark ink.
-      await expect(page.locator(".banner .quote")).toHaveCSS("color", "rgb(249, 246, 255)");
-      await expect(page.locator(".banner")).toHaveCSS("background-image", /rgb\(23, 25, 52\)/);
-    }
     for (const width of [360, 1230]) {
       await test.step(`${label} at ${width}px`, async () => {
         await page.setViewportSize({ width, height: 780 });
@@ -148,7 +141,7 @@ test("six illustrated themes keep flat tasks and moving priority icons on phones
         expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
         await expect(priority.locator(".urgent")).toBeVisible();
         await expect(priority.locator(".important")).toBeVisible();
-        await expect(priority.locator(".thread")).toHaveCount(skin === "radar" ? 1 : 0);
+        await expect(priority.locator(".thread")).toHaveCount(0);
         const framed = await page.locator(".agenda .task").evaluateAll((cards) =>
           cards
             .filter((card) => {
@@ -519,7 +512,7 @@ test("Apple Picnic previews a check on hover and row padding toggles without ope
   expect(errors).toEqual([]);
 });
 
-test("wellbeing themes keep day selection usable on mobile and desktop and persist after reload", async ({
+test("Cosmic and wellbeing themes keep day selection usable on mobile and desktop and persist after reload", async ({
   page,
 }) => {
   test.setTimeout(150000);
@@ -527,7 +520,7 @@ test("wellbeing themes keep day selection usable on mobile and desktop and persi
   const phone = { width: 390, height: 844 };
   await page.setViewportSize(phone);
   const { errors } = await setup(page);
-  const theme = page.locator("html[data-wellbeing]");
+  const theme = page.locator("html");
   const scene = page.locator(".scenery img");
   const today = name(page, "Thứ Sáu " + day);
   const tomorrow = name(page, "Thứ Bảy 2026-09-12");
@@ -538,13 +531,16 @@ test("wellbeing themes keep day selection usable on mobile and desktop and persi
     ["lime", "Lime"],
     ["haze", "Blue Mist"],
     ["peach", "Peach"],
-    ["aura", "Aura"],
+    ["cosmic", "Cosmic"],
   ]) {
     await page.setViewportSize(phone);
     await name(page, "Đổi giao diện").click();
     await name(page, label).click();
     await expect(page.getByRole("dialog")).toHaveCount(0);
     await expect(theme).toHaveAttribute("data-skin", skin);
+    const cosmic = skin === "cosmic";
+    await expect(page.locator("html[data-wellbeing]")).toHaveCount(cosmic ? 0 : 1);
+    await expect(page.locator("html[data-collection]")).toHaveCount(cosmic ? 0 : 1);
     expect(await page.evaluate(() => localStorage.getItem("dat-theme"))).toBe(skin);
     await expect(scene).toHaveAttribute("src", `/scenes/${skin}.svg?motion=1#live`);
     await scene.evaluate((img) => img.decode());
@@ -555,7 +551,14 @@ test("wellbeing themes keep day selection usable on mobile and desktop and persi
         await expect(page.locator(".agenda .task").first()).toBeInViewport();
         expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
         await expect(priority).toHaveAttribute("data-important", "true");
-        await expect(priority.locator(".thread")).toHaveCount(0);
+        await expect(priority.locator(".thread")).toHaveCount(cosmic ? 1 : 0);
+        if (cosmic) {
+          const orbit = row(page, 2).locator(".task-orbit");
+          await expect(orbit.locator(".thread .stroke")).toHaveCSS("animation-name", "paint-stroke");
+          await expect
+            .poll(() => orbit.evaluate((el) => getComputedStyle(el, "::after").backgroundImage))
+            .toContain("/orbits/cosmic.svg");
+        }
         await tomorrow.click();
         await expect(tomorrow).toHaveAttribute("aria-pressed", "true");
         await expect(active(page)).toHaveCount(0);
@@ -566,13 +569,13 @@ test("wellbeing themes keep day selection usable on mobile and desktop and persi
     }
   }
   await page.reload();
-  await expect(theme).toHaveAttribute("data-skin", "aura");
-  await expect(scene).toHaveAttribute("src", "/scenes/aura.svg?motion=1#live");
+  await expect(theme).toHaveAttribute("data-skin", "cosmic");
+  await expect(scene).toHaveAttribute("src", "/scenes/cosmic.svg?motion=1#live");
   await expect(active(page)).toHaveCount(4);
   expect(errors).toEqual([]);
 });
 
-test("Forest Walk, Lime and Aura reflect actual task and mood records", async ({ page }) => {
+test("Forest Walk, Lime and Cosmic reflect actual task and mood records", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize({ width: 360, height: 800 });
   const tasks = initial();
@@ -603,7 +606,7 @@ test("Forest Walk, Lime and Aura reflect actual task and mood records", async ({
   await pick("Lime");
   await expect(page.locator(".days [aria-current] .habit-dot")).toHaveText("1/5");
   await expect(page.locator(".habit-dot[data-finished]")).toHaveCount(1);
-  await pick("Aura");
+  await pick("Cosmic");
   await expect(page.locator(".mood-chosen")).toHaveText("Bình an");
   await name(page, "Thống kê").click();
   await expect(page.locator(".mood-share small")).toHaveText("3 ngày đã ghi");

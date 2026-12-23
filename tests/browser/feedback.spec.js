@@ -25,15 +25,15 @@ function sampleTasks() {
   }));
 }
 
-async function openPlanner(page, tasks = []) {
+async function openPlanner(page, tasks = [], skin = "cutie") {
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   const syncedAt = date + "T04:00:00Z";
   await page.clock.setFixedTime(new Date(syncedAt));
-  await page.addInitScript(() => {
+  await page.addInitScript((skin) => {
     localStorage.setItem("dat-volume", "0");
-    localStorage.setItem("dat-theme", "cozy");
-  });
+    localStorage.setItem("dat-theme", skin);
+  }, skin);
   await page.route("**/api/**", (route) => {
     const path = new URL(route.request().url()).pathname;
     if (path === "/api/tasks") return route.fulfill({ json: { tasks, mode: "snapshot", syncedAt } });
@@ -51,7 +51,7 @@ async function openPlanner(page, tasks = []) {
   });
   await page.goto("/");
   await expect(page.locator(".agenda .board")).toBeVisible();
-  await expect(page.locator("html")).toHaveAttribute("data-skin", "cozy");
+  await expect(page.locator("html")).toHaveAttribute("data-skin", skin);
   await page.evaluate(() => document.fonts.ready);
   return errors;
 }
@@ -60,7 +60,7 @@ for (const width of [390, 1440]) {
   test(`full verse and Vietnamese citation fit beneath the compact date at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.emulateMedia({ reducedMotion: "reduce" });
-    const errors = await openPlanner(page);
+    const errors = await openPlanner(page, [], "cosmic");
     const banner = page.locator(".banner");
     await expect(banner.locator(".verse-line .quote")).toHaveText("“" + verse.vi + "”");
     await expect(banner.locator(".verse-line cite")).toHaveText(verse.refVi);
@@ -150,7 +150,13 @@ test.describe("phone calendar", () => {
     test(`date, week and add respond to taps with motion set to ${reducedMotion}`, async ({ page }) => {
       await page.emulateMedia({ reducedMotion });
       const errors = await openPlanner(page, sampleTasks().slice(0, 1));
-      await observeEffects(page, ["day-sweep", "date-number", "week-turn", "control-icon", "control-release"]);
+      await observeEffects(page, [
+        "day-sweep",
+        "date-number",
+        "week-turn",
+        "control-icon",
+        "control-release",
+      ]);
       const selected = page.locator('.days button[aria-pressed="true"]');
       const thursday = "Thứ Năm 2026-09-10";
       await page.getByRole("button", { name: thursday, exact: true }).tap();
@@ -240,14 +246,14 @@ test("mouse and keyboard feedback stays local and idle motion is limited to scen
 
 test("reduced motion changes skins without inserting any feedback animation", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  const errors = await openPlanner(page);
+  const errors = await openPlanner(page, [], "nature");
   await observeEffects(page);
   await page.locator(".palette").click();
   await sample(page, "cutie").click();
   await expect(page.locator("html")).toHaveAttribute("data-skin", "cutie");
   await page.locator(".palette").press("Enter");
-  await sample(page, "aura").press("Space");
-  await expect(page.locator("html")).toHaveAttribute("data-skin", "aura");
+  await sample(page, "cosmic").press("Space");
+  await expect(page.locator("html")).toHaveAttribute("data-skin", "cosmic");
   await page.evaluate(
     () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
   );
@@ -297,9 +303,9 @@ test("priority charms and completion seals follow the theme, then leave no effec
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  const errors = await openPlanner(page, sampleTasks().slice(0, 3));
+  const errors = await openPlanner(page, sampleTasks().slice(0, 3), "cosmic");
   const row = page.locator('[data-row="job-0"]');
-  await expect(row.locator(".urgent .charm")).toHaveAttribute("data-charm", "cozy-urgent");
+  await expect(row.locator(".urgent .charm")).toHaveAttribute("data-charm", "cosmic-urgent");
   await page.locator(".palette").click();
   await sample(page, "light").click();
   await expect(row.locator(".important .charm")).toHaveAttribute("data-charm", "light-important");
@@ -342,18 +348,20 @@ test("theme sound previews keep the current skin and the hover switch works inde
     };
   });
   await page.locator(".palette").click();
-  await expect(page.locator(".listen:disabled")).toHaveCount(16);
+  await expect(page.locator(".listen:disabled")).toHaveCount(13);
   await page.keyboard.press("Escape");
   await page.locator(".tools button[aria-label^='Âm lượng']").click();
   await page.locator(".palette").click();
-  const listen = page.getByRole("button", { name: "Nghe thử Peach" });
-  await expect(listen).toBeEnabled();
   const count = () => page.evaluate(() => window.attacks.length);
-  const before = await count();
-  await listen.click();
-  await expect.poll(count).toBeGreaterThan(before + 2);
-  await expect(page.locator("html")).toHaveAttribute("data-skin", "cozy");
-  await expect(page.getByRole("dialog")).toBeVisible();
+  for (const title of ["Peach", "Cosmic"]) {
+    const listen = page.getByRole("button", { name: "Nghe thử " + title });
+    await expect(listen).toBeEnabled();
+    const before = await count();
+    await listen.click();
+    await expect.poll(count).toBeGreaterThan(before + 2);
+    await expect(page.locator("html")).toHaveAttribute("data-skin", "cutie");
+    await expect(page.getByRole("dialog")).toBeVisible();
+  }
   const option = page.getByRole("checkbox", { name: "Âm khi rê chuột" });
   await option.uncheck();
   const quiet = await count();
@@ -384,35 +392,35 @@ test("postcards open from the artwork, wrap around and change the theme only on 
     await expect(dialog).toBeVisible();
   };
   await pressArt();
-  await expect(picture).toHaveAttribute("src", "/scenes/cozy.svg");
+  await expect(picture).toHaveAttribute("src", "/scenes/cutie.svg");
   await page.keyboard.press("ArrowLeft");
   await expect(picture).toHaveAttribute("src", "/scenes/nature.svg");
-  await expect(page.locator("html")).toHaveAttribute("data-skin", "cozy");
+  await expect(page.locator("html")).toHaveAttribute("data-skin", "cutie");
   await page.keyboard.press("Escape");
   await expect(dialog).not.toBeVisible();
-  await page.getByRole("button", { name: "Xem tranh Cozy" }).click();
-  await expect(picture).toHaveAttribute("src", "/scenes/cozy.svg");
-  await dialog.getByRole("button", { name: "Tranh tiếp theo" }).click();
+  await page.getByRole("button", { name: "Xem tranh Cutie" }).click();
   await expect(picture).toHaveAttribute("src", "/scenes/cutie.svg");
+  await dialog.getByRole("button", { name: "Tranh tiếp theo" }).click();
+  await expect(picture).toHaveAttribute("src", "/scenes/light.svg");
   await picture.evaluate((img) => img.decode());
   const frame = await picture.boundingBox();
   expect(Math.abs(frame.width - frame.height * 1.5)).toBeLessThan(1);
   expect(await dialog.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
-  await dialog.getByRole("button", { name: "Dùng Cutie" }).click();
+  await dialog.getByRole("button", { name: "Dùng Sacred" }).click();
   await expect(dialog).not.toBeVisible();
-  await expect(art.locator("img")).toHaveAttribute("src", "/scenes/cutie.svg");
-  expect(await page.evaluate(() => localStorage.getItem("dat-theme"))).toBe("cutie");
+  await expect(art.locator("img")).toHaveAttribute("src", "/scenes/light.svg");
+  expect(await page.evaluate(() => localStorage.getItem("dat-theme"))).toBe("light");
   await pressArt();
-  await expect(picture).toHaveAttribute("src", "/scenes/cutie.svg");
+  await expect(picture).toHaveAttribute("src", "/scenes/light.svg");
   expect(errors).toEqual([]);
 });
 
-test("ambient motion pauses in dialogs, honors the system setting, and remembers a manual pause", async ({
+test("Cosmic motion pauses in dialogs, honors the system setting, and remembers a manual pause", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 820 });
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  const errors = await openPlanner(page, sampleTasks());
+  const errors = await openPlanner(page, sampleTasks(), "cosmic");
   const art = page.locator(".scenery img");
   const toggle = page.getByRole("checkbox", { name: "Chuyển động nền" });
   const loops = () =>
@@ -420,19 +428,20 @@ test("ambient motion pauses in dialogs, honors the system setting, and remembers
       () => document.getAnimations().filter((a) => a.effect.getTiming().iterations === Infinity).length,
     );
   const orbit = page.locator('[data-row="job-0"] .task-orbit');
-  await expect(art).toHaveAttribute("src", "/scenes/cozy.svg?motion=1#live");
+  await expect(art).toHaveAttribute("src", "/scenes/cosmic.svg?motion=1#live");
   await expect(orbit).toHaveCSS("pointer-events", "none");
   await expect
     .poll(() => orbit.evaluate((el) => getComputedStyle(el, "::after").animationName))
     .toBe("deliver");
   await expect(page.locator('[data-row="job-1"] .task-orbit, .completed .task-orbit')).toHaveCount(0);
+  await expect(orbit.locator(".stroke")).toHaveCSS("animation-name", "paint-stroke");
   await page.locator(".scenery").click();
-  await expect(page.locator(".postcard > img")).toHaveAttribute("src", "/scenes/cozy.svg?motion=1#live");
-  await expect(art).toHaveAttribute("src", "/scenes/cozy.svg");
+  await expect(page.locator(".postcard > img")).toHaveAttribute("src", "/scenes/cosmic.svg?motion=1#live");
+  await expect(art).toHaveAttribute("src", "/scenes/cosmic.svg");
   await expect.poll(loops).toBe(0);
   await page.keyboard.press("Escape");
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await expect(art).toHaveAttribute("src", "/scenes/cozy.svg");
+  await expect(art).toHaveAttribute("src", "/scenes/cosmic.svg");
   await expect.poll(loops).toBe(0);
   await page.locator(".palette").click();
   await expect(toggle).toBeDisabled();
@@ -441,7 +450,7 @@ test("ambient motion pauses in dialogs, honors the system setting, and remembers
   await toggle.uncheck();
   await page.keyboard.press("Escape");
   await page.reload();
-  await expect(art).toHaveAttribute("src", "/scenes/cozy.svg");
+  await expect(art).toHaveAttribute("src", "/scenes/cosmic.svg");
   await expect.poll(loops).toBe(0);
   await page.locator(".palette").click();
   await expect(toggle).not.toBeChecked();
@@ -450,4 +459,22 @@ test("ambient motion pauses in dialogs, honors the system setting, and remembers
   await expect(art).toHaveAttribute("src", "/scenes/nature.svg?motion=1#live");
   await expect.poll(loops).toBeGreaterThan(0);
   expect(errors).toEqual([]);
+});
+
+test("Cosmic dials counter-rotate only in the live artwork and respect reduced motion", async ({ page }) => {
+  // Test the actual document as well as the planner's choice of image URL.
+  const rotations = () =>
+    page.evaluate(() =>
+      document
+        .getAnimations()
+        .filter((motion) => motion.animationName === "wheel")
+        .map((motion) => motion.effect.getTiming().direction),
+    );
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/scenes/cosmic.svg");
+  expect(await rotations()).toEqual([]);
+  await page.goto("/scenes/cosmic.svg?motion=1#live");
+  await expect.poll(rotations).toEqual(expect.arrayContaining(["normal", "reverse"]));
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect.poll(() => page.evaluate(() => document.getAnimations().length)).toBe(0);
 });

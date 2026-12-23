@@ -1,10 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { contacts } from "../lib/contacts.js";
 
 const skins = [
-  "trail", "tide", "lime", "haze", "peach", "aura",
-  "radish", "apple", "meadow", "ribbon", "radar", "flight",
-  "cozy", "cutie", "light", "nature",
+  "trail", "tide", "lime", "haze", "peach", "cosmic",
+  "radish", "apple", "meadow", "ribbon",
+  "cutie", "light", "nature",
 ];
 const actions = [
   "tap",
@@ -124,6 +125,18 @@ test("ambient, error and unknown actions stay silent even after activation", asy
   assert.equal(soundCount(), 9);
 });
 
+test("the contact bank includes only active skins and the default sound is Forest Walk", async (t) => {
+  assert.deepEqual(new Set(Object.keys(contacts)), new Set(skins));
+  const { play, tune } = await fixture(t);
+  const initial = play("select")[0].buffer;
+  tune("trail", 1);
+  assert.equal(play("select")[0].buffer, initial);
+  tune("cosmic", 1);
+  assert.notEqual(play("select")[0].buffer, initial);
+  tune("unknown", 1);
+  assert.equal(play("select")[0].buffer, initial);
+});
+
 test("hover never unlocks audio, stays quiet and throttles separately from presses", async (t) => {
   const { primeSound, sound, contexts, tune } = await fixture(t);
   sound("hover");
@@ -154,7 +167,7 @@ test("hover never unlocks audio, stays quiet and throttles separately from press
   sound("hover");
   assert.equal(ctx.resumes, 0);
   ctx.state = "running";
-  tune("cozy", 0);
+  tune("trail", 0);
   sound("hover");
   assert.equal(ctx.sources.length, count);
 });
@@ -163,15 +176,15 @@ test("auditioning a theme affects one gesture only and respects current volume a
   const { play, contexts, tune } = await fixture(t);
   tune("lime", 0.4);
   const lime = play("done");
-  const preview = play("done", "aura");
+  const preview = play("done", "cosmic");
   assert.notEqual(preview[2].buffer, lime[2].buffer);
   assert.equal(contexts[0].gains[0].gain.value, 0.4);
   assert.equal(play("done")[2].buffer, lime[2].buffer);
   assert.equal(play("done", "unknown")[2].buffer, lime[2].buffer);
-  assert.notEqual(play("hover", "aura")[0].buffer, play("hover")[0].buffer);
-  tune("aura", 0.4);
+  assert.notEqual(play("hover", "cosmic")[0].buffer, play("hover")[0].buffer);
+  tune("cosmic", 0.4);
   assert.equal(play("done")[2].buffer, preview[2].buffer);
-  tune("aura", 0);
+  tune("cosmic", 0);
   assert.equal(play("done", "light").length, 0);
   assert.equal(play("hover", "light").length, 0);
 });
@@ -434,7 +447,8 @@ test("mute and skin changes cancel active and delayed layers, unmuting never rep
 });
 
 test("bursts are bounded, confirmations survive taps, and undo cancels a pending reward", async (t) => {
-  const { sound, contexts } = await fixture(t);
+  const { sound, contexts, tune } = await fixture(t);
+  tune("cosmic", 0.55);
   sound("tap");
   const ctx = contexts[0];
   const count = ctx.sources.length;
@@ -446,8 +460,10 @@ test("bursts are bounded, confirmations survive taps, and undo cancels a pending
   sound("save");
   assert.ok(ctx.sources.length > count);
   ctx.currentTime += 0.3;
+  const start = ctx.sources.length;
   sound("done");
-  const reward = ctx.sources.slice(-6);
+  const reward = ctx.sources.slice(start);
+  assert.equal(reward.length, 6);
   const played = ctx.sources.length;
   sound("done");
   sound("select");
