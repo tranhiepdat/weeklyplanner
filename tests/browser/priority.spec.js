@@ -1,4 +1,6 @@
 const { test, expect } = require("@playwright/test");
+const { TASK_TYPES } = require("../../lib/catalog");
+const { themes, inCollection, isWellbeing } = require("../../lib/skin");
 
 const today = "2026-09-11";
 const urgent = "🔴 Urgent";
@@ -17,7 +19,7 @@ const pattern = (el) => {
   };
 };
 
-async function open(page, reducedMotion = "reduce") {
+function sampleTasks() {
   const jobs = [
     ["urgent", "Xuất video", [urgent]],
     ["important", "Duyệt storyboard", [important]],
@@ -26,7 +28,7 @@ async function open(page, reducedMotion = "reduce") {
     ["finished", "Sửa ánh sáng", [urgent, important], true],
     ["control", "Sửa màu", [], true],
   ];
-  const tasks = jobs.map(([id, name, priority, done = false], i) => ({
+  return jobs.map(([id, name, priority, done = false], i) => ({
     id,
     name,
     priority,
@@ -38,6 +40,9 @@ async function open(page, reducedMotion = "reduce") {
     planTier: null,
     session: ["🌅 Sáng", "🏢 Office (11–7h)", "🌙 Tối"][i % 3],
   }));
+}
+
+async function open(page, reducedMotion = "reduce", tasks = sampleTasks()) {
   const updates = [];
   const syncedAt = today + "T03:00:00Z";
   await page.clock.setFixedTime(new Date(syncedAt));
@@ -70,26 +75,23 @@ async function open(page, reducedMotion = "reduce") {
   return updates;
 }
 
-test("red, yellow and orange priorities stay still at rest and move once on interaction", async ({
-  page,
-}) => {
+test("theme priority colors stay distinct at rest and move once on interaction", async ({ page }) => {
   const updates = await open(page, "no-preference");
   await expect(stripe(page, "ordinary")).toHaveCount(0);
   const active = stripe(page, "both");
-  for (const [id, color] of [
-    ["urgent", "#ff3449"],
-    ["important", "#ffd000"],
-    ["both", "#ff7714"],
-  ]) {
+  const colors = new Set();
+  for (const id of ["urgent", "important", "both"]) {
     const layer = stripe(page, id);
     await expect(layer).toHaveAttribute("aria-hidden", "true");
     await expect(layer).toHaveCSS("pointer-events", "none");
     const style = await layer.evaluate(pattern);
-    expect(style.color).toBe(color);
+    expect(style.color).toBeTruthy();
+    colors.add(style.color);
     expect(style.background).toContain("repeating-linear-gradient");
     expect(style.animation).toBe("none");
     expect(style.opacity).toBeGreaterThan(0);
   }
+  expect(colors.size).toBe(3);
   const before = await active.evaluate(pattern);
   await card(page, "both").locator(".important").hover();
   const hover = await active.evaluate(pattern);
@@ -105,6 +107,60 @@ test("red, yellow and orange priorities stay still at rest and move once on inte
   await card(page, "both").locator(".important").click();
   await expect(page.locator('.completed-group [data-row="both"] .priority-stripes')).toBeVisible();
   await expect.poll(() => updates).toEqual([{ id: "both", done: true }]);
+});
+
+test("card fills distinguish category and priority across all themes on phones and desktop", async ({
+  page,
+}) => {
+  // Keep the session fixed so a lane tint cannot pass for a category or priority fill.
+  const levels = [[], [urgent], [important], [urgent, important]];
+  const states = [...levels, []];
+  const categories = [...TASK_TYPES, null];
+  const tasks = categories.flatMap((taskType, type) =>
+    states.map((priority, state) => ({
+      id: `${type}-${state}`,
+      name: `${taskType} ${state}`,
+      taskType,
+      priority,
+      done: state === levels.length,
+      session: "🌅 Sáng",
+      date: today,
+      project: [],
+    })),
+  );
+  await open(page, "reduce", tasks);
+  // The picker and layouts are exercised in visual.spec.js. Measure every
+  // palette in one pass here without reloading the scene for each swatch.
+  const skins = Object.keys(themes).map((key) => [key, inCollection(key), isWellbeing(key)]);
+  for (const width of [360, 1260]) {
+    await page.setViewportSize({ width, height: 780 });
+    await expect(page.locator(".board-wide")).toHaveCount(width === 1260 ? 1 : 0);
+    const palettes = await page.locator(".agenda [data-row]").evaluateAll((cards, skins) => {
+      const root = document.documentElement;
+      return skins.map(([key, collection, wellbeing]) => {
+        root.dataset.skin = key;
+        root.toggleAttribute("data-collection", collection);
+        root.toggleAttribute("data-wellbeing", wellbeing);
+        return Object.fromEntries(cards.map((el) => [el.dataset.row, getComputedStyle(el).backgroundColor]));
+      });
+    }, skins);
+    for (const [index, fills] of palettes.entries()) {
+      const description = skins[index][0] + " at " + width + "px";
+      expect(Object.keys(fills), description).toHaveLength(tasks.length);
+      expect(Object.values(fills), description).not.toContain("rgba(0, 0, 0, 0)");
+      const matrix = categories.map((_, type) => states.map((_, state) => fills[`${type}-${state}`]));
+      // Each type has four distinct active levels plus a solid completed fill.
+      expect(
+        matrix.map((row) => new Set(row).size),
+        description,
+      ).toEqual(categories.map(() => states.length));
+      expect(
+        states.map((_, state) => new Set(matrix.map((row) => row[state])).size),
+        description,
+      ).toEqual(states.map(() => categories.length));
+    }
+    expect(new Set(palettes.map((fills) => JSON.stringify(fills))).size).toBe(skins.length);
+  }
 });
 
 test("reduced motion keeps static diagonal bands, category fills and working grips", async ({ page }) => {

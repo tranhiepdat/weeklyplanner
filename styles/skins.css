@@ -13,7 +13,10 @@
   --lane-head: 16px 16px 0 0;
   --shadow: 0 1px 3px #19132805;
   --on-accent: #fff;
-  --tint: 2%;
+  --tint: 14%;
+  --urgent-color: #ed5257;
+  --important-color: #f5be39;
+  --joint-color: #f58233;
   --work: #4284ce;
   --parttime: #8964d7;
   --health: #db5781;
@@ -54,7 +57,6 @@
   --banner: #ffdeef;
   --green: #9469c6;
   --second: #e66199;
-  --tint: 10%;
   --control: 18px;
   --radius: 22px;
   --tile: 16px;
@@ -122,9 +124,6 @@ html[data-skin]
   border-color: color-mix(in srgb, var(--type) 35%, var(--line));
   border-width: 1.5px;
 }
-[data-skin="cutie"] .task.completed {
-  background: color-mix(in srgb, var(--type) 32%, var(--paper));
-}
 [data-skin="cutie"] .board-column > .session-title {
   background-color: color-mix(in srgb, var(--tone) 14%, var(--paper));
 }
@@ -134,4 +133,138 @@ html[data-skin]
 [data-skin="light"] .banner {
   outline: 1px solid #cfb17888;
   outline-offset: -5px;
+}
+
+/* Category swatches are shared by cards, the task editor and the chart.
+   Related themes share pigments, with their own paper and priority colors. */
+[data-skin="trail"],
+[data-skin="meadow"],
+[data-skin="nature"] {
+  --work: #4388cf;
+  --parttime: #8864d9;
+  --health: #e65178;
+  --chore: #e4b123;
+  --family: #ee8141;
+  --entertainment: #1aa99e;
+  --vacation: #76a740;
+  --urgent-color: #ee514f;
+  --important-color: #ffbe3d;
+  --joint-color: #ff793e;
+}
+[data-skin="meadow"],
+[data-skin="nature"] {
+  --work: #5387b2;
+  --parttime: #8b70b5;
+  --health: #cc657f;
+  --important-color: #c2cc58;
+  --urgent-color: #d96748;
+  --joint-color: #efa53e;
+}
+[data-skin="tide"] {
+  --work: #318ddc;
+  --parttime: #9571d7;
+  --health: #e7558d;
+  --entertainment: #00abae;
+  --vacation: #68af56;
+  --urgent-color: #fb6578;
+  --important-color: #34d8bd;
+  --joint-color: #ff9463;
+}
+[data-skin="lime"] {
+  --work: #5399ea;
+  --parttime: #9c75ee;
+  --health: #fa6583;
+  --chore: #f0c23c;
+  --family: #ee843e;
+  --entertainment: #2bcaa3;
+  --vacation: #94be38;
+  --urgent-color: #ff715d;
+  --important-color: #b4ce5c;
+  --joint-color: #ffc441;
+}
+[data-skin="haze"] {
+  --work: #537ef1;
+  --parttime: #9767e6;
+  --health: #eb5e80;
+  --family: #fa905b;
+  --entertainment: #389dab;
+  --urgent-color: #f87187;
+  --important-color: #799ffc;
+  --joint-color: #b38afb;
+}
+[data-skin="peach"],
+[data-skin="radish"],
+[data-skin="cozy"],
+[data-skin="apple"] {
+  --work: #4884c7;
+  --parttime: #9669c3;
+  --health: #dd5373;
+  --chore: #eaae22;
+  --family: #ed7537;
+  --entertainment: #199e94;
+  --vacation: #80aa3a;
+  --urgent-color: #eb5541;
+  --important-color: #ffbe24;
+  --joint-color: #f8802b;
+}
+[data-skin="peach"] {
+  --work: #568bcd;
+  --parttime: #a879da;
+  --urgent-color: #fb7664;
+  --important-color: #ffbc3e;
+}
+[data-skin="apple"] {
+  --important-color: #bdcd60;
+  --urgent-color: #d34845;
+}
+[data-skin="aura"],
+[data-skin="cutie"],
+[data-skin="ribbon"] {
+  --work: #489cee;
+  --parttime: #9d69f4;
+  --health: #ef579e;
+  --chore: #ffc32c;
+  --family: #ff805a;
+  --entertainment: #0abcad;
+  --vacation: #87b444;
+  --urgent-color: #ff5986;
+  --important-color: #ffc43f;
+  --joint-color: #ff8558;
+}
+[data-skin="aura"] {
+  --important-color: #b393ff;
+  --joint-color: #fc78ce;
+}
+[data-skin="ribbon"] {
+  --urgent-color: #f561ad;
+  --important-color: #c198ff;
+  --joint-color: #ff8595;
+}
+[data-skin="radar"] {
+  --work: #599bff;
+  --parttime: #a675ff;
+  --health: #ff55b7;
+  --chore: #ffc42e;
+  --family: #ff7558;
+  --entertainment: #10ccc9;
+  --vacation: #99c72e;
+  --urgent-color: #ff87d3;
+  --important-color: #dfff69;
+  --joint-color: #ffab61;
+}
+[data-skin="flight"] {
+  --work: #3778ff;
+  --parttime: #8655f2;
+  --health: #ff478e;
+  --urgent-color: #ff539d;
+  --important-color: #ffcf37;
+  --joint-color: #ff8059;
+}
+[data-skin="light"] {
+  --work: #4b739b;
+  --parttime: #855798;
+  --health: #bd4666;
+  --urgent-color: #bc4052;
+  --important-color: #e4ad40;
+  --joint-color: #e37833;
 }

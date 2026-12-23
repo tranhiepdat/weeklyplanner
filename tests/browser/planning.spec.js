@@ -463,7 +463,7 @@ test.describe("phone", () => {
     const dialog = page.getByRole("dialog");
     await button(page, "Thêm việc").click();
     await titleField(dialog).fill("Kiểm tra màu");
-    for (const label of [evening, "Part-time", "🔴 Khẩn", "🟡 Quan trọng", "KUN", "Ghim"]) {
+    for (const label of [evening, "Part-time", "Khẩn", "Quan trọng", "KUN", "Ghim"]) {
       await button(dialog, label).click();
     }
     await button(dialog, "Thêm việc").click();

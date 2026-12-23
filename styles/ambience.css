@@ -562,10 +562,10 @@ html[data-skin] .board-column > .session-title > i {
 html[data-skin="light"] .board-column > .session-title > i {
   background: linear-gradient(90deg, transparent, #b8893d);
 }
-html[data-skin] .task:not(.completed, .finishing):has(.task-orbit) {
+html[data-skin] .task.pinned:not(.completed, .finishing, [data-urgent], [data-important]) {
   background-image: linear-gradient(
     110deg,
-    color-mix(in srgb, var(--priority-color, var(--type)) 7%, transparent),
+    color-mix(in srgb, var(--type) 7%, transparent),
     transparent 72%
   );
 }

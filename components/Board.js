@@ -327,7 +327,7 @@ export function Board({
     d.start = () => {
       setDragging(true);
       d.ghost = row.cloneNode(true);
-      d.ghost.className = "task flying";
+      d.ghost.classList.add("flying");
       d.ghost.inert = true;
       d.ghost.removeAttribute("data-row");
       d.ghost.querySelector(".checkbox")?.removeAttribute("id");
