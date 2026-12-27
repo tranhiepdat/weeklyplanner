@@ -53,6 +53,9 @@ test("task mapping preserves project tags, task categories and nullable planning
   const props = await taskPatchProperties({ project: t.project, taskType: "💻 Parttime" });
   assert.deepEqual(props.Project, page.properties.Project);
   assert.equal(props["Task Type"].select.name, "💻 Parttime");
+  const properties = await taskPatchProperties({ taskType: "🎨 FREELANCE" });
+  assert.deepEqual(properties["Task Type"], { select: { name: "🎨 FREELANCE" } });
+  assert.equal(taskFromPage({ id: "t", properties }).taskType, "🎨 FREELANCE");
 });
 
 test("validate plan fields, task dates and multi-select fields", async () => {

@@ -12,7 +12,7 @@ test("demo supports planning, retry and reset without a network or an AI key", a
   const demo = createDemo(day);
   const initial = await demo("/api/tasks", "GET");
   assert.equal(initial.demo, true);
-  const draft = { name: "Đi bơi", date: day, taskType: TASK_TYPES[2], clientRequestId: "retry" };
+  const draft = { name: "Đi bơi", date: day, taskType: TASK_TYPES[3], clientRequestId: "retry" };
   const { id } = await demo("/api/create", "POST", draft);
   assert.equal((await demo("/api/create", "POST", draft)).id, id);
   const saved = await demo("/api/plan", "POST", {

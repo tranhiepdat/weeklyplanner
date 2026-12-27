@@ -11,7 +11,7 @@ import { parseReply } from "../pages/api/chat.js";
 import { planJobs } from "../pages/api/plan.js";
 import { VERSES } from "../lib/verses.js";
 
-const [work, parttime, health, chore, family, fun] = TASK_TYPES;
+const [work, parttime, freelance, health, chore, family, fun] = TASK_TYPES;
 const [morning, office, evening] = SESSIONS;
 const [urgent, important] = PRIORITIES;
 const timestamp = () => new Date().toISOString();
@@ -24,7 +24,7 @@ function seed(today, add, moods) {
     priority: [urgent, important],
     project: ["KUN"],
   });
-  add("Gửi storyboard cho khách", parttime, morning, { priority: [important], project: ["Mây"] });
+  add("Gửi storyboard cho khách", freelance, morning, { priority: [important], project: ["Mây"] });
   add("Đi bộ 20 phút", health, morning);
   add("Duyệt ánh sáng cảnh 03", work, office, { project: ["KUN"] });
   add("Gọi điện cho ba mẹ", family, evening);

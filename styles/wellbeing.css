@@ -1330,6 +1330,9 @@ html[data-skin="haze"] {
   & .task[data-category="parttime"] .grip img {
     filter: hue-rotate(37deg);
   }
+  & .task[data-category="freelance"] .grip img {
+    filter: hue-rotate(-86deg);
+  }
   & .task[data-category="health"] .grip img {
     filter: hue-rotate(108deg);
   }
