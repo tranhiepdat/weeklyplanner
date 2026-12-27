@@ -48,12 +48,12 @@ Chỉ tính việc đã xong theo **ngày lên lịch**. Việc thiếu ngày ho
 
 | Loại việc | Điểm cơ bản |
 | --- | ---: |
-| Công việc, Part-time, Gia đình | 8 |
+| Công việc, Part-time, FREELANCE, Gia đình | 8 |
 | Sức khỏe | 7 |
 | Việc nhà, chưa phân loại | 6 |
 | Giải trí, Du lịch | 5 |
 
-Quan trọng cộng 8 điểm, Khẩn cộng 5 điểm. Nếu có cả hai, chỉ cộng 8 điểm. Ghim không thêm điểm. Sức khỏe có dòng riêng. Gia đình, Giải trí, Du lịch và việc chưa phân loại gộp trong Chăm sóc. Nhãn Personal và Parttime cũ hiển thị và tính điểm như Part-time. Tên nhãn trong Notion chỉ thay đổi khi bạn sửa loại việc.
+Quan trọng cộng 8 điểm, Khẩn cộng 5 điểm. Nếu có cả hai, chỉ cộng 8 điểm. Ghim không thêm điểm. FREELANCE có màu xanh ngọc và dòng điểm riêng, tách khỏi Công việc và Part-time. Sức khỏe có dòng riêng. Gia đình, Giải trí, Du lịch và việc chưa phân loại gộp trong Chăm sóc. Nhãn Personal và Parttime cũ hiển thị và tính điểm như Part-time. Tên nhãn trong Notion chỉ thay đổi khi bạn sửa loại việc.
 
 - Chọn **Tuần**, **Tháng** hoặc **Năm**. Rê chuột, chạm, vuốt ngang hoặc dùng phím mũi tên để đọc từng cột. Chọn một tháng trong biểu đồ năm để xem chi tiết.
 - Trung bình kỳ tính từ ngày có việc đầu tiên đến hết hôm nay trong kỳ, kể cả ngày nghỉ. Tâm trạng chỉ lấy trung bình những ngày đã ghi.
@@ -86,7 +86,7 @@ npm run dev
 
 Trợ lý lưu ngay các lệnh rõ ràng, kể cả khi bạn thêm hoặc sửa nhiều việc cùng lúc. Mở chi tiết từng việc hoặc bấm **Hoàn tác** để hoàn tác các thay đổi vừa lưu, giữ nguyên những việc đã được sửa tiếp. Nếu lưu lỗi một phần, bấm **Thử lưu lại** cho phần lỗi. Câu hỏi và yêu cầu gợi ý chỉ nhận câu trả lời. Khi thông tin chưa rõ, trợ lý hỏi lại. Trợ lý không có lệnh xóa việc. Khi thiếu khóa AI, bạn vẫn có thể quản lý dự án thủ công.
 
-Sau khi lưu một việc, bạn có thể nhắn tiếp “tối mai nha”, “quan trọng nhé” hoặc “đổi thành Part-time” mà không phải gõ lại tên. Nếu có nhiều việc phù hợp, trả lời bằng số trong danh sách, ví dụ “#2”. Ứng dụng giữ ngữ cảnh gần nhất trong bộ nhớ của tab khi bạn đóng rồi mở lại chat hoặc xem chi tiết việc. Chuyển ngày hoặc tải lại trang sẽ xóa ngữ cảnh này.
+Sau khi lưu một việc, bạn có thể nhắn tiếp “tối mai nha”, “quan trọng nhé” hoặc “đổi thành FREELANCE” mà không phải gõ lại tên. Nếu có nhiều việc phù hợp, trả lời bằng số trong danh sách, ví dụ “#2”. Ứng dụng giữ ngữ cảnh gần nhất trong bộ nhớ của tab khi bạn đóng rồi mở lại chat hoặc xem chi tiết việc. Chuyển ngày hoặc tải lại trang sẽ xóa ngữ cảnh này.
 
 Trợ lý mặc định xếp việc làm cho cậu Tuân vào Part-time trừ khi bạn chỉ định loại khác. Với một việc đã phân loại, trợ lý giữ loại hiện tại khi bạn chỉ sửa thông tin khác. Khi bạn ghi rõ tên một dự án mới, trợ lý tạo nhãn trước khi lưu công việc. Bấm **Xem chi tiết** để kiểm tra các nhãn đã chọn. Hoàn tác một việc không xóa nhãn dùng chung.
 

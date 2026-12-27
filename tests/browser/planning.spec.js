@@ -629,6 +629,34 @@ test.describe("phone", () => {
     healthy(server);
   });
 
+  test("FREELANCE keeps its swatch from the editor to completed cards and statistics", async ({ page }) => {
+    const server = fixture();
+    await open(page, server);
+    const dialog = page.getByRole("dialog");
+    await button(page, "Sửa Gửi bản nháp").click();
+    const choice = button(dialog, "FREELANCE");
+    await choice.click();
+    await expect(choice).toHaveAttribute("aria-pressed", "true");
+    await expect(button(dialog, "Part-time")).toHaveAttribute("aria-pressed", "false");
+    const swatch = (el) => getComputedStyle(el).backgroundColor;
+    const color = await choice.locator("i").evaluate(swatch);
+    expect(color).not.toBe(await button(dialog, "Part-time").locator("i").evaluate(swatch));
+    await button(dialog, "Lưu thay đổi").click();
+    await expect.poll(() => server.byId("b").taskType).toBe("🎨 FREELANCE");
+    await page.reload();
+    const card = row(page, "b");
+    await expect(card.locator(".type-tag")).toHaveText("FREELANCE");
+    await card.getByRole("checkbox").click();
+    await expect(card).toHaveClass(/completed/);
+    await expect(card.locator(".type-tag")).toHaveText("FREELANCE");
+    await expect.poll(() => server.byId("b").done).toBe(true);
+    await button(page, "Thống kê").click();
+    const group = page.locator("dl > div").filter({ hasText: "FREELANCE" });
+    await expect(group.locator("dd")).toHaveText("16");
+    await expect(group.locator("i")).toHaveCSS("background-color", color);
+    healthy(server);
+  });
+
   test("failed edit keeps its draft and legacy Personal is presented as Part-time", async ({ page }) => {
     const server = fixture();
     await open(page, server);

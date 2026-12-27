@@ -23,10 +23,30 @@ test("Health scores on its own and Part-time keeps legacy Personal points", () =
     task(null, "Chore"),
     task(null),
   ]);
-  assert.deepEqual(day.cats, { health: 7, parttime: 24, care: 18, chore: 6, work: 8 });
+  assert.deepEqual(day.cats, { health: 7, parttime: 24, freelance: 0, care: 18, chore: 6, work: 8 });
   assert.equal(day.done, 9);
   assert.equal(day.total, 10);
   assert.equal(day.earned, 63);
+});
+
+test("FREELANCE has a separate total and the same base and bonuses as work", () => {
+  const date = "2026-04-08";
+  const tasks = [
+    task(date, "🎨 FREELANCE"),
+    task(date, "Freelance", true, ["🟡 Important"]),
+    task(date, "free-lance", true, ["🔴 Urgent"]),
+    task(date, "FREELANCE", false),
+    task(date, "Part-time"),
+    task(date, "💼 Works"),
+  ];
+  for (const period of ["week", "month", "year"]) {
+    const stats = periodStats(tasks, date, period, date);
+    assert.equal(stats.cats.freelance, 8 + 16 + 13);
+    assert.equal(stats.cats.work, 8);
+    assert.equal(stats.cats.parttime, 8);
+    assert.equal(stats.cats.care, 0);
+    assert.equal(stats.earned, 53);
+  }
 });
 
 test("Important earns 8, Urgent earns 5 and bonuses never stack", () => {

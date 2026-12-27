@@ -224,7 +224,7 @@ test("project, type, priority, date, session, and an explicit pin can be updated
   const ask = model(t);
   const patch = {
     date: advance(today, 1),
-    taskType: TASK_TYPES[2],
+    taskType: TASK_TYPES[3],
     priority: PRIORITIES,
     session: SESSIONS[1],
     project: ["Sao"],
@@ -330,18 +330,53 @@ test("cậu Tuân default is local to the right task, accent-aware and respects 
     assert.equal(data.tasks[0].taskType, undefined);
   }
   const explicit = await ask("Thêm dựng clip cho cậu Tuân, loại Gia đình", { tasks: [taskInput] });
-  assert.equal(explicit.data.tasks[0].taskType, TASK_TYPES[4]);
+  assert.equal(explicit.data.tasks[0].taskType, TASK_TYPES[5]);
   const topic = await ask("Thêm dựng clip sức khỏe cho cậu Tuân, dự án Gia Đình", {
-    tasks: [{ ...taskInput, taskType: TASK_TYPES[2] }],
+    tasks: [{ ...taskInput, taskType: TASK_TYPES[3] }],
   });
   assert.equal(topic.data.tasks[0].taskType, TASK_TYPES[1]);
   const mixed = await ask("Thêm dựng clip cho cậu Tuân và đi bộ", {
-    tasks: [taskInput, { name: "Đi bộ", date: today, taskType: TASK_TYPES[2] }],
+    tasks: [taskInput, { name: "Đi bộ", date: today, taskType: TASK_TYPES[3] }],
   });
   assert.deepEqual(
     mixed.data.tasks.map((v) => v.taskType),
-    [TASK_TYPES[1], TASK_TYPES[2]],
+    [TASK_TYPES[1], TASK_TYPES[3]],
   );
+});
+
+test("FREELANCE is a separate category and overrides the cậu Tuân default only when selected", async (t) => {
+  const ask = model(t);
+  const input = { name: "Dựng clip", date: today };
+  const freelance = "🎨 FREELANCE";
+  const context = compactChatContext([{ ...task, taskType: "Free-lance" }], today);
+  assert.equal(context.refs[0].taskType, freelance);
+  assert.deepEqual(context.byType[freelance], [task.name]);
+  const created = await ask("Thêm dựng clip, loại freelance", {
+    tasks: [{ ...input, taskType: "Free lance" }],
+  });
+  assert.deepEqual(created.data.tasks, [{ ...input, taskType: freelance }]);
+  assert.ok(created.sent.messages[0].content.includes(freelance));
+  const explicit = await ask("Thêm việc freelance dựng clip cho cậu Tuân", {
+    tasks: [{ ...input, taskType: TASK_TYPES[1] }],
+  });
+  assert.equal(explicit.data.tasks[0].taskType, freelance);
+  const existing = { ...task, name: "Gửi bản dựng cho cậu Tuân", taskType: TASK_TYPES[1] };
+  const change = await ask(
+    "Đổi gửi bản dựng cho cậu Tuân sang freelance",
+    { edits: [{ ref: 1, patch: { taskType: "Freelance" } }] },
+    [existing],
+  );
+  assert.deepEqual(change.data.edits[0].patch, { taskType: freelance });
+  const moved = await ask(
+    "Dời việc sang tối",
+    { edits: [{ ref: 1, patch: { session: SESSIONS[2], taskType: TASK_TYPES[1] } }] },
+    [{ ...existing, taskType: freelance }],
+  );
+  assert.deepEqual(moved.data.edits[0].patch, { session: SESSIONS[2] });
+  const project = await ask("Thêm dựng clip cho cậu Tuân, dự án Freelance", {
+    tasks: [{ ...input, project: ["Freelance"] }],
+  });
+  assert.equal(project.data.tasks[0].taskType, TASK_TYPES[1]);
 });
 
 test("edits fill missing Part-time labels but never overwrite existing types implicitly", async (t) => {
@@ -449,6 +484,8 @@ test("short corrections target the last saved task and preserve unrelated fields
     ["Để buổi tối nhé", { session: SESSIONS[2] }],
     ["Đổi thành Part-time", { taskType: TASK_TYPES[1] }],
     ["Part-time nhé", { taskType: TASK_TYPES[1] }],
+    ["FREELANCE nhé", { taskType: "🎨 FREELANCE" }],
+    ["đổi sang free-lance", { taskType: "🎨 FREELANCE" }],
     ["Quan trọng luôn nha", { priority: PRIORITIES }],
     ["ghim", { planTier: "must" }],
     ["Xong rồi", { done: true }],

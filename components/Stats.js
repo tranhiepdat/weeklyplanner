@@ -343,8 +343,8 @@ export default function Stats({ tasks, moods, today, selectedDate, onDate }) {
         <details>
           <summary>Cách tính điểm</summary>
           <p>
-            Điểm tính theo ngày lên lịch của việc đã xong. Công việc, Part-time và Gia đình được 8 điểm, Sức
-            khỏe 7, Việc nhà hoặc chưa phân loại 6, Giải trí và Du lịch 5.
+            Điểm tính theo ngày lên lịch của việc đã xong. Công việc, Part-time, FREELANCE và Gia đình
+            được 8 điểm, Sức khỏe 7, Việc nhà hoặc chưa phân loại 6, Giải trí và Du lịch 5.
           </p>
           <p>Việc quan trọng được cộng 8 điểm, việc khẩn được cộng 5 điểm. Nếu có cả hai, chỉ cộng 8 điểm.</p>
           <p>

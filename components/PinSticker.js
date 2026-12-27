@@ -17,6 +17,17 @@ const decals = {
       <path d="M3 30h33q0 6-5 6H8q-5 0-5-6Z" fill="#bbaeef" />
     </>
   ),
+  freelance: (
+    <>
+      <path d="M20 5C10 5 3 12 3 22s9 16 18 14c6-1 6-5 4-8-2-4 0-6 5-6 10 0 7-17-10-17Z" />
+      <g stroke="none">
+        <circle cx="11" cy="16" r="3.3" fill="#fff1a1" />
+        <circle cx="19.5" cy="12" r="3.3" fill="#ff92ad" />
+        <circle cx="28" cy="15" r="3.3" fill="#b7e4ff" />
+        <circle cx="13.5" cy="26.5" r="3.7" fill="#fff" />
+      </g>
+    </>
+  ),
   health: (
     <>
       <path d="M20 36Q-3 22 6 11q7-7 14 1 8-8 14 0 8 10-14 24Z" />
@@ -64,6 +75,7 @@ const decals = {
 const signs = {
   work: "M11 16h18v12H11ZM16 16v-4h8v4M11 20l9 2 9-2",
   parttime: "M12 14h16v11H12ZM9 28h22M16 18h6",
+  freelance: "M11 29l3-13 10-3 4 4-3 10ZM11 29l7-7M22 20a2 2 0 1 1-4 0 2 2 0 1 1 4 0ZM24 13l3-3 4 4-3 3",
   health: "M20 29C1 17 15 8 20 16 25 8 39 17 20 29Z",
   chore: "M28 12l-9 9M11 24l5-6 6 6-4 5-8-1Z",
   family: "M10 20l10-9 10 9M13 18v10h14V18M20 28v-6",
