@@ -19,6 +19,7 @@ import {
   group,
   movePatches,
   sortDayTasks,
+  sortTasks,
   targetAt,
   typeIndex,
   TYPES,
@@ -545,6 +546,44 @@ export function Board({
     );
   }
 
+  // Keep cards as direct, keyed children so inserting a heading never
+  // remounts a focused card or adds a draggable slot.
+  function taskRows(rows, section, headingLevel = 4) {
+    const counts = new Map();
+    if (mode === "priority") {
+      for (const task of rows) {
+        if (!flags(task).pinned) break;
+        const kind = typeIndex(task.taskType);
+        counts.set(kind, (counts.get(kind) || 0) + 1);
+      }
+    }
+    if (counts.size < 2) return rows.map((task) => taskRow(task, section));
+
+    const children = [];
+    let index = 0;
+    for (const [kind, count] of counts) {
+      const label = LABELS[kind] || "Khác";
+      children.push(
+        <div
+          key={"pins-" + kind}
+          className="pin-label"
+          style={{ "--type": "var(--" + (TYPES[kind] || "neutral") + ")" }}
+          role="heading"
+          aria-level={headingLevel}
+          aria-label={label + " · " + count + " việc ghim"}
+        >
+          <Pin size={13} aria-hidden="true" />
+          {label}
+          <span>{count}</span>
+        </div>,
+      );
+      for (let i = 0; i < count; i++) children.push(taskRow(rows[index++], section));
+    }
+    if (index < rows.length) children.push(<div key="end-pins" className="pin-divider" aria-hidden="true" />);
+    while (index < rows.length) children.push(taskRow(rows[index++], section));
+    return children;
+  }
+
   function session(section) {
     const { key, name, Icon, rows } = section;
     const column = wide && key !== -1;
@@ -573,7 +612,7 @@ export function Board({
             </button>
           )}
         </div>
-        {rows.map((t) => taskRow(t, section))}
+        {taskRows(rows, section)}
         {marker?.key === key && !marker.before && (!wide || key !== -1) && <div className="insert end" />}
         {!rows.length &&
           (column ? (
@@ -608,7 +647,7 @@ export function Board({
           </span>
           <strong className="done-percent">{percent}%</strong>
         </div>
-        {finished.map((t) => taskRow(t))}
+        {taskRows(finished, null, 5)}
       </section>
     );
   }
@@ -700,7 +739,7 @@ export function Board({
             <h3>Chưa có ngày</h3>
             <i />
           </div>
-          {undated.map((task) => taskRow(task))}
+          {taskRows(mode === "priority" ? sortTasks(undated, mode) : undated)}
         </section>
       )}
       {wide && !groups[3].rows.length && session(groups[3])}

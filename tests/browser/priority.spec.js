@@ -117,6 +117,43 @@ test("theme priority colors stay distinct at rest and move once on interaction",
   await expect.poll(() => updates).toEqual([{ id: "both", done: true }]);
 });
 
+test("priority separates pinned types within each session and keeps ordinary tasks together", async ({ page }) => {
+  const [work, part, freelance, health] = TASK_TYPES;
+  const tasks = [freelance, health, work, part, "Personal", freelance, work, health].map((taskType, i) => ({
+    ...sampleTasks()[0],
+    id: String(i),
+    name: "Việc " + i,
+    session: "🌅 Sáng",
+    taskType,
+    planTier: i < 6 ? "must" : null,
+    priority: i === 5 || i === 7 ? [urgent, important] : [],
+    planOrder: i,
+  }));
+  tasks.push(
+    ...tasks.slice(0, 3).map((task) => ({ ...task, done: true, id: "done-" + task.id })),
+    { ...tasks[0], session: "🌙 Tối", id: "evening" },
+  );
+  await open(page, "reduce", tasks);
+  const morning = page.locator('.agenda [data-group="0"]');
+  const labels = morning.locator(".pin-label");
+  await expect(labels).toHaveText(["Công việc1", "Part-time2", "FREELANCE2", "Sức khỏe1"]);
+  await expect(morning.locator(".task-title")).toHaveText([2, 3, 4, 5, 0, 1, 7, 6].map((i) => "Việc " + i));
+  await expect(page.locator('.agenda [data-group="2"] .pin-label')).toHaveCount(0);
+  await expect(page.locator('.agenda [data-done-session="0"] .pin-label')).toHaveCount(3);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await card(page, "3").locator(".pin").click();
+  await expect(labels.nth(1)).toHaveAccessibleName("Part-time · 1 việc ghim");
+  await card(page, "4").locator(".pin").click();
+  await expect(labels).toHaveCount(3);
+  const sort = page.getByLabel("Sắp xếp", { exact: true });
+  for (const mode of ["type", "session"]) {
+    await sort.selectOption(mode);
+    await expect(page.locator(".pin-label")).toHaveCount(0);
+  }
+  await sort.selectOption("priority");
+  await expect(labels).toHaveCount(3);
+});
+
 test("pinned gradients distinguish category and priority with motion reduced", async ({ page }) => {
   const tasks = sampleTasks().map((task) => ({ ...task, session: "🌅 Sáng", planTier: "must" }));
   tasks.push({ ...tasks[2], id: "other", name: "Gửi bản nháp", taskType: TASK_TYPES[1] });
