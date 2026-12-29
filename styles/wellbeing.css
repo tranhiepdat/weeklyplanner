@@ -230,7 +230,7 @@ html[data-wellbeing] {
     border-radius: var(--control);
     min-height: 38px;
   }
-  & .agenda .actions :is(.plan-day, .sort, .recent-undo) {
+  & .agenda .actions :is(.plan-day, .sort, .recent-undo, .refresh) {
     background: var(--day-well);
     color: var(--ink);
   }
@@ -774,9 +774,6 @@ html[data-skin="trail"] {
   }
   & .agenda .column-empty {
     color: var(--ink);
-  }
-  & .refresh {
-    color: #22402b;
   }
 }
 @media (prefers-reduced-motion: no-preference) {

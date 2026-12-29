@@ -53,10 +53,49 @@ function useWide() {
   return wide;
 }
 
+function RefreshTasks() {
+  const { sync, syncing, getSnapshot } = usePlanner();
+  const [state, setState] = useState("idle");
+  const busy = syncing || state === "loading";
+  const updated = !busy && state === "updated";
+
+  useEffect(() => {
+    if (!updated) return;
+    const timer = setTimeout(() => setState("idle"), 2000);
+    return () => clearTimeout(timer);
+  }, [updated]);
+
+  async function refresh() {
+    // A full sync can queue behind a silent poll. Stay busy until both finish.
+    setState("loading");
+    await sync({ full: true });
+    setState(getSnapshot().syncError ? "idle" : "updated");
+  }
+
+  return (
+    <>
+      <button
+        className="soft-btn refresh"
+        title="Làm mới danh sách công việc"
+        aria-label="Làm mới"
+        aria-busy={busy}
+        disabled={busy}
+        onClick={refresh}
+      >
+        {updated ? <Check size={18} aria-hidden="true" /> : <RefreshCw size={18} aria-hidden="true" />}
+        <span>Làm mới</span>
+      </button>
+      <span className="refresh-status" aria-live="polite">
+        {state === "loading" ? "Đang làm mới công việc" : updated ? "Đã làm mới công việc" : ""}
+      </span>
+    </>
+  );
+}
+
 export default function Home() {
   const planner = usePlanner();
   useFeedback();
-  const { today, tasks, sync, isDemo, getSnapshot, changeBoard, undoBoard } = planner;
+  const { today, tasks, isDemo, getSnapshot, changeBoard, undoBoard } = planner;
   const [theme, setTheme] = useState(() => resolveSkin(stored("theme", "")));
   const [tab, setTab] = useState(() => pref("tab", { plan: 1, stats: 1, word: 1 }, "plan"));
   const [mode, setMode] = useState(() => pref("sortmode", modes, "priority"));
@@ -289,12 +328,6 @@ export default function Home() {
       : recent && toast?.undo === recent.key
         ? () => undoRecent(recent.key)
         : null;
-  const refresh = (
-    <button className="refresh" onClick={() => sync({ full: true })} disabled={planner.syncing}>
-      <RefreshCw size={15} />
-      Làm mới
-    </button>
-  );
   const showPlan = tab === "plan";
   const remaining = dayTasks.filter((t) => !t.done).length;
   const moodCard = <Mood {...mood} selectedDate={selected} today={today} />;
@@ -357,7 +390,7 @@ export default function Home() {
                     <span>Hoàn tác · {available.length}</span>
                   </button>
                 )}
-                {refresh}
+                <RefreshTasks />
                 <label className="sort">
                   <ArrowDownWideNarrow size={16} />
                   {modes[mode]}
@@ -414,7 +447,6 @@ export default function Home() {
                   onPin={pin}
                 />
               )}
-              {refresh}
             </div>
           )}
           {(showPlan || showStats) && (

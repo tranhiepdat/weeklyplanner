@@ -38,6 +38,7 @@ function fixture() {
     const send = (data, status = 200) => route.fulfill({ status, json: data });
     switch (path) {
       case "/api/tasks":
+        if (server.readDelay) await server.readDelay;
         if (server.failReads) return send({ error: "Chưa thể đọc lịch" }, 503);
         return send({ tasks: server.tasks, mode: delta ? "delta" : "snapshot", syncedAt: "2026-09-07T03:00:00Z" });
       case "/api/update": {
@@ -153,6 +154,50 @@ test("two devices sync completion and remote edits without replacing an open dra
     healthy(server);
   } finally { await context.close(); }
 });
+
+for (const [device, viewport] of [["phone", phone.viewport], ["iPad", { width: 1024, height: 1366 }]]) {
+  test.describe(device + " task refresh", () => {
+    test.use({ ...phone, viewport });
+    test("refreshes the current day in place with a full read and recovers from failure", async ({ page }) => {
+      const server = fixture();
+      const date = "2026-09-08";
+      server.tasks.push(task("old", "Kiểm tra bản nháp", { date }));
+      await open(page, server);
+      const day = button(page.locator(".calendar"), "Thứ Ba " + date);
+      await day.tap();
+      const sort = page.getByLabel("Sắp xếp", { exact: true });
+      await sort.selectOption("type");
+      const refresh = button(page.locator(".agenda .actions"), "Làm mới");
+      await expect(refresh).toBeInViewport();
+      const reads = server.calls("/api/tasks").length;
+      server.tasks = server.tasks.filter(t => t.id !== "old");
+      server.tasks.push(task("new", "Duyệt màu từ máy khác", { date }));
+      let release;
+      server.readDelay = new Promise(resolve => { release = resolve; });
+      server.failReads = true;
+      try {
+        await refresh.tap();
+        await expect(page.locator(".actions .refresh")).toBeDisabled();
+        await expect.poll(() => server.calls("/api/tasks").length).toBe(reads + 1);
+      } finally { release(); }
+      const failure = page.locator(".sync-notice [role=alert]");
+      await expect(failure).toContainText("Chưa thể đọc lịch");
+      await expect(row(page, "old")).toBeVisible();
+      server.failReads = false;
+      await refresh.tap();
+      await expect(row(page, "new")).toBeVisible();
+      await expect(row(page, "old")).toHaveCount(0);
+      await expect(failure).toHaveCount(0);
+      await expect(page.locator(".refresh-status")).toHaveText("Đã làm mới công việc");
+      await expect(day).toHaveAttribute("aria-pressed", "true");
+      await expect(sort).toHaveValue("type");
+      expect(server.calls("/api/tasks").slice(reads).map(r => [r.method, r.delta])).toEqual([
+        ["GET", false], ["GET", false],
+      ]);
+      healthy(server);
+    });
+  });
+}
 
 test("checkbox keeps keyboard focus, rolls back on failure and retries once", async ({ page }) => {
   const server = fixture();

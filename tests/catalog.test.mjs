@@ -5,8 +5,10 @@ import {
   TASK_TYPES,
   PRIORITIES,
   movePatches,
+  priorityRank,
   sortTasks,
   sortDayTasks,
+  targetAt,
   typeIndex,
   sessionIndex,
   weekOf,
@@ -20,6 +22,7 @@ const row = (id, priority = [], planOrder = null, planTier = null) => ({
   session: SESSIONS[0],
 });
 const titles = (items, mode = "priority") => sortTasks(items, mode).map((t) => t.id);
+const pin = (id, taskType, priority, order) => ({ ...row(id, priority, order, "must"), taskType });
 
 test("pins come first even ahead of dual flags, user order resolves identical priorities", () => {
   const items = [
@@ -43,6 +46,55 @@ test("pins come first even ahead of dual flags, user order resolves identical pr
     "2026-01-03",
     "2026-01-04",
   ]);
+});
+
+test("priority groups only pins by type, then flags and manual order, even in completed sessions", () => {
+  const [work, parttime, freelance, health] = TASK_TYPES;
+  const items = [
+    pin("untyped", null, [], 0),
+    pin("freelance", freelance, [urgent, important], 1),
+    pin("later", parttime, [urgent], 9),
+    pin("work", work, [], 10),
+    pin("legacy", "🧍 Personal", [urgent], 8),
+    pin("important", parttime, [important], 3),
+    pin("both", parttime, [urgent, important], 11),
+    { ...row("low", [], 0), taskType: work },
+    { ...row("high", [urgent, important], 3), taskType: health },
+  ];
+  const expected = ["work", "both", "legacy", "later", "important", "freelance", "untyped", "high", "low"];
+  assert.deepEqual(titles(items), expected);
+  const done = items.map((t) => ({ ...t, done: true, date: "2026-09-10" }));
+  const { bySession } = sortDayTasks(done, "priority");
+  assert.deepEqual(bySession.get(0).finished.map((t) => t.id), expected);
+});
+
+test("priority drag slots stay within pinned type and flag peers, including across sessions", () => {
+  const [work, parttime, freelance] = TASK_TYPES;
+  const a = pin("a", parttime, [], 40);
+  const others = [
+    pin("work", work, [], 10),
+    pin("urgent", parttime, [urgent], 20),
+    pin("b", parttime, [], 30),
+    pin("freelance", freelance, [], 50),
+    row("normal", [], 60),
+  ];
+  assert.equal(targetAt(others, a, "priority", 0), 2);
+  assert.equal(targetAt(others, a, "priority", 5), 3);
+  assert.deepEqual(movePatches([...others, a], "a", 0, 5, "priority"), []);
+  const patch = movePatches([...others, a], "a", 0, 0, "priority");
+  assert.deepEqual(patch, [{ id: "a", planOrder: 25 }]);
+  const fromEvening = { ...a, session: SESSIONS[2] };
+  assert.deepEqual(movePatches([...others, fromEvening], "a", 0, 0, "priority"), [
+    { ...patch[0], session: SESSIONS[0] },
+  ]);
+});
+
+test("chat priority rank remains category independent", () => {
+  for (const taskType of [...TASK_TYPES, null]) {
+    const levels = [[urgent, important], [urgent], [important], []];
+    assert.deepEqual(levels.map((p) => priorityRank(pin("pin", taskType, p))), [0, 1, 2, 3]);
+    assert.deepEqual(levels.map((p) => priorityRank({ ...row("other", p), taskType })), [4, 5, 6, 7]);
+  }
 });
 
 test("completed sessions on past days honor type, manual and priority order independently", () => {

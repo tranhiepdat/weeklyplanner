@@ -119,8 +119,7 @@ nav button,
 .modal footer,
 .theme-sample span,
 .mood h2,
-.scripture h2,
-.refresh {
+.scripture h2 {
   display: flex;
   align-items: center;
 }
@@ -605,14 +604,6 @@ aside {
   min-height: 164px;
   flex-direction: column;
   gap: 9px;
-}
-.refresh {
-  gap: 8px;
-  justify-content: center;
-  margin: 16px auto 0;
-  font-size: 0.82rem;
-  color: var(--muted);
-  padding: 8px;
 }
 .mood h2 {
   font-size: 1.2rem;

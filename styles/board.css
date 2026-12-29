@@ -47,9 +47,66 @@ button.verse-line {
 .banner .progress span {
   margin-bottom: 3px;
 }
-.actions .refresh,
 .plan-day span {
   display: none;
+}
+.agenda .actions {
+  container: task-actions / inline-size;
+}
+.actions .refresh {
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  gap: 7px;
+  font-size: 0.83rem;
+  color: var(--ink);
+}
+.refresh-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+@media (max-width: 519px) {
+  .actions .refresh {
+    padding: 0;
+  }
+  .actions .refresh span {
+    display: none;
+  }
+}
+@container task-actions (max-width: 600px) {
+  .actions h2 {
+    text-wrap: balance;
+  }
+  .agenda .actions .add span {
+    display: none;
+  }
+  .agenda .actions .add {
+    padding-inline: 0;
+    min-width: 38px;
+  }
+}
+@media (max-width: 359px) {
+  .agenda .actions {
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  .agenda .actions h2 {
+    flex-basis: 100%;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .refresh[aria-busy="true"] svg {
+    animation: task-refresh 0.95s linear infinite;
+  }
+}
+@keyframes task-refresh {
+  to {
+    rotate: 1turn;
+  }
 }
 .session-title svg.session-badge {
   width: 33px;
@@ -176,9 +233,6 @@ button.verse-line {
   .days b {
     font-size: 1.35rem;
   }
-  .agenda > .refresh {
-    display: none;
-  }
   .agenda .actions {
     margin: 23px 0 15px;
     gap: 9px;
@@ -188,12 +242,6 @@ button.verse-line {
     display: flex;
     align-items: center;
     gap: 10px;
-  }
-  .actions .refresh {
-    display: flex;
-    margin: 0 6px;
-    padding: 7px;
-    color: var(--ink);
   }
   .plan-day span {
     display: inline;

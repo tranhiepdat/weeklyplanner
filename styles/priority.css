@@ -71,6 +71,43 @@ html[data-skin] .task:is([data-urgent], [data-important]):not(.completed, .flyin
   opacity: 0.065;
 }
 
+/* Compact labels only appear where there are several kinds of pins. */
+.pin-label,
+.pin-divider {
+  grid-column: 1 / -1;
+  margin: 3px 4px 9px;
+}
+.pin-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.76rem;
+  line-height: 1.25;
+  font-weight: 730;
+  color: var(--ink);
+}
+.pin-label svg {
+  color: color-mix(in srgb, var(--type) 70%, var(--ink));
+  fill: var(--type);
+  transform: rotate(25deg);
+}
+.pin-label span {
+  font-variant-numeric: tabular-nums;
+  font-weight: 550;
+  opacity: 0.8;
+}
+.pin-label::after {
+  content: "";
+  flex: 1;
+  margin-left: 3px;
+  height: 1px;
+  background: linear-gradient(to right, color-mix(in srgb, var(--type) 54%, transparent), transparent);
+}
+.pin-divider {
+  height: 1px;
+  background: color-mix(in srgb, var(--ink) 16%, transparent);
+}
+
 /* Keep the category at the title and let the priority color pool by the pin.
    The gradient is clipped independently of the focus ring and drag handles. */
 .pin-gradient {
